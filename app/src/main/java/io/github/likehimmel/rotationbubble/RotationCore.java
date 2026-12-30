@@ -9,5 +9,5 @@ final class RotationCore {
 
     private RotationCore() {}
 
-    static native int detectRotation(int angle, int previous);
+    static native int detectRotation(int angle, int previous, int sensitivity);
 }

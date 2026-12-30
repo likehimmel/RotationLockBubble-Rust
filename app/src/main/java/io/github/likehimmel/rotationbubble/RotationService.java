@@ -10,61 +10,138 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.graphics.Point;
+import android.graphics.PointF;
+import android.graphics.Rect;
+import android.graphics.Insets;
 import android.database.ContentObserver;
 import android.graphics.PixelFormat;
 import android.hardware.SensorManager;
+import android.hardware.display.DisplayManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.OrientationEventListener;
+import android.view.Surface;
+import android.view.View;
+import android.view.WindowInsets;
 import android.view.WindowManager;
-import android.widget.Button;
-import android.widget.Toast;
+import android.view.WindowMetrics;
+import android.widget.FrameLayout;
 
-public final class RotationService extends Service {
+import java.lang.ref.WeakReference;
+
+import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
+
+public final class RotationService extends Service implements DisplayManager.DisplayListener {
     private static final String CHANNEL = "manual_rotation";
     private static final String STOP = "io.github.likehimmel.rotationbubble.STOP";
     private static final int NOTIFICATION_ID = 1;
-    private static final long STABLE_MS = 200;
-    private static final long SUGGESTION_MS = 5_000;
+    private static final long STABLE_MS = 180;
+    private static WeakReference<RotationService> running = new WeakReference<>(null);
+    private static WeakReference<Runnable> stateListener = new WeakReference<>(null);
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private final Runnable reveal = this::showBubble;
+    private final Runnable settle = this::actOnCandidate;
     private final Runnable expire = this::hideBubble;
-    private OrientationEventListener orientationListener;
+    private final ContentObserver autoRotateObserver = new ContentObserver(main) {
+        @Override public void onChange(boolean selfChange) {
+            refresh();
+        }
+    };
+    private final SharedPreferences.OnSharedPreferenceChangeListener preferenceListener = this::onPreferenceChanged;
+
+    private void onPreferenceChanged(SharedPreferences store, String key) {
+        if (NOTIFICATION_SHORTCUT.equals(key) && running.get() == this) {
+            getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification());
+            return;
+        }
+        if (RULES_ENABLED.equals(key)) {
+            ForegroundAppService.currentPackage = null;
+            ForegroundAppService.updateEventSubscription();
+        }
+        if (key != null) {
+            switch (key) {
+                case BACKGROUND: case FOREGROUND: case ICON: case SIZE: case POSITION:
+                case POSITION_X: case POSITION_Y: case BEHIND_KEYBOARD:
+                    if (showing) updateOverlay();
+                    return;
+                case DURATION:
+                    if (showing) scheduleExpiration();
+                    return;
+                case VIBRATE: case START_AT_BOOT:
+                    return;
+            }
+        }
+        refresh();
+    }
+
+    private SharedPreferences preferences;
     private WindowManager windows;
-    private Button bubble;
+    private WindowManager.LayoutParams params;
+    private FrameLayout overlay;
+    private BubbleIcon icon;
+    private OrientationEventListener sensor;
+    private Mode mode = Mode.BUBBLE;
+    private int displayRotation;
     private int candidate = RotationCore.NONE;
-    private int lockedRotation;
-    private boolean active;
+    private int request = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+    private int sensitivity = 1;
+    private boolean showing;
+    private boolean screenAvailable;
     private boolean autoRotate;
+    private boolean naturalLandscape;
+    private boolean portraitOnWake;
 
     private final BroadcastReceiver screenEvents = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
+        @Override public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
-                stopListening();
+                portraitOnWake = preferences.getBoolean(PORTRAIT_LOCK, false);
+                screenAvailable = false;
+                pauseSensor();
+                detachOverlay();
             } else {
-                refreshSettings();
+                refresh();
             }
         }
     };
 
-    private final ContentObserver rotationSettings = new ContentObserver(main) {
-        @Override
-        public void onChange(boolean selfChange) {
-            refreshSettings();
-        }
-    };
+    static boolean isRunning() {
+        return running.get() != null;
+    }
+
+    static void foregroundAppChanged() {
+        RotationService service = running.get();
+        if (service != null) service.refresh();
+    }
+
+    static void observeState(Runnable listener) {
+        stateListener = new WeakReference<>(listener);
+    }
+
+    static void stopObservingState(Runnable listener) {
+        if (stateListener.get() == listener) stateListener.clear();
+    }
+
+    private static void notifyState() {
+        Runnable listener = stateListener.get();
+        if (listener != null) listener.run();
+    }
 
     @Override
     public void onCreate() {
         super.onCreate();
+        preferences = RotationPreferences.open(this);
         windows = getSystemService(WindowManager.class);
+        getSystemService(DisplayManager.class).registerDisplayListener(this, main);
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_SCREEN_ON);
         filter.addAction(Intent.ACTION_USER_PRESENT);
@@ -74,177 +151,305 @@ public final class RotationService extends Service {
             registerReceiver(screenEvents, filter);
         }
         getContentResolver().registerContentObserver(
-                Settings.System.getUriFor(Settings.System.ACCELEROMETER_ROTATION), false, rotationSettings);
-        getContentResolver().registerContentObserver(
-                Settings.System.getUriFor(Settings.System.USER_ROTATION), false, rotationSettings);
+                Settings.System.getUriFor(Settings.System.ACCELEROMETER_ROTATION), false, autoRotateObserver);
+        preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
         getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
                 CHANNEL, getString(R.string.notification_channel), NotificationManager.IMPORTANCE_LOW));
+        readDisplay();
     }
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && STOP.equals(intent.getAction())) {
+            preferences.edit().putBoolean(ENABLED, false).apply();
             stopSelf();
             return START_NOT_STICKY;
         }
-        autoRotate = isAutoRotateOn();
         startForeground(NOTIFICATION_ID, buildNotification());
-        active = true;
-        refreshSettings();
+        running = new WeakReference<>(this);
+        preferences.edit().putBoolean(ENABLED, true).apply();
+        ForegroundAppService.updateEventSubscription();
+        notifyState();
+        refresh();
         return START_NOT_STICKY;
     }
 
     @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
+    public IBinder onBind(Intent intent) { return null; }
 
     @Override
     public void onDestroy() {
-        active = false;
-        stopListening();
-        getContentResolver().unregisterContentObserver(rotationSettings);
+        if (running.get() == this) running.clear();
+        ForegroundAppService.updateEventSubscription();
+        notifyState();
+        ForegroundAppService.currentPackage = null;
+        pauseSensor();
+        detachOverlay();
+        preferences.unregisterOnSharedPreferenceChangeListener(preferenceListener);
+        getContentResolver().unregisterContentObserver(autoRotateObserver);
+        getSystemService(DisplayManager.class).unregisterDisplayListener(this);
         unregisterReceiver(screenEvents);
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }
 
+    @Override public void onDisplayAdded(int displayId) {}
+    @Override public void onDisplayRemoved(int displayId) {}
+
+    @Override
+    public void onDisplayChanged(int displayId) {
+        if (displayId != windows.getDefaultDisplay().getDisplayId()) return;
+        readDisplay();
+        if (candidate == displayRotation) {
+            main.removeCallbacks(settle);
+            hideBubble();
+        } else if (showing) {
+            updateOverlay();
+        }
+    }
+
+    private void readDisplay() {
+        displayRotation = windows.getDefaultDisplay().getRotation();
+        Point dimensions = new Point();
+        windows.getDefaultDisplay().getRealSize(dimensions);
+        boolean currentLandscape = dimensions.x > dimensions.y;
+        boolean quarterTurn = displayRotation == Surface.ROTATION_90 || displayRotation == Surface.ROTATION_270;
+        naturalLandscape = currentLandscape != quarterTurn;
+    }
+
     private Notification buildNotification() {
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE);
-        PendingIntent stop = PendingIntent.getService(this, 0,
-                new Intent(this, RotationService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(this, CHANNEL)
+        Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_rotation)
                 .setContentTitle(getString(R.string.app_name))
-                .setContentText(getString(autoRotate ? R.string.notification_paused : R.string.notification_text))
+                .setContentText(getString(R.string.notification_text))
                 .setContentIntent(open)
                 .setOnlyAlertOnce(true)
-                .setOngoing(true)
-                .addAction(new Notification.Action.Builder(null, getString(R.string.stop), stop).build())
-                .build();
-    }
-
-    private boolean isAutoRotateOn() {
-        return Settings.System.getInt(getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 0) != 0;
-    }
-
-    private void refreshSettings() {
-        if (!active) {
-            return;
+                .setOngoing(true);
+        if (preferences.getBoolean(NOTIFICATION_SHORTCUT, true)) {
+            PendingIntent stop = PendingIntent.getService(this, 0,
+                    new Intent(this, RotationService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
+            builder.addAction(new Notification.Action.Builder(null, getString(R.string.stop), stop).build());
         }
-        if (!Settings.canDrawOverlays(this) || !Settings.System.canWrite(this)) {
-            stopListening();
+        return builder.build();
+    }
+
+    private void refresh() {
+        if (running.get() != this || !preferences.getBoolean(ENABLED, false)) return;
+        if (!Settings.canDrawOverlays(this)) {
+            preferences.edit().putBoolean(ENABLED, false).apply();
             stopSelf();
             return;
         }
-        boolean newAutoRotate = isAutoRotateOn();
-        if (autoRotate != newAutoRotate) {
-            autoRotate = newAutoRotate;
-            getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification());
+        screenAvailable = getSystemService(PowerManager.class).isInteractive()
+                && !getSystemService(KeyguardManager.class).isKeyguardLocked();
+        if (!screenAvailable) {
+            pauseSensor();
+            detachOverlay();
+            return;
         }
-        lockedRotation = Settings.System.getInt(getContentResolver(), Settings.System.USER_ROTATION,
-                windows.getDefaultDisplay().getRotation());
-        if (candidate == lockedRotation) {
-            main.removeCallbacks(reveal);
-            hideBubble();
-        }
-        boolean interactive = getSystemService(PowerManager.class).isInteractive();
-        boolean locked = getSystemService(KeyguardManager.class).isKeyguardLocked();
-        if (autoRotate || !interactive || locked) {
-            stopListening();
-        } else if (orientationListener == null) {
-            orientationListener = new OrientationEventListener(this, SensorManager.SENSOR_DELAY_NORMAL) {
-                @Override
-                public void onOrientationChanged(int degrees) {
-                    if (orientationListener == this) {
-                        updateCandidate(degrees);
-                    }
-                }
-            };
-            if (!orientationListener.canDetectOrientation()) {
-                stopSelf();
-                return;
+        Mode nextMode = modeFor(preferences, ForegroundAppService.currentPackage);
+        boolean nextAuto = Settings.System.getInt(getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 0) != 0;
+        int nextSensitivity = preferences.getInt(SENSITIVITY, 1);
+        if (mode != nextMode || autoRotate != nextAuto || sensitivity != nextSensitivity) {
+            pauseSensor();
+            if (mode != nextMode || autoRotate != nextAuto) {
+                setRequest(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
             }
-            orientationListener.enable();
+        }
+        mode = nextMode;
+        autoRotate = nextAuto;
+        sensitivity = nextSensitivity;
+
+        switch (mode) {
+            case PAUSE:
+                pauseSensor();
+                detachOverlay();
+                return;
+            case PORTRAIT:
+            case LANDSCAPE:
+                pauseSensor();
+                setRequest(mode == Mode.PORTRAIT
+                        ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+                portraitOnWake = false;
+                return;
+            case BUBBLE:
+            case AUTO:
+                if (portraitOnWake) {
+                    setRequest(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+                    portraitOnWake = false;
+                } else if (request != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED) {
+                    updateOverlay();
+                }
+                startSensor();
         }
     }
 
-    private void stopListening() {
-        if (orientationListener != null) {
-            orientationListener.disable();
-            orientationListener = null;
+    private void startSensor() {
+        if (sensor != null) return;
+        sensor = new OrientationEventListener(this, SensorManager.SENSOR_DELAY_NORMAL) {
+            @Override public void onOrientationChanged(int degrees) {
+                if (sensor != this || !screenAvailable) return;
+                int next = RotationCore.detectRotation(degrees, candidate, sensitivity);
+                if (next == candidate) return;
+                candidate = next;
+                main.removeCallbacks(settle);
+                hideBubble();
+                if (next != RotationCore.NONE) main.postDelayed(settle, STABLE_MS);
+            }
+        };
+        if (sensor.canDetectOrientation()) {
+            sensor.enable();
+        } else {
+            preferences.edit().putBoolean(ENABLED, false).apply();
+            stopSelf();
+        }
+    }
+
+    private void pauseSensor() {
+        if (sensor != null) {
+            sensor.disable();
+            sensor = null;
         }
         candidate = RotationCore.NONE;
-        main.removeCallbacks(reveal);
+        main.removeCallbacks(settle);
         hideBubble();
     }
 
-    private void updateCandidate(int degrees) {
-        int next = RotationCore.detectRotation(degrees, candidate);
-        if (next == candidate) {
-            return;
-        }
-        candidate = next;
-        main.removeCallbacks(reveal);
-        hideBubble();
-        if (candidate != RotationCore.NONE && candidate != lockedRotation) {
-            main.postDelayed(reveal, STABLE_MS);
-        }
-    }
-
-    private void showBubble() {
-        if (orientationListener == null || candidate == RotationCore.NONE || candidate == lockedRotation) {
-            return;
-        }
-        if (!Settings.canDrawOverlays(this)) {
-            stopSelf();
-            return;
-        }
-        Button button = new Button(this);
-        button.setText(R.string.rotate);
-        button.setOnClickListener(view -> applyRotation());
-        WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
-        params.gravity = Gravity.BOTTOM | Gravity.END;
-        int margin = (int) (16 * getResources().getDisplayMetrics().density);
-        params.x = margin;
-        params.y = margin;
-        try {
-            windows.addView(button, params);
-            bubble = button;
-            main.postDelayed(expire, SUGGESTION_MS);
-        } catch (WindowManager.BadTokenException | SecurityException exception) {
-            stopSelf();
+    private void actOnCandidate() {
+        if (candidate == RotationCore.NONE || !screenAvailable) return;
+        int orientation = orientationFor(candidate);
+        int shownOrientation = orientationFor(displayRotation);
+        boolean shownInLandscape = shownOrientation == ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                || shownOrientation == ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
+        if (mode == Mode.AUTO || autoRotate
+                || (orientation == ActivityInfo.SCREEN_ORIENTATION_PORTRAIT && shownInLandscape
+                && preferences.getBoolean(PORTRAIT_AUTO, false))) {
+            setRequest(orientation);
+        } else if (candidate != displayRotation) {
+            showing = true;
+            updateOverlay();
+            scheduleExpiration();
         }
     }
 
-    private void applyRotation() {
-        if (orientationListener == null || candidate == RotationCore.NONE || isAutoRotateOn()) {
-            refreshSettings();
-            hideBubble();
-            return;
-        }
-        try {
-            if (Settings.System.putInt(getContentResolver(), Settings.System.USER_ROTATION, candidate)) {
-                lockedRotation = candidate;
-            } else {
-                Toast.makeText(this, R.string.rotation_failed, Toast.LENGTH_SHORT).show();
+    private int orientationFor(int rotation) {
+        if (naturalLandscape) {
+            switch (rotation) {
+                case Surface.ROTATION_90: return ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+                case Surface.ROTATION_180: return ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
+                case Surface.ROTATION_270: return ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT;
+                default: return ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
             }
-        } catch (SecurityException exception) {
-            Toast.makeText(this, R.string.rotation_failed, Toast.LENGTH_SHORT).show();
-            stopSelf();
         }
-        hideBubble();
+        switch (rotation) {
+            case Surface.ROTATION_90: return ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
+            case Surface.ROTATION_180: return ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT;
+            case Surface.ROTATION_270: return ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
+            default: return ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        }
+    }
+
+    private void setRequest(int orientation) {
+        request = orientation;
+        main.removeCallbacks(expire);
+        showing = false;
+        updateOverlay();
     }
 
     private void hideBubble() {
         main.removeCallbacks(expire);
-        if (bubble != null) {
-            windows.removeViewImmediate(bubble);
-            bubble = null;
+        if (showing) {
+            showing = false;
+            updateOverlay();
         }
+    }
+
+    private void scheduleExpiration() {
+        main.removeCallbacks(expire);
+        int duration = preferences.getInt(DURATION, 5);
+        if (duration > 0) main.postDelayed(expire, duration * 1000L);
+    }
+
+    private void updateOverlay() {
+        if (!screenAvailable || (!showing && request == ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)) {
+            detachOverlay();
+            return;
+        }
+        try {
+            boolean attached = overlay != null;
+            if (!attached) {
+                overlay = new FrameLayout(this);
+                icon = new BubbleIcon(this);
+                icon.setOnClickListener(view -> {
+                    if (showing && candidate != RotationCore.NONE) {
+                        if (preferences.getBoolean(VIBRATE, false)) {
+                            getSystemService(Vibrator.class).vibrate(
+                                    VibrationEffect.createOneShot(24, VibrationEffect.DEFAULT_AMPLITUDE));
+                        }
+                        setRequest(orientationFor(candidate));
+                    }
+                });
+                overlay.addView(icon, new FrameLayout.LayoutParams(-1, -1));
+                params = new WindowManager.LayoutParams(
+                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+                params.format = PixelFormat.TRANSLUCENT;
+            }
+            icon.appearance(preferences, candidate);
+            icon.setVisibility(showing ? View.VISIBLE : View.INVISIBLE);
+            params.flags = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE;
+            if (!showing) params.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+            if (preferences.getBoolean(BEHIND_KEYBOARD, true)) {
+                params.flags |= WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM;
+            }
+            params.screenOrientation = request;
+            params.alpha = showing ? 1f : 0.05f;
+            params.width = params.height = showing
+                    ? Math.round(preferences.getInt(SIZE, 52) * getResources().getDisplayMetrics().density) : 1;
+            params.gravity = Gravity.TOP | Gravity.LEFT;
+            params.x = params.y = 0;
+            if (showing) placeBubble();
+            if (attached) windows.updateViewLayout(overlay, params);
+            else windows.addView(overlay, params);
+        } catch (WindowManager.BadTokenException | SecurityException exception) {
+            detachOverlay();
+            preferences.edit().putBoolean(ENABLED, false).apply();
+            stopSelf();
+        }
+    }
+
+    private void placeBubble() {
+        PointF relative = positionFor(preferences, displayRotation);
+        int width;
+        int height;
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowMetrics metrics = windows.getCurrentWindowMetrics();
+            Rect bounds = metrics.getBounds();
+            Insets insets = metrics.getWindowInsets().getInsetsIgnoringVisibility(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            width = bounds.width() - insets.left - insets.right;
+            height = bounds.height() - insets.top - insets.bottom;
+        } else {
+            android.util.DisplayMetrics metrics = new android.util.DisplayMetrics();
+            windows.getDefaultDisplay().getMetrics(metrics);
+            width = metrics.widthPixels;
+            height = metrics.heightPixels;
+        }
+        int margin = Math.round(12 * getResources().getDisplayMetrics().density);
+        params.x = margin + Math.round(Math.max(0, width - params.width - 2 * margin) * relative.x);
+        params.y = margin + Math.round(Math.max(0, height - params.height - 2 * margin) * relative.y);
+    }
+
+    private void detachOverlay() {
+        if (overlay != null) {
+            try {
+                windows.removeViewImmediate(overlay);
+            } catch (IllegalArgumentException exception) {
+                android.util.Log.d("RotationBubble", "Overlay already detached", exception);
+            }
+        }
+        overlay = null;
+        icon = null;
     }
 }

@@ -1,18 +1,16 @@
 <resources>
     <string name="app_name">Rotation Lock Bubble Rust</string>
-    <string name="description">Matikan Putar otomatis. Setelah layanan aktif, miringkan perangkat lalu ketuk tombol Putar saat muncul.</string>
-    <string name="overlay">Izinkan tampil di atas aplikasi</string>
-    <string name="write_settings">Izinkan ubah setelan sistem</string>
-    <string name="permission_granted">%1$s (aktif)</string>
-    <string name="start">Aktifkan layanan</string>
-    <string name="stop">Hentikan layanan</string>
-    <string name="rotate">Putar</string>
-    <string name="notification_channel">Saran rotasi layar</string>
-    <string name="notification_text">Layanan aktif. Ketuk Hentikan untuk menjeda.</string>
-    <string name="notification_paused">Dijeda selama Putar otomatis aktif.</string>
-    <string name="requires_permissions">Aktifkan kedua izin untuk memulai.</string>
+    <string name="app_rules">Aturan rotasi per aplikasi</string>
+    <string name="accessibility_explanation">Mengenali nama paket aplikasi yang sedang tampil agar aturan rotasi bisa diterapkan. Layanan tidak membaca isi layar atau menyimpan riwayat aplikasi.</string>
+    <string name="stop">Hentikan</string>
+    <string name="rotate">Putar layar</string>
+    <string name="notification_channel">Kontrol rotasi</string>
+    <string name="notification_text">Pemantauan rotasi aktif</string>
+    <string name="service_active">Aktif</string>
+    <string name="service_inactive">Nonaktif</string>
+    <string name="service_enabling">Mengaktifkan…</string>
+    <string name="bubble_size">Ukuran · %1$d dp</string>
     <string name="no_sensor">Sensor orientasi tidak tersedia.</string>
     <string name="settings_unavailable">Halaman izin ini tidak tersedia di perangkat.</string>
     <string name="start_failed">Layanan tidak dapat dimulai. Buka kembali aplikasi dan coba lagi.</string>
-    <string name="rotation_failed">Setelan rotasi tidak dapat disimpan.</string>
 </resources>

@@ -1,29 +1,32 @@
 # Rotation Lock Bubble Rust
 
-Saat rotasi otomatis dimatikan, aplikasi ini menawarkan tombol **Putar** ketika posisi perangkat berubah. Tombol muncul di atas aplikasi lain selama lima detik. Ketuk untuk memilih orientasi sistem.
+Kontrol orientasi layar untuk Android 8.0 atau lebih baru. Aplikasi menggunakan logika sudut dan sensitivitas dalam Rust, serta layanan dan tampilan Android bawaan.
 
-Implementasi ini terinspirasi oleh [RotationLockBubble karya Charles Annic](https://github.com/charlesannic/RotationLockBubble). Kode, ikon, dan antarmukanya dibuat baru.
+Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com/charlesannic/RotationLockBubble) dengan implementasi dan desain sendiri.
 
-## Pemasangan dan penggunaan
+## Menggunakan aplikasi
 
-1. Unduh APK dari [GitHub Releases](../../releases/latest) dan pasang pada Android 8.0 atau lebih baru. ABI yang didukung ialah `arm64-v8a`, `armeabi-v7a`, dan `x86_64`.
-2. Buka aplikasi, lalu beri akses **Tampil di atas aplikasi** dan **Ubah setelan sistem**. Notifikasi menyediakan pintasan untuk menghentikan layanan.
-3. Matikan **Putar otomatis** di setelan cepat Android. Ketuk **Aktifkan layanan**, lalu putar perangkat dan ketuk **Putar** saat tombol muncul.
-4. Ketuk **Hentikan layanan** di aplikasi atau notifikasi untuk mematikan pemantauan.
+1. Pasang APK yang sesuai dari [GitHub Releases](../../releases) atau dari build lokal. APK universal mendukung arm64-v8a, armeabi-v7a, dan x86_64.
+2. Aktifkan **Layanan rotasi** dan beri izin tampil di atas aplikasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
+3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Saat **Putar otomatis** aktif, layanan bisa langsung meminta orientasi baru.
+4. Atur warna tombol, warna dan bentuk ikon, ukuran, posisi, durasi, serta sensitivitas. Ketuk atau tahan panel pratinjau untuk melihat tombol di posisi pilihan.
+5. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
 
-Android menggunakan orientasi yang dipilih sebagai preferensi sistem. Aplikasi yang menetapkan orientasi sendiri dan kebijakan perangkat dapat mengesampingkan pilihan tersebut. Layanan dimulai secara manual setelah reboot. Versi awal menyediakan pemilihan orientasi dan penghentian layanan.
+## Aturan per aplikasi
 
-## RAM dan aktivitas latar belakang
+Aktifkan **Gunakan aturan per aplikasi**, lalu izinkan layanan **Aturan rotasi per aplikasi** di Setelan Aksesibilitas Android. Pilih sebuah aplikasi dan tetapkan Saran rotasi, Otomatis, Potret, Lanskap, atau Jeda. Aplikasi bisa dikonfigurasi sebelum layanan Aksesibilitas diaktifkan.
 
-- Antarmuka, notifikasi, dan sensor memakai API bawaan Android. Rust menangani pengenalan orientasi dan menstabilkan perubahan sudut tanpa dependensi tambahan.
-- Layanan melepas listener sensor saat layar mati, layar terkunci, atau rotasi otomatis aktif. Layanan tanpa restart otomatis, polling, wakelock, atau izin internet.
-- Layanan membuat overlay hanya untuk saran yang stabil dan membuang view setelah digunakan, waktu tayang berakhir, atau posisi berubah.
+Layanan hanya memakai nama paket dari peristiwa perpindahan jendela. Isi layar dan riwayat paket tidak disimpan. Langganan peristiwa dilepas ketika kontrol rotasi atau aturan per aplikasi dinonaktifkan.
 
-Penghematan penggunaan RAM dan baterai belum diukur di perangkat fisik. Untuk membandingkan, ambil sampel `adb shell dumpsys meminfo io.github.likehimmel.rotationbubble` pada kondisi yang sama, lalu ulangi pengujian layar menyala dan mati. Gunakan `adb shell dumpsys sensorservice` untuk memastikan registrasi accelerometer dilepas pada kondisi jeda. Lakukan pengukuran baterai dalam interval dan kondisi perangkat yang sama.
+## Kompatibilitas dan penggunaan latar belakang
+
+Permintaan orientasi dikirim melalui jendela overlay. Hasilnya mengikuti kebijakan Android, firmware, layar, serta batasan aplikasi di depan. Layanan melepas sensor ketika layar mati, perangkat terkunci, atau mode aplikasi tidak membutuhkan sensor. Overlay yang memegang orientasi menjadi jendela transparan berukuran satu piksel ketika tanpa tombol. Aplikasi tidak meminta akses internet.
+
+Penggunaan RAM dan baterai perlu diukur di perangkat fisik. Gunakan `adb shell dumpsys meminfo io.github.likehimmel.rotationbubble` untuk mencatat PSS dan `adb shell dumpsys sensorservice` untuk memeriksa apakah listener aktif pada kondisi yang diharapkan.
 
 ## Build
 
-Gunakan JDK 17, Android SDK Platform 35, Build Tools 35.0.0, dan Rust stabil melalui rustup. Pastikan `cargo` dan `rustc` ada di `PATH` dan `ANDROID_HOME` mengarah ke SDK. Gradle Wrapper mengunduh Gradle 8.11.1. Modul Rust menggunakan `no_std` serta linker bawaan Rust.
+Gunakan JDK 17, Android SDK Platform 35, Build Tools 35.0.0, dan Rust stabil melalui rustup. Pastikan Cargo dan rustc ada di PATH dan ANDROID_HOME mengarah ke SDK. Gradle Wrapper menggunakan Gradle 8.11.1. Modul Rust menggunakan no_std dan linker bawaan Rust.
 
 ```sh
 rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
@@ -31,8 +34,8 @@ cargo test --locked --manifest-path rust/Cargo.toml
 ./gradlew :app:assembleDebug :app:lintDebug
 ```
 
-Pada Windows, gunakan `gradlew.bat` sebagai pengganti `./gradlew`. APK debug berada di `app/build/outputs/apk/debug/`. `:app:assembleRelease` menghasilkan APK unsigned. Gunakan `apksigner` dengan kunci rilis yang sama untuk setiap pemutakhiran.
+Pada Windows, gunakan gradlew.bat. Untuk APK rilis, gunakan :app:assembleRelease dan tandatangani APK dengan kunci rilis yang sudah terdaftar agar bisa memasang pembaruan.
 
 ## RTK untuk Codex
 
-Proyek ini memakai [RTK](https://github.com/rtk-ai/rtk) untuk meringkas output terminal pada sesi Codex. Jika belum diinisialisasi di salinan lokal Anda, jalankan `rtk init --codex` dari direktori proyek. Instalasi proyek menggunakan `AGENTS.md`, `RTK.md`, dan `.codex/hooks.json`.
+Proyek ini memakai [RTK](https://github.com/rtk-ai/rtk) untuk meringkas output terminal. Jika perlu inisialisasi di salinan baru, jalankan rtk init --codex dari direktori proyek.
