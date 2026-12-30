@@ -52,6 +52,10 @@ final class RotationPreferences {
         return Mode.valueOf(prefs.getString("app." + packageName, Mode.BUBBLE.name()));
     }
 
+    static boolean hasAppRules(SharedPreferences prefs) {
+        return prefs.getAll().keySet().stream().anyMatch(key -> key.startsWith("app."));
+    }
+
     static PointF positionFor(SharedPreferences prefs, int rotation) {
         int preset = prefs.getInt(POSITION, 8);
         float x = preset == CUSTOM_POSITION ? prefs.getInt(POSITION_X, 100) / 100f : (preset % 3) / 2f;

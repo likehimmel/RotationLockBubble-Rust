@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Rotation Lock Bubble Rust</string>
     <string name="app_rules">Aturan rotasi per aplikasi</string>
-    <string name="accessibility_explanation">Mengenali nama paket aplikasi yang sedang tampil agar aturan rotasi bisa diterapkan. Layanan tidak membaca isi layar atau menyimpan riwayat aplikasi.</string>
+    <string name="usage_access_explanation">Akses penggunaan dipakai untuk mengenali aplikasi yang baru tampil dan memilih aturan rotasinya. Pemantauan berjalan hanya saat layanan aktif, layar terbuka, dan ada aturan tersimpan. Aplikasi tidak menyimpan riwayat penggunaan.</string>
     <string name="stop">Hentikan</string>
     <string name="rotate">Putar layar</string>
     <string name="notification_channel">Kontrol rotasi</string>

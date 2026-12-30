@@ -1,5 +1,7 @@
 # Rotation Lock Bubble Rust
 
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Logo Rotation Lock Bubble Rust" width="88">
+
 Kontrol orientasi layar untuk Android 8.0 atau lebih baru. Aplikasi menggunakan logika sudut dan sensitivitas dalam Rust, serta layanan dan tampilan Android bawaan.
 
 Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com/charlesannic/RotationLockBubble) dengan implementasi dan desain sendiri.
@@ -14,9 +16,9 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 
 ## Aturan per aplikasi
 
-Aktifkan **Gunakan aturan per aplikasi**, lalu izinkan layanan **Aturan rotasi per aplikasi** di Setelan Aksesibilitas Android. Pilih sebuah aplikasi dan tetapkan Saran rotasi, Otomatis, Potret, Lanskap, atau Jeda. Aplikasi bisa dikonfigurasi sebelum layanan Aksesibilitas diaktifkan.
+Aktifkan **Gunakan aturan per aplikasi**, lalu beri **Akses penggunaan** untuk Rotation Lock Bubble Rust di Setelan Android. Pilih sebuah aplikasi dan tetapkan Saran rotasi, Otomatis, Potret, Lanskap, atau Jeda. Aturan bisa disiapkan sebelum memberi izin. Kontrol rotasi umum tetap tersedia tanpa akses penggunaan.
 
-Layanan hanya memakai nama paket dari peristiwa perpindahan jendela. Isi layar dan riwayat paket tidak disimpan. Langganan peristiwa dilepas ketika kontrol rotasi atau aturan per aplikasi dinonaktifkan.
+Layanan membaca nama paket dari peristiwa aplikasi tampil saat layar terbuka, kontrol rotasi aktif, dan ada aturan tersimpan. Hasilnya dipakai di memori untuk memilih mode rotasi. Perubahan mode dapat tertunda sekitar dua detik. Build ini mengganti layanan Aksesibilitas dengan izin Akses penggunaan opsional.
 
 ## Kompatibilitas dan penggunaan latar belakang
 

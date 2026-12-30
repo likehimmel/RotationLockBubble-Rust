@@ -1,11 +1,9 @@
 package io.github.likehimmel.rotationbubble;
 
 import android.Manifest;
-import android.accessibilityservice.AccessibilityServiceInfo;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
-import android.content.ComponentName;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -29,7 +27,6 @@ import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.View;
 import android.view.WindowInsets;
-import android.view.accessibility.AccessibilityManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
@@ -414,30 +411,30 @@ public final class MainActivity extends Activity {
     private void addAppRules() {
         LinearLayout rules = section("Aturan per aplikasi");
         Switch enableRules = toggle(rules, "Gunakan aturan per aplikasi",
-                "Butuh layanan Aksesibilitas untuk mengenali aplikasi aktif.", RULES_ENABLED, false);
+                "Butuh izin Akses penggunaan untuk mengenali aplikasi aktif.", RULES_ENABLED, false);
         enableRules.setOnCheckedChangeListener((button, checked) -> {
             preferences.edit().putBoolean(RULES_ENABLED, checked).apply();
-            if (checked && !accessibilityConnected()) {
+            if (checked && !ForegroundAppTracker.canReadUsage(this)) {
                 new AlertDialog.Builder(this).setTitle(R.string.app_rules)
-                        .setMessage(R.string.accessibility_explanation)
+                        .setMessage(R.string.usage_access_explanation)
                         .setNegativeButton("Nanti", null)
-                        .setPositiveButton("Buka Aksesibilitas", (dialog, which) ->
-                                openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS, false)).show();
+                        .setPositiveButton("Buka Akses penggunaan", (dialog, which) ->
+                                openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, false)).show();
             }
         });
         TextView detail = row(rules, "Pilih aplikasi", "Saran, otomatis, potret, lanskap, atau jeda");
         ((View) detail.getParent().getParent()).setOnClickListener(v -> {
-            if (accessibilityConnected()) {
+            if (ForegroundAppTracker.canReadUsage(this)) {
                 enableRules.setChecked(true);
                 openApps();
             } else {
                 new AlertDialog.Builder(this)
                         .setTitle(R.string.app_rules)
-                        .setMessage(R.string.accessibility_explanation)
+                        .setMessage(R.string.usage_access_explanation)
                         .setNegativeButton("Batal", null)
                         .setNeutralButton("Atur dulu", (dialog, which) -> openApps())
-                        .setPositiveButton("Buka Aksesibilitas", (dialog, which) ->
-                                openSettings(Settings.ACTION_ACCESSIBILITY_SETTINGS, false))
+                        .setPositiveButton("Buka Akses penggunaan", (dialog, which) ->
+                                openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, false))
                         .show();
             }
         });
@@ -447,15 +444,6 @@ public final class MainActivity extends Activity {
         LinearLayout service = section("Layanan");
         toggle(service, "Mulai setelah restart", null, START_AT_BOOT, false);
         toggle(service, "Tombol Hentikan di notifikasi", null, NOTIFICATION_SHORTCUT, true);
-    }
-
-    private boolean accessibilityConnected() {
-        ComponentName ours = new ComponentName(this, ForegroundAppService.class);
-        AccessibilityManager manager = getSystemService(AccessibilityManager.class);
-        for (AccessibilityServiceInfo service : manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)) {
-            if (ours.equals(ComponentName.unflattenFromString(service.getId()))) return true;
-        }
-        return false;
     }
 
     private void openApps() {

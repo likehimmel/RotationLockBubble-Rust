@@ -1,6 +1,7 @@
 package io.github.likehimmel.rotationbubble;
 
 import android.app.KeyguardManager;
+import android.app.AppOpsManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -58,16 +59,14 @@ public final class RotationService extends Service implements DisplayManager.Dis
         }
     };
     private final SharedPreferences.OnSharedPreferenceChangeListener preferenceListener = this::onPreferenceChanged;
+    private final AppOpsManager.OnOpChangedListener usagePermissionListener = (op, pkg) -> main.post(this::refresh);
 
     private void onPreferenceChanged(SharedPreferences store, String key) {
         if (NOTIFICATION_SHORTCUT.equals(key) && running.get() == this) {
             getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification());
             return;
         }
-        if (RULES_ENABLED.equals(key)) {
-            ForegroundAppService.currentPackage = null;
-            ForegroundAppService.updateEventSubscription();
-        }
+        if (key == null || key.startsWith("app.")) hasAppRules = hasAppRules(store);
         if (key != null) {
             switch (key) {
                 case BACKGROUND: case FOREGROUND: case ICON: case SIZE: case POSITION:
@@ -85,6 +84,9 @@ public final class RotationService extends Service implements DisplayManager.Dis
     }
 
     private SharedPreferences preferences;
+    private ForegroundAppTracker appTracker;
+    private String foregroundPackage;
+    private boolean hasAppRules;
     private WindowManager windows;
     private WindowManager.LayoutParams params;
     private FrameLayout overlay;
@@ -106,6 +108,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                 portraitOnWake = preferences.getBoolean(PORTRAIT_LOCK, false);
                 screenAvailable = false;
+                stopAppTracking();
                 pauseSensor();
                 detachOverlay();
             } else {
@@ -116,11 +119,6 @@ public final class RotationService extends Service implements DisplayManager.Dis
 
     static boolean isRunning() {
         return running.get() != null;
-    }
-
-    static void foregroundAppChanged() {
-        RotationService service = running.get();
-        if (service != null) service.refresh();
     }
 
     static void observeState(Runnable listener) {
@@ -140,6 +138,13 @@ public final class RotationService extends Service implements DisplayManager.Dis
     public void onCreate() {
         super.onCreate();
         preferences = RotationPreferences.open(this);
+        hasAppRules = hasAppRules(preferences);
+        appTracker = new ForegroundAppTracker(this, main, packageName -> {
+            foregroundPackage = packageName;
+            refresh();
+        });
+        getSystemService(AppOpsManager.class).startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS,
+                getPackageName(), usagePermissionListener);
         windows = getSystemService(WindowManager.class);
         getSystemService(DisplayManager.class).registerDisplayListener(this, main);
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
@@ -168,7 +173,6 @@ public final class RotationService extends Service implements DisplayManager.Dis
         startForeground(NOTIFICATION_ID, buildNotification());
         running = new WeakReference<>(this);
         preferences.edit().putBoolean(ENABLED, true).apply();
-        ForegroundAppService.updateEventSubscription();
         notifyState();
         refresh();
         return START_NOT_STICKY;
@@ -180,9 +184,9 @@ public final class RotationService extends Service implements DisplayManager.Dis
     @Override
     public void onDestroy() {
         if (running.get() == this) running.clear();
-        ForegroundAppService.updateEventSubscription();
+        getSystemService(AppOpsManager.class).stopWatchingMode(usagePermissionListener);
+        stopAppTracking();
         notifyState();
-        ForegroundAppService.currentPackage = null;
         pauseSensor();
         detachOverlay();
         preferences.unregisterOnSharedPreferenceChangeListener(preferenceListener);
@@ -245,11 +249,17 @@ public final class RotationService extends Service implements DisplayManager.Dis
         screenAvailable = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         if (!screenAvailable) {
+            stopAppTracking();
             pauseSensor();
             detachOverlay();
             return;
         }
-        Mode nextMode = modeFor(preferences, ForegroundAppService.currentPackage);
+        if (hasAppRules && preferences.getBoolean(RULES_ENABLED, false) && ForegroundAppTracker.canReadUsage(this)) {
+            appTracker.start();
+        } else {
+            stopAppTracking();
+        }
+        Mode nextMode = modeFor(preferences, foregroundPackage);
         boolean nextAuto = Settings.System.getInt(getContentResolver(), Settings.System.ACCELEROMETER_ROTATION, 0) != 0;
         int nextSensitivity = preferences.getInt(SENSITIVITY, 1);
         if (mode != nextMode || autoRotate != nextAuto || sensitivity != nextSensitivity) {
@@ -284,6 +294,11 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 }
                 startSensor();
         }
+    }
+
+    private void stopAppTracking() {
+        appTracker.stop();
+        foregroundPackage = null;
     }
 
     private void startSensor() {
