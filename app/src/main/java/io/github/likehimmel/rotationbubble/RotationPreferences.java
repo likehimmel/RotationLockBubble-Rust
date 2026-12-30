@@ -29,6 +29,7 @@ final class RotationPreferences {
     static final String POSITION_X = "position_x";
     static final String POSITION_Y = "position_y";
     static final String ADAPTIVE_CORNER_KEY = "adaptive_corner_";
+    static final int USE_DESTINATION_CORNER = -1;
     static final int CUSTOM_POSITION = 9;
     static final int ADAPTIVE_POSITION = 10;
     static final int DEFAULT_POSITION = 5;
@@ -118,6 +119,22 @@ final class RotationPreferences {
 
     static int adaptiveGravity(SharedPreferences prefs, int tilt, int uprightRotation) {
         return CORNER_GRAVITY[adaptiveCorner(prefs, Math.floorMod(tilt - uprightRotation, 4))];
+    }
+
+    static String adaptiveTransitionKey(int from, int to) {
+        return ADAPTIVE_CORNER_KEY + from + "_" + to;
+    }
+
+    static int adaptiveTransitionCorner(SharedPreferences prefs, int from, int to) {
+        return number(prefs, adaptiveTransitionKey(from, to), USE_DESTINATION_CORNER, 3);
+    }
+
+    static int adaptiveTransitionGravity(SharedPreferences prefs, int displayRotation, int tilt,
+                                         int uprightRotation) {
+        int from = Math.floorMod(displayRotation - uprightRotation, 4);
+        int to = Math.floorMod(tilt - uprightRotation, 4);
+        int corner = from == to ? USE_DESTINATION_CORNER : adaptiveTransitionCorner(prefs, from, to);
+        return CORNER_GRAVITY[corner == USE_DESTINATION_CORNER ? adaptiveCorner(prefs, to) : corner];
     }
 
     static int number(SharedPreferences prefs, String key, int fallback, int maximum) {

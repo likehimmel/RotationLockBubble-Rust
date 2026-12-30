@@ -745,9 +745,12 @@ public final class RotationService extends Service implements DisplayManager.Dis
             params.setFitInsetsIgnoringVisibility(true);
         }
         if (usesAdaptivePosition(preferences)) {
-            int tilt = holding ? manualRotation : candidate;
-            params.gravity = adaptiveGravity(preferences, tilt == RotationCore.NONE ? displayRotation : tilt,
-                    portraitRotation());
+            int upright = portraitRotation();
+            if (holding || candidate == RotationCore.NONE) {
+                params.gravity = adaptiveGravity(preferences, holding ? manualRotation : displayRotation, upright);
+            } else {
+                params.gravity = adaptiveTransitionGravity(preferences, displayRotation, candidate, upright);
+            }
             params.x = margin;
             params.y = margin;
             return;

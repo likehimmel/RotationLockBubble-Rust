@@ -137,7 +137,13 @@
     <string name="effect_dp">%1$s · %2$d dp</string>
     <string name="effect_percent">%1$s · %2$d%%</string>
     <string name="adaptive_corners_title">Adaptive corners</string>
-    <string name="adaptive_corners_summary">Choose a corner for each orientation when Adaptive default is selected.</string>
+    <string name="adaptive_corners_summary">Set corners by destination or by transition when Adaptive default is selected.</string>
+    <string name="adaptive_transitions">Orientation transitions</string>
+    <string name="adaptive_transitions_summary">Set a corner for a specific current screen orientation and device tilt.</string>
+    <string name="adaptive_choose_origin">Choose the current screen orientation</string>
+    <string name="adaptive_from">From: %1$s</string>
+    <string name="adaptive_to">To: %1$s</string>
+    <string name="adaptive_use_destination">Use destination corner (%1$s)</string>
     <string-array name="adaptive_directions">
         <item>Upright portrait</item>
         <item>Tilt left</item>

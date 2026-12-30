@@ -500,6 +500,11 @@ public final class MainActivity extends Activity {
         LinearLayout panel = column();
         String[] directions = getResources().getStringArray(R.array.adaptive_directions);
         String[] corners = getResources().getStringArray(R.array.adaptive_corners);
+        TextView transitions = row(panel, getString(R.string.adaptive_transitions),
+                getString(R.string.adaptive_transitions_summary));
+        ((View) transitions.getParent().getParent()).setOnClickListener(v ->
+                choose(getString(R.string.adaptive_choose_origin), directions, -1,
+                        from -> showAdaptiveTransitions(from, directions, corners)));
         for (int i = 0; i < directions.length; i++) {
             int direction = i;
             TextView value = row(panel, directions[i], corners[adaptiveCorner(preferences, i)]);
@@ -512,6 +517,35 @@ public final class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         scroll.addView(panel);
         new AlertDialog.Builder(this).setTitle(R.string.adaptive_corners_title)
+                .setView(scroll).setPositiveButton(R.string.close, null).show();
+    }
+
+    private void showAdaptiveTransitions(int from, String[] directions, String[] corners) {
+        LinearLayout panel = column();
+        String[] options = new String[corners.length + 1];
+        System.arraycopy(corners, 0, options, 1, corners.length);
+        for (int i = 0; i < directions.length; i++) {
+            if (i == from) continue;
+            int to = i;
+            String title = getString(R.string.adaptive_to, directions[to]);
+            String fallback = getString(R.string.adaptive_use_destination, corners[adaptiveCorner(preferences, to)]);
+            int selected = adaptiveTransitionCorner(preferences, from, to);
+            TextView value = row(panel, title, selected == USE_DESTINATION_CORNER ? fallback : corners[selected]);
+            ((View) value.getParent().getParent()).setOnClickListener(v -> {
+                options[0] = fallback;
+                choose(title, options, adaptiveTransitionCorner(preferences, from, to) + 1, index -> {
+                    String key = adaptiveTransitionKey(from, to);
+                    SharedPreferences.Editor edit = preferences.edit();
+                    if (index == 0) edit.remove(key);
+                    else edit.putInt(key, index - 1);
+                    edit.apply();
+                    value.setText(options[index]);
+                });
+            });
+        }
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(panel);
+        new AlertDialog.Builder(this).setTitle(getString(R.string.adaptive_from, directions[from]))
                 .setView(scroll).setPositiveButton(R.string.close, null).show();
     }
 
