@@ -19,12 +19,13 @@ android {
         applicationId namespace
         minSdk 26
         targetSdk 35
-        versionCode 5
-        versionName '1.2'
+        versionCode 6
+        versionName '1.4'
         ndk { abiFilters.addAll(rustAbis.keySet()) }
     }
 
     sourceSets.main.jniLibs.srcDir(rustLibraries)
+    buildFeatures.buildConfig = true
     packaging.jniLibs.keepDebugSymbols.add('**/librotation_core.so')
 }
 

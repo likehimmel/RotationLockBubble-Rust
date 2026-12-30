@@ -1,0 +1,53 @@
+package io.github.likehimmel.rotationbubble;
+
+import android.app.Dialog;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.view.Window;
+import android.view.WindowManager;
+
+import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
+
+final class BubbleWindow extends Dialog {
+    private final BubbleIcon icon;
+    private final GradientDrawable background = new GradientDrawable();
+    private final Window window;
+
+    BubbleWindow(Context context, Runnable tapped) {
+        super(context, R.style.BubbleWindowTheme);
+        window = getWindow();
+        window.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+        window.setFormat(PixelFormat.TRANSLUCENT);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        window.setBackgroundDrawable(background);
+        background.setColor(Color.TRANSPARENT);
+        icon = new BubbleIcon(context);
+        icon.setOnClickListener(view -> tapped.run());
+        setContentView(icon);
+        setCancelable(false);
+    }
+
+    WindowManager.LayoutParams parameters() {
+        return window.getAttributes();
+    }
+
+    void update(SharedPreferences preferences, WindowManager.LayoutParams params, int target,
+                int displayRotation, boolean holding) {
+        boolean glass = preferences.getInt(THEME, 0) == 1;
+        boolean blurEnabled = Build.VERSION.SDK_INT >= 31 && glass
+                && window.getWindowManager().isCrossWindowBlurEnabled();
+        icon.appearance(preferences, target, displayRotation, holding, blurEnabled);
+        background.setCornerRadius(params.width * (preferences.getInt(ICON, 0) == 2 ? 0.23f : 0.5f));
+        window.setAttributes(params);
+        if (Build.VERSION.SDK_INT >= 31) {
+            int blurDp = preferences.getInt(GLASS_BLUR, DEFAULT_BLUR_DP);
+            window.setBackgroundBlurRadius(blurEnabled
+                    ? Math.round(blurDp * getContext().getResources().getDisplayMetrics().density) : 0);
+        }
+        if (!isShowing()) show();
+    }
+}

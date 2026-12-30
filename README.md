@@ -11,8 +11,9 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 1. Pasang APK yang sesuai dari [GitHub Releases](../../releases) atau dari build lokal. APK universal mendukung arm64-v8a, armeabi-v7a, dan x86_64.
 2. Aktifkan **Layanan rotasi**, izinkan tampil di atas aplikasi, lalu beri izin **Ubah setelan sistem** untuk menyimpan preferensi rotasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
 3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Jika **Putar otomatis** aktif, Android menangani rotasi dan layanan menjeda sensor.
-4. Pilih tema **Solid** atau **Kaca**, lalu atur warna tombol, warna dan bentuk ikon, ukuran, posisi, durasi, serta sensitivitas. Ketuk atau tahan panel pratinjau untuk melihat hasilnya.
-5. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
+4. Pilih tema **Solid** atau **Kaca**, lalu atur warna, bentuk ikon, ukuran, posisi, durasi, dan sensitivitas. Menu **Efek Kaca** menyediakan pengaturan blur latar, efek lensa, dan opasitas. Blur latar memerlukan Android 12 atau lebih baru dengan dukungan blur lintas jendela. Efek lensa memberi kesan cembung melalui cahaya dan gradasi.
+5. Pilih **Bawaan adaptif** untuk menempatkan tombol di tepi kanan saat potret atau di tepi bawah saat lanskap, mengikuti batas aman sistem. Posisi yang pernah dipilih tetap tersimpan.
+6. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
 
 ## Aturan per aplikasi
 
@@ -22,9 +23,15 @@ Layanan membaca nama paket dari peristiwa aplikasi tampil saat layar terbuka, ko
 
 ## Kompatibilitas dan penggunaan latar belakang
 
-Pilihan tombol disimpan sebagai preferensi rotasi Android. Jika layar belum merespons setelah ketukan, layanan mencoba satu permintaan orientasi jendela yang singkat. Permintaan itu dilepas dalam sekitar satu detik sehingga kontrol fullscreen aplikasi kembali menentukan orientasi. Aplikasi yang mengunci orientasi bisa mengembalikan layar ke posisi pilihannya. Layanan melepas sensor ketika layar mati, perangkat terkunci, Putar otomatis aktif, atau mode aplikasi tidak membutuhkan sensor.
+Pilihan tombol disimpan sebagai preferensi rotasi Android. Jika aplikasi masih menahan orientasi, layanan menampilkan gembok dan mencoba menahan orientasi pilihan. Ketuk gembok untuk mengembalikan kontrol ke aplikasi, misalnya sebelum memakai tombol fullscreen YouTube. Tahan orientasi juga dilepas saat layar mati, layanan berhenti, atau perpindahan aplikasi diketahui lewat Akses penggunaan. Jika aplikasi aktif belum bisa dikenali, tahan orientasi dibatasi satu menit. Android dan aplikasi tertentu dapat menolak permintaan orientasi.
 
 Android dapat memulihkan layanan yang dihentikan sistem ketika sakelar layanan masih aktif. Gunakan **Tampilkan pemantauan rotasi** di bagian Layanan untuk membuka pengaturan kanal notifikasi Android. Saat kanal disembunyikan, Android masih dapat menampilkan layanan di pengelola aplikasi aktif.
+
+## Pembaruan
+
+Menu **Cek update** memeriksa rilis publik terbaru di GitHub. Saat aplikasi dibuka, pemeriksaan opsional dapat menampilkan versi dan catatan rilis. Pilih **Update sekarang** untuk membuka halaman rilis atau **Nanti** untuk menunda. Pilihan **Jangan tampilkan pemberitahuan otomatis lagi** bisa dibalik dari **Cek update** kapan saja.
+
+Aplikasi menghubungi GitHub untuk pemeriksaan ini saat layar pengaturan dibuka atau saat Anda menekan **Cek sekarang**. Pemasangan APK tetap mengikuti proses pemasangan dan pemeriksaan Play Protect di Android. [Cara kerja Play Protect](https://support.google.com/android/answer/2812853)
 
 Penggunaan RAM dan baterai perlu diukur di perangkat fisik. Gunakan `adb shell dumpsys meminfo io.github.likehimmel.rotationbubble` untuk mencatat PSS dan `adb shell dumpsys sensorservice` untuk memeriksa apakah listener aktif pada kondisi yang diharapkan.
 

@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.content.res.Configuration;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -21,6 +22,7 @@ import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -31,6 +33,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -59,11 +62,13 @@ public final class MainActivity extends Activity {
     private static final int ACCENT = 0xff5450a5;
     private static final int STROKE = 0xffe2dfd7;
     private static final int NOTIFICATIONS = 1;
+    private static final long AUTO_UPDATE_INTERVAL_MS = 15 * 60_000;
+    private static long lastAutoCheck = -AUTO_UPDATE_INTERVAL_MS;
     private static final int WAITING_FOR_OVERLAY = 1;
     private static final int WAITING_FOR_ROTATION_SETTINGS = 2;
     private static final String[] POSITIONS = {
         "Kiri atas", "Tengah atas", "Kanan atas", "Kiri tengah", "Tengah",
-        "Kanan tengah", "Kiri bawah", "Tengah bawah", "Kanan bawah", "Posisi khusus"
+        "Kanan tengah", "Kiri bawah", "Tengah bawah", "Kanan bawah", "Posisi khusus", "Bawaan adaptif"
     };
     private static final String[] ICONS = {"Busur", "Ponsel", "Busur kotak"};
     private static final String[] THEMES = {"Solid", "Kaca"};
@@ -85,6 +90,11 @@ public final class MainActivity extends Activity {
     private BubbleIcon floatingPreview;
     private boolean syncingSwitch;
     private boolean holdingPreview;
+    private boolean resumed;
+    private boolean checkingUpdate;
+    private boolean manualUpdateRequested;
+    private boolean pendingManualUpdate;
+    private GitHubUpdates.Release pendingUpdate;
     private int pendingServicePermission;
     private final Runnable clearPreview = this::removePreview;
     private final Runnable syncCallback = this::syncServiceStatus;
@@ -127,6 +137,9 @@ public final class MainActivity extends Activity {
         addBehavior();
         addAppRules();
         addServiceOptions();
+        LinearLayout updates = section("Pembaruan");
+        TextView update = row(updates, "Cek update", "Versi " + BuildConfig.VERSION_NAME);
+        ((View) update.getParent().getParent()).setOnClickListener(view -> showUpdateSettings());
     }
 
     @Override
@@ -139,6 +152,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        resumed = true;
         boolean allowed = Settings.canDrawOverlays(this);
         boolean canWrite = Settings.System.canWrite(this);
         permissionLink.setVisibility(allowed ? View.GONE : View.VISIBLE);
@@ -150,7 +164,22 @@ public final class MainActivity extends Activity {
         if ((returnedPermission == WAITING_FOR_OVERLAY && allowed)
                 || (returnedPermission == WAITING_FOR_ROTATION_SETTINGS && canWrite)) {
             requestStart();
+        } else if (pendingUpdate != null) {
+            GitHubUpdates.Release release = pendingUpdate;
+            pendingUpdate = null;
+            if (pendingManualUpdate || preferences.getBoolean(UPDATE_PROMPTS, true)) showUpdate(release);
+            pendingManualUpdate = false;
+        } else if (preferences.getBoolean(UPDATE_PROMPTS, true)
+                && SystemClock.elapsedRealtime() - lastAutoCheck >= AUTO_UPDATE_INTERVAL_MS) {
+            lastAutoCheck = SystemClock.elapsedRealtime();
+            checkUpdate(false);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        super.onPause();
     }
 
     @Override
@@ -308,6 +337,11 @@ public final class MainActivity extends Activity {
 
     private FrameLayout.LayoutParams previewPosition() {
         int size = dp(preferences.getInt(SIZE, 52));
+        if (!preferences.contains(POSITION)) {
+            boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+            return new FrameLayout.LayoutParams(size, size, landscape ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
+                    : Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        }
         int rotation = Build.VERSION.SDK_INT >= 30 && getDisplay() != null
                 ? getDisplay().getRotation() : getWindowManager().getDefaultDisplay().getRotation();
         PointF relative = positionFor(preferences, rotation);
@@ -341,14 +375,19 @@ public final class MainActivity extends Activity {
     private void addAppearance() {
         LinearLayout customization = section("Tampilan tombol");
         choice(customization, "Tema tombol", THEMES, THEME, 0);
+        TextView glass = row(customization, "Efek Kaca", "Blur, efek lensa, dan opasitas");
+        ((View) glass.getParent().getParent()).setOnClickListener(v -> showGlassOptions());
         colorOption(customization, "Warna tombol", BACKGROUND, DEFAULT_BACKGROUND);
         colorOption(customization, "Warna ikon", FOREGROUND, DEFAULT_FOREGROUND);
         choice(customization, "Bentuk ikon", ICONS, ICON, 0);
-        TextView position = row(customization, "Posisi", POSITIONS[preferences.getInt(POSITION, DEFAULT_POSITION)]);
+        TextView position = row(customization, "Posisi", POSITIONS[preferences.getInt(POSITION, ADAPTIVE_POSITION)]);
         ((View) position.getParent().getParent()).setOnClickListener(v -> choose("Posisi tombol", POSITIONS,
-                preferences.getInt(POSITION, DEFAULT_POSITION), index -> {
+                preferences.getInt(POSITION, ADAPTIVE_POSITION), index -> {
                     if (index == CUSTOM_POSITION) {
                         customPosition(position);
+                    } else if (index == ADAPTIVE_POSITION) {
+                        preferences.edit().remove(POSITION).apply();
+                        position.setText(POSITIONS[index]);
                     } else {
                         preferences.edit().putInt(POSITION, index).apply();
                         position.setText(POSITIONS[index]);
@@ -374,6 +413,39 @@ public final class MainActivity extends Activity {
         sizePanel.addView(size);
         sizePanel.addView(slider);
         customization.addView(sizePanel);
+    }
+
+    private void showGlassOptions() {
+        LinearLayout panel = column();
+        panel.setPadding(dp(20), dp(8), dp(20), dp(8));
+        panel.addView(text("Blur latar tersedia di Android 12 ke atas pada perangkat yang mendukungnya.",
+                13, MUTED, false));
+        SeekBar blur = effectSlider(panel, "Blur latar", 40, preferences.getInt(GLASS_BLUR, DEFAULT_BLUR_DP), " dp");
+        SeekBar lens = effectSlider(panel, "Efek lensa", 100, preferences.getInt(GLASS_LENS, DEFAULT_LENS), "%");
+        SeekBar tint = effectSlider(panel, "Opasitas warna", 100, preferences.getInt(GLASS_TINT, DEFAULT_TINT), "%");
+        new AlertDialog.Builder(this).setTitle("Efek Kaca").setView(panel)
+                .setNegativeButton("Batal", null).setPositiveButton("Simpan", (dialog, which) ->
+                        preferences.edit().putInt(GLASS_BLUR, blur.getProgress()).putInt(GLASS_LENS, lens.getProgress())
+                                .putInt(GLASS_TINT, tint.getProgress()).apply()).show();
+    }
+
+    private SeekBar effectSlider(LinearLayout panel, String label, int max, int value, String unit) {
+        TextView amount = text(label, 14, INK, false);
+        add(panel, amount, 9);
+        SeekBar slider = new SeekBar(this);
+        slider.setMax(max);
+        slider.setProgress(value);
+        slider.setContentDescription(label);
+        amount.setText(String.format(Locale.ROOT, "%s · %d%s", label, value, unit));
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                amount.setText(String.format(Locale.ROOT, "%s · %d%s", label, progress, unit));
+            }
+            @Override public void onStartTrackingTouch(SeekBar bar) {}
+            @Override public void onStopTrackingTouch(SeekBar bar) {}
+        });
+        panel.addView(slider);
+        return slider;
     }
 
     private void customPosition(TextView status) {
@@ -492,6 +564,94 @@ public final class MainActivity extends Activity {
         NotificationChannel channel = manager.getNotificationChannel(RotationService.CHANNEL);
         notificationVisibility.setChecked(manager.areNotificationsEnabled()
                 && channel != null && channel.getImportance() != NotificationManager.IMPORTANCE_NONE);
+    }
+
+    private void showUpdateSettings() {
+        LinearLayout settings = column();
+        settings.setPadding(dp(12), dp(10), dp(12), 0);
+        toggle(settings, "Tampilkan pemberitahuan update", "Periksa versi GitHub saat aplikasi dibuka.",
+                UPDATE_PROMPTS, true);
+        new AlertDialog.Builder(this).setTitle("Cek update")
+                .setView(settings)
+                .setNeutralButton("Rilis GitHub", (dialog, which) -> openRelease(GitHubUpdates.RELEASES_URL + "/latest"))
+                .setNegativeButton("Tutup", null)
+                .setPositiveButton("Cek sekarang", (dialog, which) -> checkUpdate(true)).show();
+    }
+
+    private void checkUpdate(boolean manual) {
+        manualUpdateRequested |= manual;
+        if (checkingUpdate) {
+            if (manual) Toast.makeText(this, "Sedang memeriksa GitHub…", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        checkingUpdate = true;
+        if (manual) Toast.makeText(this, "Memeriksa rilis GitHub…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            GitHubUpdates.Release release;
+            try {
+                release = GitHubUpdates.latest();
+            } catch (java.io.IOException | org.json.JSONException unavailable) {
+                release = null;
+            }
+            GitHubUpdates.Release result = release;
+            runOnUiThread(() -> {
+                boolean requested = manualUpdateRequested;
+                manualUpdateRequested = false;
+                showCheckResult(result, requested);
+            });
+        }, "rotation-update-check").start();
+    }
+
+    private void showCheckResult(GitHubUpdates.Release release, boolean manual) {
+        checkingUpdate = false;
+        if (isFinishing() || isDestroyed()) return;
+        if (release == null || !GitHubUpdates.isNewer(release.tag, BuildConfig.VERSION_NAME)) {
+            if (manual && resumed) {
+                String message = release == null ? "GitHub belum bisa dihubungi." : "Aplikasi sudah versi terbaru.";
+                new AlertDialog.Builder(this).setTitle("Cek update").setMessage(message)
+                        .setPositiveButton("Tutup", null)
+                        .setNeutralButton("Rilis GitHub", (dialog, which) -> openRelease(GitHubUpdates.RELEASES_URL + "/latest"))
+                        .show();
+            }
+            return;
+        }
+        if (!manual && !preferences.getBoolean(UPDATE_PROMPTS, true)) return;
+        if (resumed) showUpdate(release);
+        else {
+            pendingUpdate = release;
+            pendingManualUpdate = manual;
+        }
+    }
+
+    private void showUpdate(GitHubUpdates.Release release) {
+        LinearLayout panel = column();
+        panel.setPadding(dp(22), dp(8), dp(22), 0);
+        TextView print = text(release.notes.isEmpty() ? "Lihat catatan versi ini di GitHub." : release.notes,
+                14, INK, false);
+        ScrollView notes = new ScrollView(this);
+        notes.addView(print);
+        int maxHeight = Math.min(dp(280), getResources().getDisplayMetrics().heightPixels / 3);
+        notes.addOnLayoutChangeListener((view, l, t, r, b, oldL, oldT, oldR, oldB) -> {
+            if (b - t > maxHeight) {
+                notes.getLayoutParams().height = maxHeight;
+                notes.requestLayout();
+            }
+        });
+        panel.addView(notes, new LinearLayout.LayoutParams(-1, -2));
+        CheckBox suppress = new CheckBox(this);
+        suppress.setText("Jangan tampilkan pemberitahuan otomatis lagi");
+        add(panel, suppress, 8);
+        new AlertDialog.Builder(this).setTitle("Pembaruan " + release.tag)
+                .setView(panel)
+                .setNegativeButton("Nanti", (dialog, which) -> {
+                    if (suppress.isChecked()) preferences.edit().putBoolean(UPDATE_PROMPTS, false).apply();
+                })
+                .setPositiveButton("Update sekarang", (dialog, which) -> openRelease(release.pageUrl()))
+                .show();
+    }
+
+    private void openRelease(String url) {
+        openSettings(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
     }
 
     private void openApps() {

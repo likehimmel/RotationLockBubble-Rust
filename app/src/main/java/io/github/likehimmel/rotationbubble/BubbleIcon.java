@@ -7,10 +7,13 @@ import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.view.Surface;
 import android.view.View;
+
+import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
 final class BubbleIcon extends View {
     private static final float ARC_RADIUS = 22;
@@ -24,8 +27,10 @@ final class BubbleIcon extends View {
     private int icon;
     private int targetRotation;
     private boolean reverse;
+    private boolean holding;
     private LinearGradient glassFill;
     private LinearGradient glassRim;
+    private RadialGradient glassLens;
 
     BubbleIcon(Context context) {
         super(context);
@@ -33,25 +38,40 @@ final class BubbleIcon extends View {
     }
 
     void appearance(SharedPreferences preferences, int rotation) {
-        appearance(preferences, rotation, Surface.ROTATION_0);
+        appearance(preferences, rotation, Surface.ROTATION_0, false, false);
     }
 
-    void appearance(SharedPreferences preferences, int rotation, int displayRotation) {
+    void appearance(SharedPreferences preferences, int rotation, int displayRotation,
+                    boolean holding, boolean backdropBlur) {
         background = preferences.getInt(RotationPreferences.BACKGROUND, RotationPreferences.DEFAULT_BACKGROUND);
         foreground = preferences.getInt(RotationPreferences.FOREGROUND, RotationPreferences.DEFAULT_FOREGROUND);
         icon = preferences.getInt(RotationPreferences.ICON, 0);
-        if (preferences.getInt(RotationPreferences.THEME, 0) == 1) {
+        if (preferences.getInt(THEME, 0) == 1) {
+            int tint = preferences.getInt(GLASS_TINT, DEFAULT_TINT);
+            float lens = preferences.getInt(GLASS_LENS, DEFAULT_LENS) / 100f;
+            int opacity = (backdropBlur ? 13 : 30) + Math.round(2.05f * tint);
             glassFill = new LinearGradient(18, 3, 79, 95,
-                    new int[]{glassColor(background, 0.51f, 192), glassColor(background, 0.09f, 183),
-                            Color.argb(169, Color.red(background), Color.green(background), Color.blue(background))},
+                    new int[]{glassColor(background, 0.21f * lens, Math.min(255, opacity + 12)),
+                            glassColor(background, 0.04f, opacity), glassColor(background, 0f, Math.max(0, opacity - 8))},
                     new float[]{0, 0.45f, 1}, Shader.TileMode.CLAMP);
-            glassRim = new LinearGradient(18, 3, 79, 95, 0xd9ffffff, 0x38ffffff, Shader.TileMode.CLAMP);
+            glassRim = new LinearGradient(18, 3, 79, 95,
+                    Color.argb(Math.round(62 + 153 * lens), 255, 255, 255),
+                    Color.argb(Math.round(22 + 53 * lens), 188, 174, 215), Shader.TileMode.CLAMP);
+            glassLens = new RadialGradient(50, 45, 63,
+                    new int[]{0x00ffffff, 0x00ffffff, Color.argb(Math.round(88 * lens), 240, 234, 255),
+                            Color.argb(Math.round(36 * lens), 0, 0, 0)},
+                    new float[]{0, 0.50f, 0.81f, 1}, Shader.TileMode.CLAMP);
         } else {
             glassFill = null;
             glassRim = null;
+            glassLens = null;
         }
         targetRotation = rotation;
         reverse = Math.floorMod(rotation - displayRotation, 4) == 3;
+        if (this.holding != holding) {
+            this.holding = holding;
+            setContentDescription(getContext().getString(holding ? R.string.release_orientation : R.string.rotate));
+        }
         invalidate();
     }
 
@@ -64,6 +84,8 @@ final class BubbleIcon extends View {
         paint.setShader(glassFill);
         drawShape(canvas);
         if (glassRim != null) {
+            paint.setShader(glassLens);
+            drawShape(canvas);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(2.2f);
             paint.setShader(glassRim);
@@ -75,7 +97,12 @@ final class BubbleIcon extends View {
         paint.setStrokeWidth(6.5f);
         paint.setStrokeCap(Paint.Cap.ROUND);
         paint.setStrokeJoin(Paint.Join.ROUND);
-        if (icon == 1) {
+        if (holding) {
+            canvas.drawRoundRect(33, 46, 67, 73, 5, 5, paint);
+            canvas.drawArc(40, 27, 60, 51, 180, 180, false, paint);
+            canvas.drawLine(40, 39, 40, 46, paint);
+            canvas.drawLine(60, 39, 60, 46, paint);
+        } else if (icon == 1) {
             canvas.rotate(-targetRotation * 90f, 50, 50);
             canvas.drawRoundRect(38, 25, 62, 75, 6, 6, paint);
             canvas.drawLine(46, 65, 54, 65, paint);

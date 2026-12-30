@@ -16,5 +16,7 @@
     <string name="rotation_permission_explanation">Izin ini dipakai untuk menyimpan pilihan rotasi saat Putar otomatis mati. Setiap aplikasi tetap bisa menentukan orientasi fullscreen sendiri.</string>
     <string name="rotation_write_failed">Android tidak menerima perubahan rotasi. Periksa izin ubah setelan sistem.</string>
     <string name="app_controls_rotation">Aplikasi ini mengunci orientasinya. Coba kontrol fullscreen aplikasi.</string>
+    <string name="orientation_held">Orientasi ditahan. Ketuk gembok untuk melepas.</string>
+    <string name="release_orientation">Lepas tahan orientasi</string>
     <string name="start_failed">Layanan tidak dapat dimulai. Buka kembali aplikasi dan coba lagi.</string>
 </resources>
