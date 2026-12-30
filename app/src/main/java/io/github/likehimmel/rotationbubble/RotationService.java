@@ -70,6 +70,15 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private final AppOpsManager.OnOpChangedListener permissionListener = (op, pkg) -> main.post(this::refresh);
 
     private void onPreferenceChanged(SharedPreferences store, String key) {
+        if (LANGUAGE.equals(key)) {
+            labels = AppConfiguration.localized(this, preferences, false);
+            ensureNotificationChannel(labels);
+            if (running.get() == this) {
+                getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification());
+            }
+            if (showing || holding) updateOverlay();
+            return;
+        }
         if (NOTIFICATION_SHORTCUT.equals(key) && running.get() == this) {
             getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification());
             return;
@@ -83,7 +92,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 case DURATION:
                     if (showing) scheduleExpiration();
                     return;
-                case VIBRATE: case START_AT_BOOT:
+                case VIBRATE: case START_AT_BOOT: case APP_THEME:
                     return;
             }
         }
@@ -91,6 +100,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
     }
 
     private SharedPreferences preferences;
+    private Context labels;
     private ForegroundAppTracker appTracker;
     private String foregroundPackage;
     private boolean foregroundGame;
@@ -149,6 +159,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
     public void onCreate() {
         super.onCreate();
         preferences = RotationPreferences.open(this);
+        labels = AppConfiguration.localized(this, preferences, false);
         appTracker = new ForegroundAppTracker(this, main, this::onForegroundAppChanged);
         AppOpsManager appOps = getSystemService(AppOpsManager.class);
         appOps.startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS, getPackageName(), permissionListener);
@@ -166,7 +177,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         getContentResolver().registerContentObserver(
                 Settings.System.getUriFor(Settings.System.ACCELEROMETER_ROTATION), false, autoRotateObserver);
         preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
-        ensureNotificationChannel(this);
+        ensureNotificationChannel(labels);
         readDisplay();
         rotationPreference = new RotationPreference(() -> Settings.System.getInt(getContentResolver(),
                 Settings.System.USER_ROTATION, displayRotation), this::writePreferredRotation);
@@ -259,15 +270,15 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_rotation)
-                .setContentTitle(getString(R.string.app_name))
-                .setContentText(getString(R.string.notification_text))
+                .setContentTitle(labels.getString(R.string.app_name))
+                .setContentText(labels.getString(R.string.notification_text))
                 .setContentIntent(open)
                 .setOnlyAlertOnce(true)
                 .setOngoing(true);
         if (preferences.getBoolean(NOTIFICATION_SHORTCUT, true)) {
             PendingIntent stop = PendingIntent.getService(this, 0,
                     new Intent(this, RotationService.class).setAction(STOP), PendingIntent.FLAG_IMMUTABLE);
-            builder.addAction(new Notification.Action.Builder(null, getString(R.string.stop), stop).build());
+            builder.addAction(new Notification.Action.Builder(null, labels.getString(R.string.stop), stop).build());
         }
         return builder.build();
     }
@@ -479,7 +490,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         int target = candidate;
         hideBubble();
         if (!rotationPreference.apply(target, false)) {
-            Toast.makeText(this, R.string.rotation_write_failed, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, labels.getString(R.string.rotation_write_failed), Toast.LENGTH_SHORT).show();
             return;
         }
         if (preferences.getBoolean(VIBRATE, false)) {
@@ -510,7 +521,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
             if (holding) {
                 if (heldPackage == null) main.postDelayed(expireUntrackedHold, UNTRACKED_HOLD_MS);
                 main.postDelayed(checkManualRotation, HOLD_RESPONSE_MS);
-                Toast.makeText(this, R.string.orientation_held, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, labels.getString(R.string.orientation_held), Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -529,7 +540,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         if (holding && currentDisplayRotation() != manualRotation) {
             cancelManualRotation();
             refresh();
-            Toast.makeText(this, R.string.app_controls_rotation, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, labels.getString(R.string.app_controls_rotation), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -601,7 +612,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
             detachOverlay();
             if (wasHolding) {
                 cancelManualRotation();
-                Toast.makeText(this, R.string.app_controls_rotation, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, labels.getString(R.string.app_controls_rotation), Toast.LENGTH_SHORT).show();
             }
             if (!Settings.canDrawOverlays(this)) {
                 refresh();
@@ -613,9 +624,8 @@ public final class RotationService extends Service implements DisplayManager.Dis
     }
 
     private void placeBubble(WindowManager.LayoutParams params) {
-        if (!preferences.contains(POSITION)) {
-            params.gravity = isLandscape(displayRotation) ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
-                    : Gravity.RIGHT | Gravity.CENTER_VERTICAL;
+        if (usesAdaptivePosition(preferences)) {
+            params.gravity = adaptiveGravity(isLandscape(displayRotation));
             if (Build.VERSION.SDK_INT >= 30) {
                 params.setFitInsetsTypes(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 params.setFitInsetsIgnoringVisibility(false);

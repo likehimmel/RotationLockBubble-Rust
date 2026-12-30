@@ -1,0 +1,9 @@
+<resources>
+    <color name="page">#171622</color>
+    <color name="ink">#F3EFFB</color>
+    <color name="muted">#C0BAD2</color>
+    <color name="accent">#C6B7FF</color>
+    <color name="stroke">#423D54</color>
+    <color name="card">#232131</color>
+    <color name="preview_panel">#322C50</color>
+</resources>

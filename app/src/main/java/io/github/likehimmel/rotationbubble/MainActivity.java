@@ -6,6 +6,7 @@ import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -52,33 +53,24 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.function.IntConsumer;
+import java.util.function.IntFunction;
 
 import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
 public final class MainActivity extends Activity {
-    private static final int PAGE = 0xfff7f5ef;
-    private static final int INK = 0xff211d35;
-    private static final int MUTED = 0xff625d6d;
-    private static final int ACCENT = 0xff5450a5;
-    private static final int STROKE = 0xffe2dfd7;
     private static final int NOTIFICATIONS = 1;
     private static final long AUTO_UPDATE_INTERVAL_MS = 15 * 60_000;
     private static long lastAutoCheck = -AUTO_UPDATE_INTERVAL_MS;
     private static final int WAITING_FOR_OVERLAY = 1;
     private static final int WAITING_FOR_ROTATION_SETTINGS = 2;
-    private static final String[] POSITIONS = {
-        "Kiri atas", "Tengah atas", "Kanan atas", "Kiri tengah", "Tengah",
-        "Kanan tengah", "Kiri bawah", "Tengah bawah", "Kanan bawah", "Posisi khusus", "Bawaan adaptif"
-    };
-    private static final String[] ICONS = {"Busur", "Ponsel", "Busur kotak"};
-    private static final String[] THEMES = {"Solid", "Kaca"};
-    private static final String[] LEVELS = {"Rendah", "Sedang", "Tinggi"};
     private static final int[] TIMES = {2, 3, 5, 8, 10, 0};
-    private static final String[] DURATIONS = {"2 detik", "3 detik", "5 detik", "8 detik", "10 detik", "Sampai posisi berubah"};
-    private static final String[] PALETTE_NAMES = {"Nila", "Putih", "Arang", "Teal", "Koral", "Kuning", "Warna hex…"};
     private static final int[] PALETTE = {0xff5450a5, 0xfff9f6ff, 0xff211d3b, 0xff147a74, 0xffbc5244, 0xffffca66};
 
     private SharedPreferences preferences;
+    private int ink;
+    private int muted;
+    private int accent;
+    private int stroke;
     private FrameLayout root;
     private LinearLayout content;
     private TextView serviceStatus;
@@ -104,13 +96,30 @@ public final class MainActivity extends Activity {
     };
 
     @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(AppConfiguration.localized(base, RotationPreferences.open(base), true));
+    }
+
+    @Override
     protected void onCreate(Bundle state) {
+        boolean dark = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
+                == Configuration.UI_MODE_NIGHT_YES;
+        setTheme(dark ? R.style.RotationDarkTheme : R.style.RotationTheme);
         super.onCreate(state);
+        ink = getColor(R.color.ink);
+        muted = getColor(R.color.muted);
+        accent = getColor(R.color.accent);
+        stroke = getColor(R.color.stroke);
         preferences = RotationPreferences.open(this);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController() != null) {
+            int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            getWindow().getInsetsController().setSystemBarsAppearance(dark ? 0 : mask, mask);
+        }
         pendingServicePermission = state == null ? 0 : state.getInt("pendingServicePermission");
         root = new FrameLayout(this);
-        root.setBackgroundColor(PAGE);
+        root.setBackgroundColor(getColor(R.color.page));
         ScrollView scroll = new ScrollView(this);
         scroll.setId(R.id.settings_scroll);
         scroll.setFillViewport(true);
@@ -128,17 +137,18 @@ public final class MainActivity extends Activity {
         });
         setContentView(root);
 
-        TextView title = text("Kontrol rotasi", 34, INK, true);
+        TextView title = text(getString(R.string.rotation_control), 34, ink, true);
         if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         add(content, title, 0);
         addServiceControls();
         addPreview();
         addAppearance();
+        addAppAppearance();
         addBehavior();
         addAppRules();
         addServiceOptions();
-        LinearLayout updates = section("Pembaruan");
-        TextView update = row(updates, "Cek update", "Versi " + BuildConfig.VERSION_NAME);
+        LinearLayout updates = section(getString(R.string.updates));
+        TextView update = row(updates, getString(R.string.check_update), getString(R.string.version_current, BuildConfig.VERSION_NAME));
         ((View) update.getParent().getParent()).setOnClickListener(view -> showUpdateSettings());
     }
 
@@ -202,12 +212,12 @@ public final class MainActivity extends Activity {
         header.setGravity(Gravity.CENTER_VERTICAL);
         header.setPadding(dp(15), dp(11), dp(11), dp(11));
         LinearLayout words = column();
-        words.addView(text("Layanan rotasi", 17, INK, true));
-        serviceStatus = text("Nonaktif", 13, MUTED, false);
+        words.addView(text(getString(R.string.rotation_service), 17, ink, true));
+        serviceStatus = text(getString(R.string.service_inactive), 13, muted, false);
         add(words, serviceStatus, 2);
         header.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         serviceSwitch = new Switch(this);
-        serviceSwitch.setContentDescription("Layanan rotasi");
+        serviceSwitch.setContentDescription(getString(R.string.rotation_service));
         serviceSwitch.setMinHeight(dp(48));
         serviceSwitch.setOnCheckedChangeListener((button, enabled) -> {
             if (syncingSwitch) return;
@@ -222,7 +232,7 @@ public final class MainActivity extends Activity {
         });
         header.addView(serviceSwitch);
         controls.addView(header);
-        permissionLink = action("Berikan izin overlay");
+        permissionLink = action(getString(R.string.grant_overlay));
         permissionLink.setOnClickListener(v -> openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true));
         controls.addView(permissionLink);
         rotationPermissionLink = action(getString(R.string.rotation_permission));
@@ -270,8 +280,8 @@ public final class MainActivity extends Activity {
     private void explainRotationPermission(boolean continueStarting) {
         new AlertDialog.Builder(this).setTitle(R.string.rotation_permission)
                 .setMessage(R.string.rotation_permission_explanation)
-                .setNegativeButton("Nanti", null)
-                .setPositiveButton("Buka setelan", (dialog, which) -> {
+                .setNegativeButton(getString(R.string.later), null)
+                .setPositiveButton(getString(R.string.open_settings), (dialog, which) -> {
                     if (continueStarting) pendingServicePermission = WAITING_FOR_ROTATION_SETTINGS;
                     if (!openSettings(Settings.ACTION_MANAGE_WRITE_SETTINGS, true)) pendingServicePermission = 0;
                 }).show();
@@ -297,10 +307,10 @@ public final class MainActivity extends Activity {
         LinearLayout block = new LinearLayout(this);
         block.setGravity(Gravity.CENTER_VERTICAL);
         block.setPadding(dp(16), dp(16), dp(16), dp(16));
-        block.setBackground(rounded(0xffe8e2fa, 17, 0));
+        block.setBackground(rounded(getColor(R.color.preview_panel), 17, 0));
         LinearLayout words = column();
-        words.addView(text("Pratinjau tombol", 19, INK, true));
-        add(words, text("Ketuk atau tahan untuk melihat posisinya.", 13, MUTED, false), 3);
+        words.addView(text(getString(R.string.bubble_preview), 19, ink, true));
+        add(words, text(getString(R.string.bubble_preview_summary), 13, muted, false), 3);
         block.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         sample = new BubbleIcon(this);
         sample.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -337,10 +347,9 @@ public final class MainActivity extends Activity {
 
     private FrameLayout.LayoutParams previewPosition() {
         int size = dp(preferences.getInt(SIZE, 52));
-        if (!preferences.contains(POSITION)) {
+        if (usesAdaptivePosition(preferences)) {
             boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-            return new FrameLayout.LayoutParams(size, size, landscape ? Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
-                    : Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+            return new FrameLayout.LayoutParams(size, size, adaptiveGravity(landscape));
         }
         int rotation = Build.VERSION.SDK_INT >= 30 && getDisplay() != null
                 ? getDisplay().getRotation() : getWindowManager().getDefaultDisplay().getRotation();
@@ -373,33 +382,35 @@ public final class MainActivity extends Activity {
     }
 
     private void addAppearance() {
-        LinearLayout customization = section("Tampilan tombol");
-        choice(customization, "Tema tombol", THEMES, THEME, 0);
-        TextView glass = row(customization, "Efek Kaca", "Blur, efek lensa, dan opasitas");
-        ((View) glass.getParent().getParent()).setOnClickListener(v -> showGlassOptions());
-        colorOption(customization, "Warna tombol", BACKGROUND, DEFAULT_BACKGROUND);
-        colorOption(customization, "Warna ikon", FOREGROUND, DEFAULT_FOREGROUND);
-        choice(customization, "Bentuk ikon", ICONS, ICON, 0);
-        TextView position = row(customization, "Posisi", POSITIONS[preferences.getInt(POSITION, ADAPTIVE_POSITION)]);
-        ((View) position.getParent().getParent()).setOnClickListener(v -> choose("Posisi tombol", POSITIONS,
+        LinearLayout customization = section(getString(R.string.bubble_appearance));
+        TextView style = choice(customization, getString(R.string.bubble_theme),
+                getResources().getStringArray(R.array.bubble_styles), THEME, 0);
+        TextView glass = row(customization, getString(R.string.glass_effects), getString(R.string.glass_effects_summary));
+        ((View) glass.getParent().getParent()).setOnClickListener(v -> showGlassOptions(style));
+        colorOption(customization, getString(R.string.bubble_color), BACKGROUND, DEFAULT_BACKGROUND);
+        colorOption(customization, getString(R.string.icon_color), FOREGROUND, DEFAULT_FOREGROUND);
+        choice(customization, getString(R.string.icon_shape), getResources().getStringArray(R.array.icons), ICON, 0);
+        String[] positions = getResources().getStringArray(R.array.positions);
+        TextView position = row(customization, getString(R.string.position), positions[preferences.getInt(POSITION, ADAPTIVE_POSITION)]);
+        ((View) position.getParent().getParent()).setOnClickListener(v -> choose(getString(R.string.bubble_position), positions,
                 preferences.getInt(POSITION, ADAPTIVE_POSITION), index -> {
                     if (index == CUSTOM_POSITION) {
                         customPosition(position);
                     } else if (index == ADAPTIVE_POSITION) {
                         preferences.edit().remove(POSITION).apply();
-                        position.setText(POSITIONS[index]);
+                        position.setText(positions[index]);
                     } else {
                         preferences.edit().putInt(POSITION, index).apply();
-                        position.setText(POSITIONS[index]);
+                        position.setText(positions[index]);
                     }
                 }));
 
         LinearLayout sizePanel = column();
         sizePanel.setPadding(dp(15), dp(9), dp(15), dp(10));
-        TextView size = text("", 15, INK, true);
+        TextView size = text("", 15, ink, true);
         SeekBar slider = new SeekBar(this);
         slider.setMax(56);
-        slider.setContentDescription("Ukuran tombol");
+        slider.setContentDescription(getString(R.string.size));
         slider.setProgress(preferences.getInt(SIZE, 52) - 36);
         size.setText(getString(R.string.bubble_size, 36 + slider.getProgress()));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -415,52 +426,127 @@ public final class MainActivity extends Activity {
         customization.addView(sizePanel);
     }
 
-    private void showGlassOptions() {
+    private void showGlassOptions(TextView style) {
+        boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+        LinearLayout body = column();
+        if (landscape) body.setOrientation(LinearLayout.HORIZONTAL);
+        body.setPadding(dp(20), dp(8), dp(20), dp(8));
+        LinearLayout samplePanel = column();
+        body.addView(samplePanel, landscape
+                ? new LinearLayout.LayoutParams(0, -2, 1) : new LinearLayout.LayoutParams(-1, -2));
         LinearLayout panel = column();
-        panel.setPadding(dp(20), dp(8), dp(20), dp(8));
-        panel.addView(text("Blur latar tersedia di Android 12 ke atas pada perangkat yang mendukungnya.",
-                13, MUTED, false));
-        SeekBar blur = effectSlider(panel, "Blur latar", 40, preferences.getInt(GLASS_BLUR, DEFAULT_BLUR_DP), " dp");
-        SeekBar lens = effectSlider(panel, "Efek lensa", 100, preferences.getInt(GLASS_LENS, DEFAULT_LENS), "%");
-        SeekBar tint = effectSlider(panel, "Opasitas warna", 100, preferences.getInt(GLASS_TINT, DEFAULT_TINT), "%");
-        new AlertDialog.Builder(this).setTitle("Efek Kaca").setView(panel)
-                .setNegativeButton("Batal", null).setPositiveButton("Simpan", (dialog, which) ->
-                        preferences.edit().putInt(GLASS_BLUR, blur.getProgress()).putInt(GLASS_LENS, lens.getProgress())
-                                .putInt(GLASS_TINT, tint.getProgress()).apply()).show();
+        if (landscape) panel.setPadding(dp(16), 0, 0, 0);
+        GlassPreview preview = new GlassPreview(this, preferences);
+        samplePanel.addView(text(getString(R.string.glass_live_preview), 14, ink, true));
+        LinearLayout.LayoutParams previewLayout = new LinearLayout.LayoutParams(-1, dp(116));
+        previewLayout.topMargin = dp(6);
+        preview.setBackground(rounded(getColor(R.color.preview_panel), 12, 0));
+        preview.setClipToOutline(true);
+        samplePanel.addView(preview, previewLayout);
+        if (preferences.getInt(THEME, 0) == 0) {
+            add(samplePanel, text(getString(R.string.glass_preview_hint), 13, muted, false), 6);
+        }
+        String blurLabel = getString(R.string.glass_blur);
+        String lensLabel = getString(R.string.glass_lens);
+        String tintLabel = getString(R.string.glass_tint);
+        SeekBar blur = effectSlider(panel, blurLabel, 0, 40, preferences.getInt(GLASS_BLUR, DEFAULT_BLUR_DP),
+                value -> getString(R.string.effect_dp, blurLabel, value));
+        add(panel, text(getString(preview.canBlur() ? R.string.glass_blur_hint : R.string.glass_blur_unavailable),
+                12, muted, false), 0);
+        SeekBar lens = effectSlider(panel, lensLabel, -100, 100, preferences.getInt(GLASS_LENS, DEFAULT_LENS),
+                value -> value == 0 ? getString(R.string.lens_flat)
+                        : getString(value < 0 ? R.string.lens_concave : R.string.lens_convex, Math.abs(value)));
+        SeekBar tint = effectSlider(panel, tintLabel, 0, 100, preferences.getInt(GLASS_TINT, DEFAULT_TINT),
+                value -> getString(R.string.effect_percent, tintLabel, value));
+        Runnable render = () -> preview.update(blur.getProgress(), lens.getProgress(), tint.getProgress());
+        bindEffectSlider(blur, render);
+        bindEffectSlider(lens, render);
+        bindEffectSlider(tint, render);
+        render.run();
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(panel);
+        body.addView(scroll, landscape
+                ? new LinearLayout.LayoutParams(0, -2, 1.35f) : new LinearLayout.LayoutParams(-1, -2));
+        new AlertDialog.Builder(this).setTitle(R.string.glass_effects).setView(body)
+                .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.save, (dialog, which) -> {
+                    preferences.edit().putInt(THEME, 1).putInt(GLASS_BLUR, blur.getProgress())
+                            .putInt(GLASS_LENS, lens.getProgress()).putInt(GLASS_TINT, tint.getProgress()).apply();
+                    style.setText(getResources().getStringArray(R.array.bubble_styles)[1]);
+                }).show();
     }
 
-    private SeekBar effectSlider(LinearLayout panel, String label, int max, int value, String unit) {
-        TextView amount = text(label, 14, INK, false);
+    private SeekBar effectSlider(LinearLayout panel, String label, int min, int max, int value,
+                                 IntFunction<String> describe) {
+        TextView amount = text(describe.apply(value), 14, ink, false);
         add(panel, amount, 9);
         SeekBar slider = new SeekBar(this);
+        slider.setMin(min);
         slider.setMax(max);
         slider.setProgress(value);
         slider.setContentDescription(label);
-        amount.setText(String.format(Locale.ROOT, "%s · %d%s", label, value, unit));
+        slider.setTag(new EffectLabel(amount, describe));
+        panel.addView(slider);
+        return slider;
+    }
+
+    private static final class EffectLabel {
+        final TextView view;
+        final IntFunction<String> describe;
+
+        EffectLabel(TextView view, IntFunction<String> describe) {
+            this.view = view;
+            this.describe = describe;
+        }
+    }
+
+    private void bindEffectSlider(SeekBar slider, Runnable render) {
+        EffectLabel label = (EffectLabel) slider.getTag();
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
-                amount.setText(String.format(Locale.ROOT, "%s · %d%s", label, progress, unit));
+                label.view.setText(label.describe.apply(progress));
+                render.run();
             }
             @Override public void onStartTrackingTouch(SeekBar bar) {}
             @Override public void onStopTrackingTouch(SeekBar bar) {}
         });
-        panel.addView(slider);
-        return slider;
+    }
+
+    private void addAppAppearance() {
+        LinearLayout app = section(getString(R.string.app_appearance));
+        String[] themes = getResources().getStringArray(R.array.app_themes);
+        int theme = preferences.getInt(APP_THEME, 0);
+        TextView themeValue = row(app, getString(R.string.app_theme), themes[theme]);
+        ((View) themeValue.getParent().getParent()).setOnClickListener(v ->
+                choose(getString(R.string.app_theme), themes, theme, index -> {
+                    if (index == theme) return;
+                    preferences.edit().putInt(APP_THEME, index).apply();
+                    recreate();
+                }));
+        String[] languages = getResources().getStringArray(R.array.languages);
+        int language = AppConfiguration.language(preferences).equals("id") ? 1 : 0;
+        TextView languageValue = row(app, getString(R.string.app_language), languages[language]);
+        ((View) languageValue.getParent().getParent()).setOnClickListener(v ->
+                choose(getString(R.string.app_language), languages, language, index -> {
+                    if (index == language) return;
+                    preferences.edit().putString(LANGUAGE, index == 1 ? "id" : "en").apply();
+                    recreate();
+                }));
     }
 
     private void customPosition(TextView status) {
         LinearLayout panel = column();
         panel.setPadding(dp(20), dp(10), dp(20), 0);
         FrameLayout preview = new FrameLayout(this);
-        preview.setBackground(rounded(0xffe8e2fa, 12, 0));
+        preview.setBackground(rounded(getColor(R.color.preview_panel), 12, 0));
         panel.addView(preview, new LinearLayout.LayoutParams(-1, dp(154)));
         BubbleIcon marker = new BubbleIcon(this);
         marker.appearance(preferences, 1);
         preview.addView(marker, new FrameLayout.LayoutParams(dp(36), dp(36), Gravity.TOP | Gravity.LEFT));
 
         PointF initial = positionFor(preferences, Surface.ROTATION_0);
-        SeekBar across = coordinateSlider(panel, "Kiri ke kanan", initial.x);
-        SeekBar down = coordinateSlider(panel, "Atas ke bawah", initial.y);
+        SeekBar across = coordinateSlider(panel, getString(R.string.position_horizontal), initial.x);
+        SeekBar down = coordinateSlider(panel, getString(R.string.position_vertical), initial.y);
         Runnable place = () -> {
             marker.setTranslationX(dp(6) + Math.max(0, preview.getWidth() - dp(48)) * (across.getProgress() / 100f));
             marker.setTranslationY(dp(6) + Math.max(0, preview.getHeight() - dp(48)) * (down.getProgress() / 100f));
@@ -473,16 +559,16 @@ public final class MainActivity extends Activity {
         across.setOnSeekBarChangeListener(drag);
         down.setOnSeekBarChangeListener(drag);
         preview.addOnLayoutChangeListener((view, l, t, r, b, oldL, oldT, oldR, oldB) -> place.run());
-        new AlertDialog.Builder(this).setTitle("Posisi khusus").setView(panel)
-                .setNegativeButton("Batal", null).setPositiveButton("Simpan", (dialog, which) -> {
+        new AlertDialog.Builder(this).setTitle(getString(R.string.position_custom)).setView(panel)
+                .setNegativeButton(getString(R.string.cancel), null).setPositiveButton(getString(R.string.save), (dialog, which) -> {
                     preferences.edit().putInt(POSITION, CUSTOM_POSITION)
                             .putInt(POSITION_X, across.getProgress()).putInt(POSITION_Y, down.getProgress()).apply();
-                    status.setText(POSITIONS[CUSTOM_POSITION]);
+                    status.setText(getResources().getStringArray(R.array.positions)[CUSTOM_POSITION]);
                 }).show();
     }
 
     private SeekBar coordinateSlider(LinearLayout panel, String label, float fraction) {
-        add(panel, text(label, 14, INK, false), 9);
+        add(panel, text(label, 14, ink, false), 9);
         SeekBar slider = new SeekBar(this);
         slider.setMax(100);
         slider.setProgress(Math.round(fraction * 100));
@@ -492,38 +578,38 @@ public final class MainActivity extends Activity {
     }
 
     private void addBehavior() {
-        LinearLayout behavior = section("Perilaku rotasi");
-        toggle(behavior, "Kembali ke potret otomatis", "Saat perangkat ditegakkan setelah posisi lanskap.",
+        LinearLayout behavior = section(getString(R.string.rotation_behavior));
+        toggle(behavior, getString(R.string.auto_portrait), getString(R.string.auto_portrait_summary),
                 PORTRAIT_AUTO, false);
-        toggle(behavior, "Potret setelah dikunci", "Kembali ke potret saat layar dibuka lagi.",
+        toggle(behavior, getString(R.string.portrait_after_lock), getString(R.string.portrait_after_lock_summary),
                 PORTRAIT_LOCK, false);
-        choice(behavior, "Sensitivitas", LEVELS, SENSITIVITY, 1);
-        TextView duration = row(behavior, "Durasi tampil", durationLabel());
-        ((View) duration.getParent().getParent()).setOnClickListener(v -> choose("Durasi tampil", DURATIONS,
+        choice(behavior, getString(R.string.sensitivity), getResources().getStringArray(R.array.sensitivity_levels), SENSITIVITY, 1);
+        TextView duration = row(behavior, getString(R.string.duration), durationLabel());
+        ((View) duration.getParent().getParent()).setOnClickListener(v -> choose(getString(R.string.duration), getResources().getStringArray(R.array.durations),
                 durationIndex(), index -> {
                     preferences.edit().putInt(DURATION, TIMES[index]).apply();
-                    duration.setText(DURATIONS[index]);
+                    duration.setText(getResources().getStringArray(R.array.durations)[index]);
                 }));
-        toggle(behavior, "Getaran saat mengetuk", null, VIBRATE, false);
-        toggle(behavior, "Di belakang keyboard", "Keyboard bisa menutupi tombol saat mengetik.",
+        toggle(behavior, getString(R.string.tap_vibration), null, VIBRATE, false);
+        toggle(behavior, getString(R.string.behind_keyboard), getString(R.string.behind_keyboard_summary),
                 BEHIND_KEYBOARD, true);
     }
 
     private void addAppRules() {
-        LinearLayout rules = section("Aturan per aplikasi");
-        Switch enableRules = toggle(rules, "Gunakan aturan per aplikasi",
-                "Game dijeda secara bawaan. Beri Akses penggunaan untuk mengenali aplikasi aktif.", RULES_ENABLED, false);
+        LinearLayout rules = section(getString(R.string.per_app_rules));
+        Switch enableRules = toggle(rules, getString(R.string.enable_app_rules),
+                getString(R.string.enable_app_rules_summary), RULES_ENABLED, false);
         enableRules.setOnCheckedChangeListener((button, checked) -> {
             preferences.edit().putBoolean(RULES_ENABLED, checked).apply();
             if (checked && !ForegroundAppTracker.canReadUsage(this)) {
                 new AlertDialog.Builder(this).setTitle(R.string.app_rules)
                         .setMessage(R.string.usage_access_explanation)
-                        .setNegativeButton("Nanti", null)
-                        .setPositiveButton("Buka Akses penggunaan", (dialog, which) ->
+                        .setNegativeButton(getString(R.string.later), null)
+                        .setPositiveButton(getString(R.string.open_usage_access), (dialog, which) ->
                                 openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, false)).show();
             }
         });
-        TextView detail = row(rules, "Pilih aplikasi", "Saran, otomatis, potret, lanskap, atau jeda");
+        TextView detail = row(rules, getString(R.string.choose_apps), getString(R.string.choose_apps_summary));
         ((View) detail.getParent().getParent()).setOnClickListener(v -> {
             if (ForegroundAppTracker.canReadUsage(this)) {
                 enableRules.setChecked(true);
@@ -532,9 +618,9 @@ public final class MainActivity extends Activity {
                 new AlertDialog.Builder(this)
                         .setTitle(R.string.app_rules)
                         .setMessage(R.string.usage_access_explanation)
-                        .setNegativeButton("Batal", null)
-                        .setNeutralButton("Atur dulu", (dialog, which) -> openApps())
-                        .setPositiveButton("Buka Akses penggunaan", (dialog, which) ->
+                        .setNegativeButton(getString(R.string.cancel), null)
+                        .setNeutralButton(getString(R.string.configure_first), (dialog, which) -> openApps())
+                        .setPositiveButton(getString(R.string.open_usage_access), (dialog, which) ->
                                 openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, false))
                         .show();
             }
@@ -542,11 +628,11 @@ public final class MainActivity extends Activity {
     }
 
     private void addServiceOptions() {
-        LinearLayout service = section("Layanan");
-        toggle(service, "Mulai setelah restart", null, START_AT_BOOT, false);
+        LinearLayout service = section(getString(R.string.service));
+        toggle(service, getString(R.string.start_after_restart), null, START_AT_BOOT, false);
         RotationService.ensureNotificationChannel(this);
-        notificationVisibility = switchRow(service, "Tampilkan pemantauan rotasi",
-                "Atur visibilitas status di setelan notifikasi Android.");
+        notificationVisibility = switchRow(service, getString(R.string.show_monitoring),
+                getString(R.string.show_monitoring_summary));
         notificationVisibility.setOnClickListener(view -> {
             syncNotificationVisibility();
             NotificationManager manager = getSystemService(NotificationManager.class);
@@ -556,7 +642,7 @@ public final class MainActivity extends Activity {
                     .putExtra(Settings.EXTRA_CHANNEL_ID, RotationService.CHANNEL);
             openSettings(intent);
         });
-        toggle(service, "Tombol Hentikan di notifikasi", null, NOTIFICATION_SHORTCUT, true);
+        toggle(service, getString(R.string.stop_shortcut), null, NOTIFICATION_SHORTCUT, true);
     }
 
     private void syncNotificationVisibility() {
@@ -569,23 +655,23 @@ public final class MainActivity extends Activity {
     private void showUpdateSettings() {
         LinearLayout settings = column();
         settings.setPadding(dp(12), dp(10), dp(12), 0);
-        toggle(settings, "Tampilkan pemberitahuan update", "Periksa versi GitHub saat aplikasi dibuka.",
+        toggle(settings, getString(R.string.show_update_prompt), getString(R.string.show_update_prompt_summary),
                 UPDATE_PROMPTS, true);
-        new AlertDialog.Builder(this).setTitle("Cek update")
+        new AlertDialog.Builder(this).setTitle(getString(R.string.check_update))
                 .setView(settings)
-                .setNeutralButton("Rilis GitHub", (dialog, which) -> openRelease(GitHubUpdates.RELEASES_URL + "/latest"))
-                .setNegativeButton("Tutup", null)
-                .setPositiveButton("Cek sekarang", (dialog, which) -> checkUpdate(true)).show();
+                .setNeutralButton(getString(R.string.github_releases), (dialog, which) -> openRelease(GitHubUpdates.RELEASES_URL + "/latest"))
+                .setNegativeButton(getString(R.string.close), null)
+                .setPositiveButton(getString(R.string.check_now), (dialog, which) -> checkUpdate(true)).show();
     }
 
     private void checkUpdate(boolean manual) {
         manualUpdateRequested |= manual;
         if (checkingUpdate) {
-            if (manual) Toast.makeText(this, "Sedang memeriksa GitHub…", Toast.LENGTH_SHORT).show();
+            if (manual) Toast.makeText(this, getString(R.string.checking_github), Toast.LENGTH_SHORT).show();
             return;
         }
         checkingUpdate = true;
-        if (manual) Toast.makeText(this, "Memeriksa rilis GitHub…", Toast.LENGTH_SHORT).show();
+        if (manual) Toast.makeText(this, getString(R.string.checking_releases), Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             GitHubUpdates.Release release;
             try {
@@ -607,10 +693,10 @@ public final class MainActivity extends Activity {
         if (isFinishing() || isDestroyed()) return;
         if (release == null || !GitHubUpdates.isNewer(release.tag, BuildConfig.VERSION_NAME)) {
             if (manual && resumed) {
-                String message = release == null ? "GitHub belum bisa dihubungi." : "Aplikasi sudah versi terbaru.";
-                new AlertDialog.Builder(this).setTitle("Cek update").setMessage(message)
-                        .setPositiveButton("Tutup", null)
-                        .setNeutralButton("Rilis GitHub", (dialog, which) -> openRelease(GitHubUpdates.RELEASES_URL + "/latest"))
+                String message = release == null ? getString(R.string.github_unavailable) : getString(R.string.up_to_date);
+                new AlertDialog.Builder(this).setTitle(getString(R.string.check_update)).setMessage(message)
+                        .setPositiveButton(getString(R.string.close), null)
+                        .setNeutralButton(getString(R.string.github_releases), (dialog, which) -> openRelease(GitHubUpdates.RELEASES_URL + "/latest"))
                         .show();
             }
             return;
@@ -626,8 +712,8 @@ public final class MainActivity extends Activity {
     private void showUpdate(GitHubUpdates.Release release) {
         LinearLayout panel = column();
         panel.setPadding(dp(22), dp(8), dp(22), 0);
-        TextView print = text(release.notes.isEmpty() ? "Lihat catatan versi ini di GitHub." : release.notes,
-                14, INK, false);
+        TextView print = text(release.notes.isEmpty() ? getString(R.string.read_release_notes) : release.notes,
+                14, ink, false);
         ScrollView notes = new ScrollView(this);
         notes.addView(print);
         int maxHeight = Math.min(dp(280), getResources().getDisplayMetrics().heightPixels / 3);
@@ -639,14 +725,14 @@ public final class MainActivity extends Activity {
         });
         panel.addView(notes, new LinearLayout.LayoutParams(-1, -2));
         CheckBox suppress = new CheckBox(this);
-        suppress.setText("Jangan tampilkan pemberitahuan otomatis lagi");
+        suppress.setText(getString(R.string.hide_update_prompts));
         add(panel, suppress, 8);
-        new AlertDialog.Builder(this).setTitle("Pembaruan " + release.tag)
+        new AlertDialog.Builder(this).setTitle(getString(R.string.update_available, release.tag))
                 .setView(panel)
-                .setNegativeButton("Nanti", (dialog, which) -> {
+                .setNegativeButton(getString(R.string.later), (dialog, which) -> {
                     if (suppress.isChecked()) preferences.edit().putBoolean(UPDATE_PROMPTS, false).apply();
                 })
-                .setPositiveButton("Update sekarang", (dialog, which) -> openRelease(release.pageUrl()))
+                .setPositiveButton(getString(R.string.update_now), (dialog, which) -> openRelease(release.pageUrl()))
                 .show();
     }
 
@@ -658,13 +744,13 @@ public final class MainActivity extends Activity {
         LinearLayout pane = column();
         EditText search = new EditText(this);
         search.setSingleLine(true);
-        search.setHint("Cari aplikasi");
-        search.setContentDescription("Cari aplikasi");
+        search.setHint(getString(R.string.search_apps));
+        search.setContentDescription(getString(R.string.search_apps));
         pane.addView(search);
         ListView list = new ListView(this);
         pane.addView(list, new LinearLayout.LayoutParams(-1, dp(310)));
-        AlertDialog dialog = new AlertDialog.Builder(this).setTitle("Aturan aplikasi")
-                .setView(pane).setNegativeButton("Selesai", null).create();
+        AlertDialog dialog = new AlertDialog.Builder(this).setTitle(getString(R.string.app_rules_title))
+                .setView(pane).setNegativeButton(getString(R.string.done), null).create();
         dialog.show();
         Thread query = new Thread(() -> {
             Intent launcher = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
@@ -699,7 +785,7 @@ public final class MainActivity extends Activity {
                 if (app.label.toLowerCase(Locale.ROOT).contains(term) || app.packageName.contains(term)) {
                     visible.add(app);
                     Mode selected = storedMode(preferences, app.packageName);
-                    labels.add(app.label + " · " + (selected == null ? app.defaultLabel() : selected.label));
+                    labels.add(app.label + " · " + (selected == null ? defaultLabel(app) : getString(selected.label)));
                 }
             }
             labels.notifyDataSetChanged();
@@ -714,14 +800,19 @@ public final class MainActivity extends Activity {
             AppEntry app = visible.get(index);
             Mode[] modes = Mode.values();
             String[] names = new String[modes.length + 1];
-            names[0] = app.defaultLabel();
-            for (int i = 0; i < modes.length; i++) names[i + 1] = modes[i].label;
+            names[0] = defaultLabel(app);
+            for (int i = 0; i < modes.length; i++) names[i + 1] = getString(modes[i].label);
             Mode selected = storedMode(preferences, app.packageName);
             choose(app.label, names, selected == null ? 0 : selected.ordinal() + 1, choice -> {
                 setMode(preferences, app.packageName, choice == 0 ? null : modes[choice - 1]);
                 filter.run();
             });
         });
+    }
+
+    private String defaultLabel(AppEntry app) {
+        return getString(app.game ? R.string.default_game_rule : R.string.default_app_rule,
+                getString(automaticMode(app.game).label));
     }
 
     private static final class AppEntry {
@@ -734,14 +825,11 @@ public final class MainActivity extends Activity {
             this.game = game;
         }
 
-        String defaultLabel() {
-            return "Bawaan · " + automaticMode(game).label + (game ? " (game)" : "");
-        }
     }
 
     private void colorOption(LinearLayout parent, String label, String key, int defaultColor) {
         TextView value = row(parent, label, hex(preferences.getInt(key, defaultColor)));
-        ((View) value.getParent().getParent()).setOnClickListener(v -> choose(label, PALETTE_NAMES, -1, index -> {
+        ((View) value.getParent().getParent()).setOnClickListener(v -> choose(label, getResources().getStringArray(R.array.palette_names), -1, index -> {
             if (index < PALETTE.length) {
                 preferences.edit().putInt(key, PALETTE[index]).apply();
                 value.setText(hex(PALETTE[index]));
@@ -752,11 +840,11 @@ public final class MainActivity extends Activity {
             input.setHint("#RRGGBB");
             input.setText(value.getText());
             AlertDialog dialog = new AlertDialog.Builder(this).setTitle(label).setView(input)
-                    .setPositiveButton("Simpan", null).setNegativeButton("Batal", null).create();
+                    .setPositiveButton(getString(R.string.save), null).setNegativeButton(getString(R.string.cancel), null).create();
             dialog.setOnShowListener(shown -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(button -> {
                 String color = input.getText().toString().trim();
                 if (!color.matches("#?[0-9a-fA-F]{6}")) {
-                    input.setError("Masukkan enam digit hex");
+                    input.setError(getString(R.string.invalid_hex));
                     return;
                 }
                 int rgb = Color.parseColor(color.startsWith("#") ? color : "#" + color);
@@ -779,16 +867,17 @@ public final class MainActivity extends Activity {
     }
 
     private String durationLabel() {
-        return DURATIONS[durationIndex()];
+        return getResources().getStringArray(R.array.durations)[durationIndex()];
     }
 
-    private void choice(LinearLayout card, String name, String[] options, String key, int def) {
+    private TextView choice(LinearLayout card, String name, String[] options, String key, int def) {
         TextView value = row(card, name, options[preferences.getInt(key, def)]);
         ((View) value.getParent().getParent()).setOnClickListener(v ->
                 choose(name, options, preferences.getInt(key, def), index -> {
                     preferences.edit().putInt(key, index).apply();
                     value.setText(options[index]);
                 }));
+        return value;
     }
 
     private void choose(String title, String[] options, int selected, IntConsumer consumer) {
@@ -796,7 +885,7 @@ public final class MainActivity extends Activity {
                 .setSingleChoiceItems(options, selected, (dialog, index) -> {
                     dialog.dismiss();
                     consumer.accept(index);
-                }).setNegativeButton("Batal", null).show();
+                }).setNegativeButton(getString(R.string.cancel), null).show();
     }
 
     private Switch toggle(LinearLayout parent, String title, String summary, String key, boolean def) {
@@ -809,8 +898,8 @@ public final class MainActivity extends Activity {
     private Switch switchRow(LinearLayout parent, String title, String summary) {
         LinearLayout row = horizontalRow();
         LinearLayout words = column();
-        words.addView(text(title, 15, INK, true));
-        if (summary != null) add(words, text(summary, 13, MUTED, false), 3);
+        words.addView(text(title, 15, ink, true));
+        if (summary != null) add(words, text(summary, 13, muted, false), 3);
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
         Switch control = new Switch(this);
         control.setContentDescription(title);
@@ -824,11 +913,11 @@ public final class MainActivity extends Activity {
     private TextView row(LinearLayout box, String label, String detail) {
         LinearLayout row = horizontalRow();
         LinearLayout words = column();
-        words.addView(text(label, 15, INK, true));
-        TextView value = text(detail, 13, MUTED, false);
+        words.addView(text(label, 15, ink, true));
+        TextView value = text(detail, 13, muted, false);
         add(words, value, 3);
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView next = text("›", 25, ACCENT, false);
+        TextView next = text("›", 25, accent, false);
         next.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(next);
         android.util.TypedValue ripple = new android.util.TypedValue();
@@ -850,7 +939,7 @@ public final class MainActivity extends Activity {
 
     private void separator(LinearLayout card) {
         View line = new View(this);
-        line.setBackgroundColor(STROKE);
+        line.setBackgroundColor(stroke);
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(1));
         params.setMarginStart(dp(15));
         params.setMarginEnd(dp(15));
@@ -858,7 +947,7 @@ public final class MainActivity extends Activity {
     }
 
     private LinearLayout section(String label) {
-        TextView title = text(label, 20, INK, true);
+        TextView title = text(label, 20, ink, true);
         if (Build.VERSION.SDK_INT >= 28) title.setAccessibilityHeading(true);
         add(content, title, 23);
         LinearLayout panel = card();
@@ -868,7 +957,7 @@ public final class MainActivity extends Activity {
 
     private LinearLayout card() {
         LinearLayout panel = column();
-        panel.setBackground(rounded(0xfffffefb, 14, STROKE));
+        panel.setBackground(rounded(getColor(R.color.card), 14, stroke));
         panel.setClipToOutline(true);
         return panel;
     }
@@ -900,7 +989,7 @@ public final class MainActivity extends Activity {
         Button button = new Button(this, null, android.R.attr.borderlessButtonStyle);
         button.setAllCaps(false);
         button.setText(label);
-        button.setTextColor(ColorStateList.valueOf(ACCENT));
+        button.setTextColor(ColorStateList.valueOf(accent));
         return button;
     }
 

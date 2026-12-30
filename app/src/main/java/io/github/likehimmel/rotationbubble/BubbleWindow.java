@@ -38,16 +38,19 @@ final class BubbleWindow extends Dialog {
     void update(SharedPreferences preferences, WindowManager.LayoutParams params, int target,
                 int displayRotation, boolean holding) {
         boolean glass = preferences.getInt(THEME, 0) == 1;
-        boolean blurEnabled = Build.VERSION.SDK_INT >= 31 && glass
-                && window.getWindowManager().isCrossWindowBlurEnabled();
+        int blurDp = preferences.getInt(GLASS_BLUR, DEFAULT_BLUR_DP);
+        boolean blurEnabled = glass && blurDp > 0 && blurAvailable(window.getWindowManager());
         icon.appearance(preferences, target, displayRotation, holding, blurEnabled);
         background.setCornerRadius(params.width * (preferences.getInt(ICON, 0) == 2 ? 0.23f : 0.5f));
         window.setAttributes(params);
         if (Build.VERSION.SDK_INT >= 31) {
-            int blurDp = preferences.getInt(GLASS_BLUR, DEFAULT_BLUR_DP);
             window.setBackgroundBlurRadius(blurEnabled
                     ? Math.round(blurDp * getContext().getResources().getDisplayMetrics().density) : 0);
         }
         if (!isShowing()) show();
+    }
+
+    static boolean blurAvailable(WindowManager manager) {
+        return Build.VERSION.SDK_INT >= 31 && manager.isCrossWindowBlurEnabled();
     }
 }

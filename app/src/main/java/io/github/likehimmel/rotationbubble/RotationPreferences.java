@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.graphics.PointF;
+import android.view.Gravity;
 import android.view.Surface;
 
 final class RotationPreferences {
@@ -12,12 +13,14 @@ final class RotationPreferences {
     static final String FOREGROUND = "bubble_foreground";
     static final String ICON = "icon";
     static final String THEME = "bubble_theme";
+    static final String APP_THEME = "app_theme";
+    static final String LANGUAGE = "language";
     static final String GLASS_BLUR = "glass_blur";
     static final String GLASS_LENS = "glass_lens";
     static final String GLASS_TINT = "glass_tint";
     static final int DEFAULT_BLUR_DP = 12;
-    static final int DEFAULT_LENS = 48;
-    static final int DEFAULT_TINT = 60;
+    static final int DEFAULT_LENS = 68;
+    static final int DEFAULT_TINT = 32;
     static final String UPDATE_PROMPTS = "update_prompts";
     static final String SIZE = "size_dp";
     static final String POSITION = "position";
@@ -39,11 +42,11 @@ final class RotationPreferences {
     static final int DEFAULT_FOREGROUND = 0xfff9f6ff;
 
     enum Mode {
-        BUBBLE("Saran rotasi"), AUTO("Otomatis"), PORTRAIT("Potret"),
-        LANDSCAPE("Lanskap"), PAUSE("Jeda");
+        BUBBLE(R.string.mode_bubble), AUTO(R.string.mode_auto), PORTRAIT(R.string.mode_portrait),
+        LANDSCAPE(R.string.mode_landscape), PAUSE(R.string.mode_pause);
 
-        final String label;
-        Mode(String label) { this.label = label; }
+        final int label;
+        Mode(int label) { this.label = label; }
     }
 
     private RotationPreferences() {}
@@ -84,6 +87,14 @@ final class RotationPreferences {
             case Surface.ROTATION_270: return new PointF(1 - y, x);
             default: return new PointF(x, y);
         }
+    }
+
+    static boolean usesAdaptivePosition(SharedPreferences prefs) {
+        return prefs.getInt(POSITION, ADAPTIVE_POSITION) == ADAPTIVE_POSITION;
+    }
+
+    static int adaptiveGravity(boolean landscape) {
+        return Gravity.RIGHT | (landscape ? Gravity.BOTTOM : Gravity.CENTER_VERTICAL);
     }
 
     static void setMode(SharedPreferences prefs, String packageName, Mode mode) {

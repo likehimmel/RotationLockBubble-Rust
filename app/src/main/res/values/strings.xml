@@ -1,22 +1,161 @@
 <resources>
     <string name="app_name">Rotation Lock Bubble Rust</string>
-    <string name="app_rules">Aturan rotasi per aplikasi</string>
-    <string name="usage_access_explanation">Akses penggunaan mengenali aplikasi yang baru tampil dan memilih aturan rotasinya. Game dijeda secara bawaan jika dikenali Android. Pemantauan berjalan saat layanan aktif, layar terbuka, dan fitur aturan diaktifkan. Riwayat penggunaan tidak disimpan.</string>
-    <string name="stop">Hentikan</string>
-    <string name="rotate">Putar layar</string>
-    <string name="notification_channel">Kontrol rotasi</string>
-    <string name="notification_text">Pemantauan rotasi aktif</string>
-    <string name="service_active">Aktif</string>
-    <string name="service_inactive">Nonaktif</string>
-    <string name="service_enabling">Mengaktifkan…</string>
-    <string name="bubble_size">Ukuran · %1$d dp</string>
-    <string name="no_sensor">Sensor orientasi tidak tersedia.</string>
-    <string name="settings_unavailable">Halaman izin ini tidak tersedia di perangkat.</string>
-    <string name="rotation_permission">Izinkan ubah setelan sistem</string>
-    <string name="rotation_permission_explanation">Izin ini dipakai untuk menyimpan pilihan rotasi saat Putar otomatis mati. Setiap aplikasi tetap bisa menentukan orientasi fullscreen sendiri.</string>
-    <string name="rotation_write_failed">Android tidak menerima perubahan rotasi. Periksa izin ubah setelan sistem.</string>
-    <string name="app_controls_rotation">Aplikasi ini mengunci orientasinya. Coba kontrol fullscreen aplikasi.</string>
-    <string name="orientation_held">Orientasi ditahan. Ketuk gembok untuk melepas.</string>
-    <string name="release_orientation">Lepas tahan orientasi</string>
-    <string name="start_failed">Layanan tidak dapat dimulai. Buka kembali aplikasi dan coba lagi.</string>
+    <string-array name="languages" translatable="false">
+        <item>English</item>
+        <item>Bahasa Indonesia</item>
+    </string-array>
+    <string name="app_rules">Per-app rotation rules</string>
+    <string name="usage_access_explanation">Usage access identifies the current app and selects its rotation rule. Games identified by Android are paused by default. Monitoring runs while the service is active, the screen is unlocked, and per-app rules are enabled. Usage history is never stored.</string>
+    <string name="stop">Stop</string>
+    <string name="rotate">Rotate screen</string>
+    <string name="notification_channel">Rotation control</string>
+    <string name="notification_text">Rotation monitoring active</string>
+    <string name="service_active">On</string>
+    <string name="service_inactive">Off</string>
+    <string name="service_enabling">Turning on…</string>
+    <string name="bubble_size">Size · %1$d dp</string>
+    <string name="no_sensor">Orientation sensor unavailable.</string>
+    <string name="settings_unavailable">This settings page is unavailable on your device.</string>
+    <string name="rotation_permission">Allow modifying system settings</string>
+    <string name="rotation_permission_explanation">This permission saves your rotation choice when Auto-rotate is off. Apps can still control their fullscreen orientation.</string>
+    <string name="rotation_write_failed">Android could not change the orientation. Check the permission to modify system settings.</string>
+    <string name="app_controls_rotation">This app locks its orientation. Try its fullscreen controls.</string>
+    <string name="orientation_held">Orientation held. Tap the lock to release it.</string>
+    <string name="release_orientation">Release orientation</string>
+    <string name="start_failed">Could not start the service. Reopen the app and try again.</string>
+    <string name="rotation_control">Rotation control</string>
+    <string name="updates">Updates</string>
+    <string name="check_update">Check for updates</string>
+    <string name="version_current">Version %1$s</string>
+    <string name="rotation_service">Rotation service</string>
+    <string name="grant_overlay">Allow display over other apps</string>
+    <string name="later">Later</string>
+    <string name="open_settings">Open settings</string>
+    <string name="bubble_preview">Bubble preview</string>
+    <string name="bubble_preview_summary">Tap or hold to preview its position.</string>
+    <string name="bubble_appearance">Bubble appearance</string>
+    <string name="bubble_theme">Bubble style</string>
+    <string name="glass_effects">Glass effects</string>
+    <string name="glass_effects_summary">Blur, lens depth, and opacity</string>
+    <string name="bubble_color">Bubble color</string>
+    <string name="icon_color">Icon color</string>
+    <string name="icon_shape">Icon shape</string>
+    <string name="position">Position</string>
+    <string name="bubble_position">Bubble position</string>
+    <string name="size">Bubble size</string>
+    <string name="glass_blur">Background blur</string>
+    <string name="glass_tint">Tint opacity</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="position_horizontal">Left to right</string>
+    <string name="position_vertical">Top to bottom</string>
+    <string name="position_custom">Custom position</string>
+    <string name="rotation_behavior">Rotation behavior</string>
+    <string name="auto_portrait">Automatic portrait</string>
+    <string name="auto_portrait_summary">When you hold the device upright after using landscape.</string>
+    <string name="portrait_after_lock">Portrait after locking</string>
+    <string name="portrait_after_lock_summary">Return to portrait when you unlock the device.</string>
+    <string name="sensitivity">Sensitivity</string>
+    <string name="duration">Bubble duration</string>
+    <string name="tap_vibration">Vibrate on tap</string>
+    <string name="behind_keyboard">Behind the keyboard</string>
+    <string name="behind_keyboard_summary">The keyboard can cover the bubble while typing.</string>
+    <string name="per_app_rules">Per-app rules</string>
+    <string name="enable_app_rules">Use per-app rules</string>
+    <string name="enable_app_rules_summary">Games pause by default. Grant Usage access to identify the active app.</string>
+    <string name="open_usage_access">Open Usage access</string>
+    <string name="choose_apps">Choose apps</string>
+    <string name="choose_apps_summary">Suggestions, auto-rotate, portrait, landscape, or pause</string>
+    <string name="configure_first">Set up anyway</string>
+    <string name="service">Service</string>
+    <string name="start_after_restart">Start after reboot</string>
+    <string name="show_monitoring">Show rotation monitoring</string>
+    <string name="show_monitoring_summary">Manage visibility in Android notification settings.</string>
+    <string name="stop_shortcut">Stop action in the notification</string>
+    <string name="show_update_prompt">Show update prompts</string>
+    <string name="show_update_prompt_summary">Check GitHub when the app opens.</string>
+    <string name="github_releases">GitHub releases</string>
+    <string name="close">Close</string>
+    <string name="check_now">Check now</string>
+    <string name="checking_github">Already checking GitHub…</string>
+    <string name="checking_releases">Checking GitHub releases…</string>
+    <string name="github_unavailable">Could not reach GitHub.</string>
+    <string name="up_to_date">The app is up to date.</string>
+    <string name="read_release_notes">See the release notes on GitHub.</string>
+    <string name="hide_update_prompts">Do not show automatic update prompts again</string>
+    <string name="update_available">Update %1$s</string>
+    <string name="update_now">Update now</string>
+    <string name="search_apps">Search apps</string>
+    <string name="app_rules_title">App rules</string>
+    <string name="done">Done</string>
+    <string name="invalid_hex">Enter six hexadecimal digits</string>
+    <string name="mode_bubble">Rotation suggestions</string>
+    <string name="mode_auto">Auto-rotate</string>
+    <string name="mode_portrait">Portrait</string>
+    <string name="mode_landscape">Landscape</string>
+    <string name="mode_pause">Pause</string>
+    <string name="default_app_rule">Default · %1$s</string>
+    <string name="default_game_rule">Default · %1$s (game)</string>
+    <string name="app_appearance">App appearance</string>
+    <string name="app_theme">App theme</string>
+    <string name="app_language">Language</string>
+    <string name="glass_live_preview">Live preview</string>
+    <string name="glass_preview_hint">Save to apply the Glass style.</string>
+    <string name="glass_blur_hint">Blur behind the bubble requires device support on Android 12 or later.</string>
+    <string name="glass_blur_unavailable">Background blur is currently unavailable on this device.</string>
+    <string name="glass_lens">Lens depth</string>
+    <string name="lens_flat">Flat</string>
+    <string name="lens_convex">Convex · %1$d%%</string>
+    <string name="lens_concave">Concave · %1$d%%</string>
+    <string name="effect_dp">%1$s · %2$d dp</string>
+    <string name="effect_percent">%1$s · %2$d%%</string>
+    <string-array name="positions">
+        <item>Top left</item>
+        <item>Top center</item>
+        <item>Top right</item>
+        <item>Center left</item>
+        <item>Center</item>
+        <item>Center right</item>
+        <item>Bottom left</item>
+        <item>Bottom center</item>
+        <item>Bottom right</item>
+        <item>Custom position</item>
+        <item>Adaptive default</item>
+    </string-array>
+    <string-array name="icons">
+        <item>Arrows</item>
+        <item>Phone</item>
+        <item>Rounded square</item>
+    </string-array>
+    <string-array name="bubble_styles">
+        <item>Solid</item>
+        <item>Glass</item>
+    </string-array>
+    <string-array name="sensitivity_levels">
+        <item>Low</item>
+        <item>Medium</item>
+        <item>High</item>
+    </string-array>
+    <string-array name="durations">
+        <item>2 seconds</item>
+        <item>3 seconds</item>
+        <item>5 seconds</item>
+        <item>8 seconds</item>
+        <item>10 seconds</item>
+        <item>Until orientation changes</item>
+    </string-array>
+    <string-array name="palette_names">
+        <item>Indigo</item>
+        <item>White</item>
+        <item>Charcoal</item>
+        <item>Teal</item>
+        <item>Coral</item>
+        <item>Yellow</item>
+        <item>Hex color…</item>
+    </string-array>
+    <string-array name="app_themes">
+        <item>System default</item>
+        <item>Light</item>
+        <item>Dark</item>
+    </string-array>
 </resources>

@@ -1,3 +1,10 @@
 <resources>
     <color name="launcher_ink">#181527</color>
+    <color name="page">#F7F5EF</color>
+    <color name="ink">#211D35</color>
+    <color name="muted">#625D6D</color>
+    <color name="accent">#5450A5</color>
+    <color name="stroke">#E2DFD7</color>
+    <color name="card">#FFFEFB</color>
+    <color name="preview_panel">#E8E2FA</color>
 </resources>

@@ -1,0 +1,157 @@
+<resources>
+    <string name="app_name">Rotation Lock Bubble Rust</string>
+    <string name="app_rules">Aturan rotasi per aplikasi</string>
+    <string name="usage_access_explanation">Akses penggunaan mengenali aplikasi yang baru tampil dan memilih aturan rotasinya. Game dijeda secara bawaan jika dikenali Android. Pemantauan berjalan saat layanan aktif, layar terbuka, dan fitur aturan diaktifkan. Riwayat penggunaan tidak disimpan.</string>
+    <string name="stop">Hentikan</string>
+    <string name="rotate">Putar layar</string>
+    <string name="notification_channel">Kontrol rotasi</string>
+    <string name="notification_text">Pemantauan rotasi aktif</string>
+    <string name="service_active">Aktif</string>
+    <string name="service_inactive">Nonaktif</string>
+    <string name="service_enabling">Mengaktifkan…</string>
+    <string name="bubble_size">Ukuran · %1$d dp</string>
+    <string name="no_sensor">Sensor orientasi tidak tersedia.</string>
+    <string name="settings_unavailable">Halaman izin ini tidak tersedia di perangkat.</string>
+    <string name="rotation_permission">Izinkan ubah setelan sistem</string>
+    <string name="rotation_permission_explanation">Izin ini dipakai untuk menyimpan pilihan rotasi saat Putar otomatis mati. Setiap aplikasi tetap bisa menentukan orientasi fullscreen sendiri.</string>
+    <string name="rotation_write_failed">Android tidak menerima perubahan rotasi. Periksa izin ubah setelan sistem.</string>
+    <string name="app_controls_rotation">Aplikasi ini mengunci orientasinya. Coba kontrol fullscreen aplikasi.</string>
+    <string name="orientation_held">Orientasi ditahan. Ketuk gembok untuk melepas.</string>
+    <string name="release_orientation">Lepas tahan orientasi</string>
+    <string name="start_failed">Layanan tidak dapat dimulai. Buka kembali aplikasi dan coba lagi.</string>
+    <string name="rotation_control">Kontrol rotasi</string>
+    <string name="updates">Pembaruan</string>
+    <string name="check_update">Cek update</string>
+    <string name="version_current">Versi %1$s</string>
+    <string name="rotation_service">Layanan rotasi</string>
+    <string name="grant_overlay">Berikan izin overlay</string>
+    <string name="later">Nanti</string>
+    <string name="open_settings">Buka setelan</string>
+    <string name="bubble_preview">Pratinjau tombol</string>
+    <string name="bubble_preview_summary">Ketuk atau tahan untuk melihat posisinya.</string>
+    <string name="bubble_appearance">Tampilan tombol</string>
+    <string name="bubble_theme">Tema tombol</string>
+    <string name="glass_effects">Efek Kaca</string>
+    <string name="glass_effects_summary">Blur, efek lensa, dan opasitas</string>
+    <string name="bubble_color">Warna tombol</string>
+    <string name="icon_color">Warna ikon</string>
+    <string name="icon_shape">Bentuk ikon</string>
+    <string name="position">Posisi</string>
+    <string name="bubble_position">Posisi tombol</string>
+    <string name="size">Ukuran tombol</string>
+    <string name="glass_blur">Blur latar</string>
+    <string name="glass_tint">Opasitas warna</string>
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="position_horizontal">Kiri ke kanan</string>
+    <string name="position_vertical">Atas ke bawah</string>
+    <string name="position_custom">Posisi khusus</string>
+    <string name="rotation_behavior">Perilaku rotasi</string>
+    <string name="auto_portrait">Kembali ke potret otomatis</string>
+    <string name="auto_portrait_summary">Saat perangkat ditegakkan setelah posisi lanskap.</string>
+    <string name="portrait_after_lock">Potret setelah dikunci</string>
+    <string name="portrait_after_lock_summary">Kembali ke potret saat layar dibuka lagi.</string>
+    <string name="sensitivity">Sensitivitas</string>
+    <string name="duration">Durasi tampil</string>
+    <string name="tap_vibration">Getaran saat mengetuk</string>
+    <string name="behind_keyboard">Di belakang keyboard</string>
+    <string name="behind_keyboard_summary">Keyboard bisa menutupi tombol saat mengetik.</string>
+    <string name="per_app_rules">Aturan per aplikasi</string>
+    <string name="enable_app_rules">Gunakan aturan per aplikasi</string>
+    <string name="enable_app_rules_summary">Game dijeda secara bawaan. Beri Akses penggunaan untuk mengenali aplikasi aktif.</string>
+    <string name="open_usage_access">Buka Akses penggunaan</string>
+    <string name="choose_apps">Pilih aplikasi</string>
+    <string name="choose_apps_summary">Saran, otomatis, potret, lanskap, atau jeda</string>
+    <string name="configure_first">Atur dulu</string>
+    <string name="service">Layanan</string>
+    <string name="start_after_restart">Mulai setelah restart</string>
+    <string name="show_monitoring">Tampilkan pemantauan rotasi</string>
+    <string name="show_monitoring_summary">Atur visibilitas status di setelan notifikasi Android.</string>
+    <string name="stop_shortcut">Tombol Hentikan di notifikasi</string>
+    <string name="show_update_prompt">Tampilkan pemberitahuan update</string>
+    <string name="show_update_prompt_summary">Periksa versi GitHub saat aplikasi dibuka.</string>
+    <string name="github_releases">Rilis GitHub</string>
+    <string name="close">Tutup</string>
+    <string name="check_now">Cek sekarang</string>
+    <string name="checking_github">Sedang memeriksa GitHub…</string>
+    <string name="checking_releases">Memeriksa rilis GitHub…</string>
+    <string name="github_unavailable">GitHub belum bisa dihubungi.</string>
+    <string name="up_to_date">Aplikasi sudah versi terbaru.</string>
+    <string name="read_release_notes">Lihat catatan versi ini di GitHub.</string>
+    <string name="hide_update_prompts">Jangan tampilkan pemberitahuan otomatis lagi</string>
+    <string name="update_available">Pembaruan %1$s</string>
+    <string name="update_now">Update sekarang</string>
+    <string name="search_apps">Cari aplikasi</string>
+    <string name="app_rules_title">Aturan aplikasi</string>
+    <string name="done">Selesai</string>
+    <string name="invalid_hex">Masukkan enam digit hex</string>
+    <string name="mode_bubble">Saran rotasi</string>
+    <string name="mode_auto">Otomatis</string>
+    <string name="mode_portrait">Potret</string>
+    <string name="mode_landscape">Lanskap</string>
+    <string name="mode_pause">Jeda</string>
+    <string name="default_app_rule">Bawaan · %1$s</string>
+    <string name="default_game_rule">Bawaan · %1$s (game)</string>
+    <string name="app_appearance">Tampilan aplikasi</string>
+    <string name="app_theme">Tema aplikasi</string>
+    <string name="app_language">Bahasa</string>
+    <string name="glass_live_preview">Pratinjau langsung</string>
+    <string name="glass_preview_hint">Simpan untuk memakai tema Kaca.</string>
+    <string name="glass_blur_hint">Blur di balik tombol memerlukan dukungan perangkat Android 12 atau lebih baru.</string>
+    <string name="glass_blur_unavailable">Blur di balik tombol sedang tidak tersedia di perangkat ini.</string>
+    <string name="glass_lens">Kedalaman lensa</string>
+    <string name="lens_flat">Datar</string>
+    <string name="lens_convex">Cembung · %1$d%%</string>
+    <string name="lens_concave">Cekung · %1$d%%</string>
+    <string name="effect_dp">%1$s · %2$d dp</string>
+    <string name="effect_percent">%1$s · %2$d%%</string>
+    <string-array name="positions">
+        <item>Kiri atas</item>
+        <item>Tengah atas</item>
+        <item>Kanan atas</item>
+        <item>Kiri tengah</item>
+        <item>Tengah</item>
+        <item>Kanan tengah</item>
+        <item>Kiri bawah</item>
+        <item>Tengah bawah</item>
+        <item>Kanan bawah</item>
+        <item>Posisi khusus</item>
+        <item>Bawaan adaptif</item>
+    </string-array>
+    <string-array name="icons">
+        <item>Busur</item>
+        <item>Ponsel</item>
+        <item>Busur kotak</item>
+    </string-array>
+    <string-array name="bubble_styles">
+        <item>Solid</item>
+        <item>Kaca</item>
+    </string-array>
+    <string-array name="sensitivity_levels">
+        <item>Rendah</item>
+        <item>Sedang</item>
+        <item>Tinggi</item>
+    </string-array>
+    <string-array name="durations">
+        <item>2 detik</item>
+        <item>3 detik</item>
+        <item>5 detik</item>
+        <item>8 detik</item>
+        <item>10 detik</item>
+        <item>Sampai posisi berubah</item>
+    </string-array>
+    <string-array name="palette_names">
+        <item>Nila</item>
+        <item>Putih</item>
+        <item>Arang</item>
+        <item>Teal</item>
+        <item>Koral</item>
+        <item>Kuning</item>
+        <item>Warna hex…</item>
+    </string-array>
+    <string-array name="app_themes">
+        <item>Ikuti sistem</item>
+        <item>Terang</item>
+        <item>Gelap</item>
+    </string-array>
+</resources>

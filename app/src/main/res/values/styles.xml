@@ -1,13 +1,21 @@
 <resources>
     <style name="RotationThemeBase" parent="android:style/Theme.Material.Light.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:colorAccent">#5450A5</item>
-        <item name="android:windowBackground">#F7F5EF</item>
-        <item name="android:statusBarColor">#F7F5EF</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@color/page</item>
         <item name="android:navigationBarColor">#211D35</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>
     <style name="RotationTheme" parent="RotationThemeBase" />
+    <style name="RotationDarkTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:statusBarColor">@color/page</item>
+        <item name="android:navigationBarColor">@color/page</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
     <style name="BubbleWindowTheme" parent="android:style/Theme.Material.Light.Dialog.NoActionBar">
         <item name="android:windowIsFloating">true</item>
         <item name="android:windowIsTranslucent">true</item>
