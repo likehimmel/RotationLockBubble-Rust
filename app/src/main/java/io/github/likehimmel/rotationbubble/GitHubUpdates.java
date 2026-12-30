@@ -18,6 +18,8 @@ final class GitHubUpdates {
     private static final String API_URL = "https://api.github.com/repos/" + REPO + "/releases/latest";
     private static final Pattern VERSION = Pattern.compile("[vV]?[0-9]{1,6}(\\.[0-9]{1,6}){1,2}");
     private static final int MAX_METADATA = 128 * 1024;
+    static final long MAX_APK_BYTES = 16 * 1024 * 1024;
+    private static final Pattern DIGEST = Pattern.compile("sha256:[a-f0-9]{64}");
 
     private GitHubUpdates() {}
 
@@ -55,10 +57,15 @@ final class GitHubUpdates {
         if (assets != null) {
             for (int i = 0; i < assets.length(); i++) {
                 JSONObject asset = assets.optJSONObject(i);
-                if (asset != null && asset.optString("name").endsWith(".apk")
-                        && "uploaded".equals(asset.optString("state")) && asset.optLong("size") > 0) {
+                if (asset != null && "uploaded".equals(asset.optString("state"))) {
+                    String file = "RotationLockBubble-Rust-v" + tag.replaceFirst("^[vV]", "") + ".apk";
+                    long bytes = asset.optLong("size");
+                    String digest = asset.optString("digest");
+                    String download = RELEASES_URL + "/download/" + tag + "/" + file;
+                    if (!file.equals(asset.optString("name")) || !download.equals(asset.optString("browser_download_url"))
+                            || bytes <= 0 || bytes > MAX_APK_BYTES || !DIGEST.matcher(digest).matches()) continue;
                     String notes = json.isNull("body") ? "" : json.optString("body", "").trim();
-                    return new Release(tag, notes);
+                    return new Release(tag, notes, download, digest.substring("sha256:".length()), bytes);
                 }
             }
         }
@@ -80,14 +87,16 @@ final class GitHubUpdates {
     static final class Release {
         final String tag;
         final String notes;
+        final String download;
+        final String sha256;
+        final long bytes;
 
-        Release(String tag, String notes) {
+        Release(String tag, String notes, String download, String sha256, long bytes) {
             this.tag = tag;
             this.notes = notes;
-        }
-
-        String pageUrl() {
-            return RELEASES_URL + "/tag/" + tag;
+            this.download = download;
+            this.sha256 = sha256;
+            this.bytes = bytes;
         }
     }
 }

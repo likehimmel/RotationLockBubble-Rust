@@ -81,6 +81,14 @@
     <string name="hide_update_prompts">Jangan tampilkan pemberitahuan otomatis lagi</string>
     <string name="update_available">Pembaruan %1$s</string>
     <string name="update_now">Update sekarang</string>
+    <string name="hold_orientation_fallback">Tahan orientasi jika ditolak</string>
+    <string name="hold_orientation_summary">Tampilkan gembok saat aplikasi menolak orientasi pilihan. Ketuk gembok untuk mengembalikan kontrol ke aplikasi.</string>
+    <string name="update_install_permission">Izinkan pembaruan dari aplikasi ini</string>
+    <string name="update_install_permission_summary">Izinkan aplikasi ini sebagai sumber pemasangan di setelan Android. Android akan meminta konfirmasi sebelum memasang pembaruan.</string>
+    <string name="update_downloading">Mengunduh pembaruan…</string>
+    <string name="update_downloading_summary">Mengunduh dan memverifikasi APK dari GitHub.</string>
+    <string name="update_download_failed">Pembaruan tidak bisa diunduh atau diverifikasi. Coba Cek update lagi.</string>
+    <string name="update_install_failed">Android tidak dapat memasang pembaruan. Cek update untuk mencoba lagi.</string>
     <string name="search_apps">Cari aplikasi</string>
     <string name="app_rules_title">Aturan aplikasi</string>
     <string name="done">Selesai</string>

@@ -31,6 +31,7 @@ final class RotationPreferences {
     static final int DEFAULT_POSITION = 5;
     static final String PORTRAIT_AUTO = "portrait_auto";
     static final String PORTRAIT_LOCK = "portrait_lock";
+    static final String HOLD_ORIENTATION = "hold_orientation";
     static final String SENSITIVITY = "sensitivity";
     static final String DURATION = "duration_seconds";
     static final String VIBRATE = "vibrate";
@@ -64,8 +65,12 @@ final class RotationPreferences {
     }
 
     static Mode storedMode(SharedPreferences prefs, String packageName) {
-        String stored = prefs.getString("app." + packageName, null);
-        return stored == null ? null : Mode.valueOf(stored);
+        try {
+            String stored = prefs.getString("app." + packageName, null);
+            return stored == null ? null : Mode.valueOf(stored);
+        } catch (IllegalArgumentException | ClassCastException unknownRule) {
+            return null;
+        }
     }
 
     static Mode automaticMode(boolean game) {
@@ -78,7 +83,7 @@ final class RotationPreferences {
     }
 
     static PointF positionFor(SharedPreferences prefs, int rotation) {
-        int preset = prefs.getInt(POSITION, DEFAULT_POSITION);
+        int preset = number(prefs, POSITION, DEFAULT_POSITION, CUSTOM_POSITION);
         float x = preset == CUSTOM_POSITION ? prefs.getInt(POSITION_X, 100) / 100f : (preset % 3) / 2f;
         float y = preset == CUSTOM_POSITION ? prefs.getInt(POSITION_Y, 100) / 100f : (preset / 3) / 2f;
         switch (rotation) {
@@ -90,11 +95,25 @@ final class RotationPreferences {
     }
 
     static boolean usesAdaptivePosition(SharedPreferences prefs) {
-        return prefs.getInt(POSITION, ADAPTIVE_POSITION) == ADAPTIVE_POSITION;
+        return number(prefs, POSITION, ADAPTIVE_POSITION, ADAPTIVE_POSITION) == ADAPTIVE_POSITION;
     }
 
-    static int adaptiveGravity(boolean landscape) {
-        return Gravity.RIGHT | (landscape ? Gravity.BOTTOM : Gravity.CENTER_VERTICAL);
+    static int adaptiveGravity(int tilt, int uprightRotation) {
+        switch (Math.floorMod(tilt - uprightRotation, 4)) {
+            case 1: return Gravity.TOP | Gravity.LEFT;
+            case 2: return Gravity.BOTTOM | Gravity.RIGHT;
+            case 3: return Gravity.TOP | Gravity.RIGHT;
+            default: return Gravity.BOTTOM | Gravity.LEFT;
+        }
+    }
+
+    static int number(SharedPreferences prefs, String key, int fallback, int maximum) {
+        try {
+            int value = prefs.getInt(key, fallback);
+            return value >= 0 && value <= maximum ? value : fallback;
+        } catch (ClassCastException oldType) {
+            return fallback;
+        }
     }
 
     static void setMode(SharedPreferences prefs, String packageName, Mode mode) {

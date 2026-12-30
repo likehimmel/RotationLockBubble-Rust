@@ -92,6 +92,10 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 case DURATION:
                     if (showing) scheduleExpiration();
                     return;
+                case HOLD_ORIENTATION:
+                    if (!preferences.getBoolean(HOLD_ORIENTATION, false)) cancelManualRotation();
+                    refresh();
+                    return;
                 case VIBRATE: case START_AT_BOOT: case APP_THEME:
                     return;
             }
@@ -194,7 +198,13 @@ public final class RotationService extends Service implements DisplayManager.Dis
             stopSelf();
             return START_NOT_STICKY;
         }
-        startForeground(NOTIFICATION_ID, buildNotification());
+        try {
+            startForeground(NOTIFICATION_ID, buildNotification());
+        } catch (IllegalStateException | SecurityException unavailable) {
+            preferences.edit().putBoolean(ENABLED, false).apply();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         running = new WeakReference<>(this);
         preferences.edit().putBoolean(ENABLED, true).apply();
         notifyState();
@@ -511,6 +521,11 @@ public final class RotationService extends Service implements DisplayManager.Dis
             cancelManualRotation();
             return;
         }
+        if (!preferences.getBoolean(HOLD_ORIENTATION, false)) {
+            cancelManualRotation();
+            Toast.makeText(this, labels.getString(R.string.app_controls_rotation), Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         // The visible lock always offers a way back to the foreground app's orientation policy.
         holding = true;
@@ -625,7 +640,8 @@ public final class RotationService extends Service implements DisplayManager.Dis
 
     private void placeBubble(WindowManager.LayoutParams params) {
         if (usesAdaptivePosition(preferences)) {
-            params.gravity = adaptiveGravity(isLandscape(displayRotation));
+            int tilt = holding ? manualRotation : candidate;
+            params.gravity = adaptiveGravity(tilt == RotationCore.NONE ? displayRotation : tilt, portraitRotation());
             if (Build.VERSION.SDK_INT >= 30) {
                 params.setFitInsetsTypes(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 params.setFitInsetsIgnoringVisibility(false);

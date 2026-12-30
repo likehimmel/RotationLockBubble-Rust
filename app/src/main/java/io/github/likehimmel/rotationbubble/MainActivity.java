@@ -52,6 +52,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 
@@ -59,6 +60,7 @@ import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
 public final class MainActivity extends Activity {
     private static final int NOTIFICATIONS = 1;
+    private static final int INSTALL_PERMISSION = 2;
     private static final long AUTO_UPDATE_INTERVAL_MS = 15 * 60_000;
     private static long lastAutoCheck = -AUTO_UPDATE_INTERVAL_MS;
     private static final int WAITING_FOR_OVERLAY = 1;
@@ -87,6 +89,9 @@ public final class MainActivity extends Activity {
     private boolean manualUpdateRequested;
     private boolean pendingManualUpdate;
     private GitHubUpdates.Release pendingUpdate;
+    private GitHubUpdates.Release waitingToDownload;
+    private AtomicBoolean cancelDownload;
+    private int preparedInstall = -1;
     private int pendingServicePermission;
     private final Runnable clearPreview = this::removePreview;
     private final Runnable syncCallback = this::syncServiceStatus;
@@ -97,7 +102,8 @@ public final class MainActivity extends Activity {
 
     @Override
     protected void attachBaseContext(Context base) {
-        super.attachBaseContext(AppConfiguration.localized(base, RotationPreferences.open(base), true));
+        super.attachBaseContext(base);
+        applyOverrideConfiguration(AppConfiguration.configuration(RotationPreferences.open(base), true));
     }
 
     @Override
@@ -118,6 +124,11 @@ public final class MainActivity extends Activity {
             getWindow().getInsetsController().setSystemBarsAppearance(dark ? 0 : mask, mask);
         }
         pendingServicePermission = state == null ? 0 : state.getInt("pendingServicePermission");
+        Bundle waiting = state == null ? null : state.getBundle("waitingToDownload");
+        if (waiting != null) {
+            waitingToDownload = new GitHubUpdates.Release(waiting.getString("tag"), "", waiting.getString("url"),
+                    waiting.getString("digest"), waiting.getLong("size"));
+        }
         root = new FrameLayout(this);
         root.setBackgroundColor(getColor(R.color.page));
         ScrollView scroll = new ScrollView(this);
@@ -174,12 +185,14 @@ public final class MainActivity extends Activity {
         if ((returnedPermission == WAITING_FOR_OVERLAY && allowed)
                 || (returnedPermission == WAITING_FOR_ROTATION_SETTINGS && canWrite)) {
             requestStart();
+        } else if (preparedInstall >= 0) {
+            installPreparedUpdate();
         } else if (pendingUpdate != null) {
             GitHubUpdates.Release release = pendingUpdate;
             pendingUpdate = null;
             if (pendingManualUpdate || preferences.getBoolean(UPDATE_PROMPTS, true)) showUpdate(release);
             pendingManualUpdate = false;
-        } else if (preferences.getBoolean(UPDATE_PROMPTS, true)
+        } else if (cancelDownload == null && waitingToDownload == null && preferences.getBoolean(UPDATE_PROMPTS, true)
                 && SystemClock.elapsedRealtime() - lastAutoCheck >= AUTO_UPDATE_INTERVAL_MS) {
             lastAutoCheck = SystemClock.elapsedRealtime();
             checkUpdate(false);
@@ -195,7 +208,22 @@ public final class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         state.putInt("pendingServicePermission", pendingServicePermission);
+        if (waitingToDownload != null) {
+            Bundle update = new Bundle();
+            update.putString("tag", waitingToDownload.tag);
+            update.putString("url", waitingToDownload.download);
+            update.putString("digest", waitingToDownload.sha256);
+            update.putLong("size", waitingToDownload.bytes);
+            state.putBundle("waitingToDownload", update);
+        }
         super.onSaveInstanceState(state);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (cancelDownload != null) cancelDownload.set(true);
+        if (preparedInstall >= 0) ApkUpdater.abandon(this, preparedInstall);
+        super.onDestroy();
     }
 
     @Override
@@ -347,12 +375,14 @@ public final class MainActivity extends Activity {
 
     private FrameLayout.LayoutParams previewPosition() {
         int size = dp(preferences.getInt(SIZE, 52));
-        if (usesAdaptivePosition(preferences)) {
-            boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-            return new FrameLayout.LayoutParams(size, size, adaptiveGravity(landscape));
-        }
         int rotation = Build.VERSION.SDK_INT >= 30 && getDisplay() != null
                 ? getDisplay().getRotation() : getWindowManager().getDefaultDisplay().getRotation();
+        if (usesAdaptivePosition(preferences)) {
+            boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
+            boolean quarterTurn = rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270;
+            int upright = landscape != quarterTurn ? Surface.ROTATION_90 : Surface.ROTATION_0;
+            return new FrameLayout.LayoutParams(size, size, adaptiveGravity(rotation, upright));
+        }
         PointF relative = positionFor(preferences, rotation);
         int availableWidth = root.getWidth() - root.getPaddingLeft() - root.getPaddingRight();
         int availableHeight = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
@@ -391,9 +421,10 @@ public final class MainActivity extends Activity {
         colorOption(customization, getString(R.string.icon_color), FOREGROUND, DEFAULT_FOREGROUND);
         choice(customization, getString(R.string.icon_shape), getResources().getStringArray(R.array.icons), ICON, 0);
         String[] positions = getResources().getStringArray(R.array.positions);
-        TextView position = row(customization, getString(R.string.position), positions[preferences.getInt(POSITION, ADAPTIVE_POSITION)]);
+        int selected = number(preferences, POSITION, ADAPTIVE_POSITION, ADAPTIVE_POSITION);
+        TextView position = row(customization, getString(R.string.position), positions[selected]);
         ((View) position.getParent().getParent()).setOnClickListener(v -> choose(getString(R.string.bubble_position), positions,
-                preferences.getInt(POSITION, ADAPTIVE_POSITION), index -> {
+                number(preferences, POSITION, ADAPTIVE_POSITION, ADAPTIVE_POSITION), index -> {
                     if (index == CUSTOM_POSITION) {
                         customPosition(position);
                     } else if (index == ADAPTIVE_POSITION) {
@@ -515,7 +546,7 @@ public final class MainActivity extends Activity {
     private void addAppAppearance() {
         LinearLayout app = section(getString(R.string.app_appearance));
         String[] themes = getResources().getStringArray(R.array.app_themes);
-        int theme = preferences.getInt(APP_THEME, 0);
+        int theme = number(preferences, APP_THEME, 0, 2);
         TextView themeValue = row(app, getString(R.string.app_theme), themes[theme]);
         ((View) themeValue.getParent().getParent()).setOnClickListener(v ->
                 choose(getString(R.string.app_theme), themes, theme, index -> {
@@ -579,6 +610,8 @@ public final class MainActivity extends Activity {
 
     private void addBehavior() {
         LinearLayout behavior = section(getString(R.string.rotation_behavior));
+        toggle(behavior, getString(R.string.hold_orientation_fallback),
+                getString(R.string.hold_orientation_summary), HOLD_ORIENTATION, false);
         toggle(behavior, getString(R.string.auto_portrait), getString(R.string.auto_portrait_summary),
                 PORTRAIT_AUTO, false);
         toggle(behavior, getString(R.string.portrait_after_lock), getString(R.string.portrait_after_lock_summary),
@@ -732,8 +765,82 @@ public final class MainActivity extends Activity {
                 .setNegativeButton(getString(R.string.later), (dialog, which) -> {
                     if (suppress.isChecked()) preferences.edit().putBoolean(UPDATE_PROMPTS, false).apply();
                 })
-                .setPositiveButton(getString(R.string.update_now), (dialog, which) -> openRelease(release.pageUrl()))
+                .setPositiveButton(R.string.update_now, (dialog, which) -> requestUpdateInstall(release))
                 .show();
+    }
+
+    private void requestUpdateInstall(GitHubUpdates.Release release) {
+        if (cancelDownload != null || preparedInstall >= 0) return;
+        if (getPackageManager().canRequestPackageInstalls()) {
+            downloadUpdate(release);
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.update_install_permission)
+                .setMessage(R.string.update_install_permission_summary)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.open_settings, (dialog, which) -> {
+                    waitingToDownload = release;
+                    try {
+                        startActivityForResult(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                Uri.parse("package:" + getPackageName())), INSTALL_PERMISSION);
+                    } catch (ActivityNotFoundException | SecurityException blocked) {
+                        waitingToDownload = null;
+                        Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_LONG).show();
+                    }
+                }).show();
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != INSTALL_PERMISSION || waitingToDownload == null) return;
+        GitHubUpdates.Release release = waitingToDownload;
+        waitingToDownload = null;
+        if (getPackageManager().canRequestPackageInstalls()) downloadUpdate(release);
+    }
+
+    private void downloadUpdate(GitHubUpdates.Release release) {
+        AtomicBoolean canceled = new AtomicBoolean();
+        cancelDownload = canceled;
+        AlertDialog progress = new AlertDialog.Builder(this).setTitle(R.string.update_downloading)
+                .setMessage(R.string.update_downloading_summary)
+                .setNegativeButton(R.string.cancel, (dialog, which) -> canceled.set(true))
+                .setOnCancelListener(dialog -> canceled.set(true)).show();
+        Context app = getApplicationContext();
+        new Thread(() -> {
+            int session = -1;
+            try {
+                session = ApkUpdater.prepare(app, release, canceled);
+            } catch (java.io.IOException | RuntimeException failure) {
+                if (!canceled.get()) android.util.Log.w("ApkUpdater", "Update preparation failed", failure);
+            }
+            int result = session;
+            runOnUiThread(() -> {
+                cancelDownload = null;
+                if (canceled.get() || isFinishing() || isDestroyed()) {
+                    if (result >= 0) ApkUpdater.abandon(app, result);
+                    return;
+                }
+                progress.dismiss();
+                if (result < 0) {
+                    Toast.makeText(this, R.string.update_download_failed, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                preparedInstall = result;
+                if (resumed) installPreparedUpdate();
+            });
+        }, "rotation-apk-download").start();
+    }
+
+    private void installPreparedUpdate() {
+        int session = preparedInstall;
+        preparedInstall = -1;
+        try {
+            ApkUpdater.install(this, session);
+        } catch (java.io.IOException | RuntimeException failure) {
+            ApkUpdater.abandon(this, session);
+            Toast.makeText(this, R.string.update_install_failed, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void openRelease(String url) {
@@ -871,9 +978,9 @@ public final class MainActivity extends Activity {
     }
 
     private TextView choice(LinearLayout card, String name, String[] options, String key, int def) {
-        TextView value = row(card, name, options[preferences.getInt(key, def)]);
+        TextView value = row(card, name, options[number(preferences, key, def, options.length - 1)]);
         ((View) value.getParent().getParent()).setOnClickListener(v ->
-                choose(name, options, preferences.getInt(key, def), index -> {
+                choose(name, options, number(preferences, key, def, options.length - 1), index -> {
                     preferences.edit().putInt(key, index).apply();
                     value.setText(options[index]);
                 }));
