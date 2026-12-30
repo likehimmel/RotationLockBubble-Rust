@@ -14,7 +14,6 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
-import android.graphics.Point;
 import android.graphics.PointF;
 import android.graphics.Rect;
 import android.graphics.Insets;
@@ -45,6 +44,7 @@ import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 public final class RotationService extends Service implements DisplayManager.DisplayListener {
     static final String CHANNEL = "manual_rotation";
     private static final String STOP = "io.github.likehimmel.rotationbubble.STOP";
+    private static final String RESUME = "io.github.likehimmel.rotationbubble.RESUME";
     private static final int NOTIFICATION_ID = 1;
     private static final long STABLE_MS = 180;
     private static final long DISPLAY_SETTLE_MS = 320;
@@ -84,6 +84,14 @@ public final class RotationService extends Service implements DisplayManager.Dis
             return;
         }
         if (key != null) {
+            if (key.startsWith(ADAPTIVE_CORNER_KEY)) {
+                if (usesAdaptivePosition(preferences) && (showing || holding)) {
+                    stopLiveOverlay();
+                    if (overlay != null) overlay.clearLensFrame();
+                    updateOverlay();
+                }
+                return;
+            }
             switch (key) {
                 case THEME:
                     if (preferences.getInt(THEME, 0) != 1) LensProjectionService.stop(this);
@@ -159,6 +167,14 @@ public final class RotationService extends Service implements DisplayManager.Dis
         return running.get() != null;
     }
 
+    static boolean hasRequiredPermissions(Context context) {
+        return Settings.canDrawOverlays(context) && Settings.System.canWrite(context);
+    }
+
+    static Intent resumeIntent(Context context) {
+        return new Intent(context, RotationService.class).setAction(RESUME);
+    }
+
     static void lensModeChanged() {
         RotationService service = running.get();
         if (service != null && !LensProjectionService.isActive()) {
@@ -226,14 +242,17 @@ public final class RotationService extends Service implements DisplayManager.Dis
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (intent == null && !preferences.getBoolean(ENABLED, false)) {
+        if ((intent == null || RESUME.equals(intent.getAction())) && !preferences.getBoolean(ENABLED, false)) {
             stopSelf();
             return START_NOT_STICKY;
         }
         try {
             startForeground(NOTIFICATION_ID, buildNotification());
         } catch (IllegalStateException | SecurityException unavailable) {
-            preferences.edit().putBoolean(ENABLED, false).apply();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (!hasRequiredPermissions(this)) {
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -297,11 +316,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
 
     private void readDisplay() {
         displayRotation = currentDisplayRotation();
-        Point dimensions = new Point();
-        windows.getDefaultDisplay().getRealSize(dimensions);
-        boolean currentLandscape = dimensions.x > dimensions.y;
-        boolean quarterTurn = displayRotation == Surface.ROTATION_90 || displayRotation == Surface.ROTATION_270;
-        naturalLandscape = currentLandscape != quarterTurn;
+        naturalLandscape = isNaturalLandscape(windows.getDefaultDisplay());
     }
 
     private int currentDisplayRotation() {
@@ -328,8 +343,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
 
     private void refresh() {
         if (running.get() != this || !preferences.getBoolean(ENABLED, false)) return;
-        if (!Settings.canDrawOverlays(this) || !Settings.System.canWrite(this)) {
-            preferences.edit().putBoolean(ENABLED, false).apply();
+        if (!hasRequiredPermissions(this)) {
             stopSelf();
             return;
         }
@@ -732,7 +746,8 @@ public final class RotationService extends Service implements DisplayManager.Dis
         }
         if (usesAdaptivePosition(preferences)) {
             int tilt = holding ? manualRotation : candidate;
-            params.gravity = adaptiveGravity(tilt == RotationCore.NONE ? displayRotation : tilt, portraitRotation());
+            params.gravity = adaptiveGravity(preferences, tilt == RotationCore.NONE ? displayRotation : tilt,
+                    portraitRotation());
             params.x = margin;
             params.y = margin;
             return;

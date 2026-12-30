@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.ApplicationInfo;
 import android.graphics.PointF;
+import android.view.Display;
 import android.view.Gravity;
 import android.view.Surface;
 
@@ -27,10 +28,16 @@ final class RotationPreferences {
     static final String POSITION = "position";
     static final String POSITION_X = "position_x";
     static final String POSITION_Y = "position_y";
+    static final String ADAPTIVE_CORNER_KEY = "adaptive_corner_";
     static final int CUSTOM_POSITION = 9;
     static final int ADAPTIVE_POSITION = 10;
     static final int DEFAULT_POSITION = 5;
     static final int BUBBLE_EDGE_DP = 12;
+    private static final int[] DEFAULT_CORNERS = {3, 0, 1, 2}; // D, A, B, C from upright.
+    private static final int[] CORNER_GRAVITY = {
+            Gravity.TOP | Gravity.LEFT, Gravity.TOP | Gravity.RIGHT,
+            Gravity.BOTTOM | Gravity.RIGHT, Gravity.BOTTOM | Gravity.LEFT
+    };
     static final String PORTRAIT_AUTO = "portrait_auto";
     static final String PORTRAIT_LOCK = "portrait_lock";
     static final String HOLD_ORIENTATION = "hold_orientation";
@@ -100,13 +107,17 @@ final class RotationPreferences {
         return number(prefs, POSITION, ADAPTIVE_POSITION, ADAPTIVE_POSITION) == ADAPTIVE_POSITION;
     }
 
-    static int adaptiveGravity(int tilt, int uprightRotation) {
-        switch (Math.floorMod(tilt - uprightRotation, 4)) {
-            case 1: return Gravity.TOP | Gravity.LEFT;
-            case 2: return Gravity.TOP | Gravity.RIGHT;
-            case 3: return Gravity.BOTTOM | Gravity.RIGHT;
-            default: return Gravity.BOTTOM | Gravity.LEFT;
-        }
+    static boolean isNaturalLandscape(Display display) {
+        Display.Mode mode = display.getMode();
+        return mode.getPhysicalWidth() > mode.getPhysicalHeight();
+    }
+
+    static int adaptiveCorner(SharedPreferences prefs, int direction) {
+        return number(prefs, ADAPTIVE_CORNER_KEY + direction, DEFAULT_CORNERS[direction], 3);
+    }
+
+    static int adaptiveGravity(SharedPreferences prefs, int tilt, int uprightRotation) {
+        return CORNER_GRAVITY[adaptiveCorner(prefs, Math.floorMod(tilt - uprightRotation, 4))];
     }
 
     static int number(SharedPreferences prefs, String key, int fallback, int maximum) {

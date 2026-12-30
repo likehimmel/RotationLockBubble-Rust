@@ -9,6 +9,8 @@
     <string name="service_active">Aktif</string>
     <string name="service_inactive">Nonaktif</string>
     <string name="service_enabling">Mengaktifkan…</string>
+    <string name="service_paused">Pemantauan dijeda</string>
+    <string name="service_missing_permissions">Izin Android diperlukan</string>
     <string name="bubble_size">Ukuran · %1$d dp</string>
     <string name="no_sensor">Sensor orientasi tidak tersedia.</string>
     <string name="settings_unavailable">Halaman izin ini tidak tersedia di perangkat.</string>
@@ -130,6 +132,20 @@
     <string name="lens_concave">Cekung · %1$d%%</string>
     <string name="effect_dp">%1$s · %2$d dp</string>
     <string name="effect_percent">%1$s · %2$d%%</string>
+    <string name="adaptive_corners_title">Sudut adaptif</string>
+    <string name="adaptive_corners_summary">Pilih pojok untuk tiap orientasi saat Bawaan adaptif dipilih.</string>
+    <string-array name="adaptive_directions">
+        <item>Potret normal</item>
+        <item>Miring ke kiri</item>
+        <item>Potret terbalik</item>
+        <item>Miring ke kanan</item>
+    </string-array>
+    <string-array name="adaptive_corners">
+        <item>A · Kiri atas</item>
+        <item>B · Kanan atas</item>
+        <item>C · Kanan bawah</item>
+        <item>D · Kiri bawah</item>
+    </string-array>
     <string-array name="positions">
         <item>Kiri atas</item>
         <item>Tengah atas</item>

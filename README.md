@@ -12,7 +12,7 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 2. Aktifkan **Layanan rotasi**, izinkan tampil di atas aplikasi, lalu beri izin **Ubah setelan sistem** untuk menyimpan preferensi rotasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
 3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Jika **Putar otomatis** aktif, Android menangani rotasi dan layanan menjeda sensor.
 4. Pilih tema **Solid** atau **Kaca**, lalu atur warna, bentuk ikon, ukuran, posisi, durasi, dan sensitivitas. Buka **Glass effects / Efek Kaca** untuk mengatur blur, opasitas, dan kedalaman. Geser kedalaman ke kiri untuk cekung, ke tengah untuk datar, atau ke kanan untuk cembung. Dengan berbagi layar mati, kedalaman hanya berlaku di pratinjau. Bubble di atas aplikasi lain memakai blur lintas jendela pada perangkat Android 12 atau lebih baru yang mendukungnya.
-5. **Bawaan adaptif** memakai pojok kiri atas saat perangkat miring ke kiri dan kanan bawah saat miring ke kanan. Potret terbalik memakai kanan atas dan potret normal memakai kiri bawah. Jaraknya 12 dp dari batas aman layar.
+5. **Bawaan adaptif** memakai pojok kiri atas saat perangkat miring ke kiri dan kanan bawah saat miring ke kanan. Potret terbalik memakai kanan atas dan potret normal memakai kiri bawah. Jaraknya 12 dp dari batas aman layar. Buka **Tampilan tombol → Sudut adaptif** untuk memilih pojok secara terpisah bagi tiap orientasi tujuan.
 6. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
 
 Bahasa awal aplikasi adalah **English**. Buka **App appearance → Language** untuk beralih ke Bahasa Indonesia. Pada layar yang sama, **App theme** menyediakan pilihan **System default**, **Light**, dan **Dark**. Tema ini mengatur layar aplikasi dan dialog. Pilihan visual untuk bubble berada di bagian **Bubble appearance**.
@@ -41,6 +41,8 @@ Android dapat memulihkan layanan yang dihentikan sistem ketika sakelar layanan m
 ## Pembaruan
 
 Menu **Cek update** memeriksa rilis publik terbaru di GitHub. Saat aplikasi dibuka, pemeriksaan opsional dapat menampilkan versi dan catatan rilis. Pilih **Update sekarang** untuk mengunduh APK rilis di dalam aplikasi atau **Nanti** untuk menunda. Pilihan **Jangan tampilkan pemberitahuan otomatis lagi** bisa dibalik dari **Cek update** kapan saja.
+
+Pasang APK di atas instalasi yang ada agar Android mempertahankan data aplikasi. Setelah paket diganti, layanan yang sebelumnya diaktifkan mencoba berjalan lagi. Jika perangkat menunda startup, aplikasi mencoba lagi saat dibuka. Bila sistem mencabut izin overlay atau ubah setelan sistem, aplikasi menampilkan izin yang perlu dikembalikan lewat setelan Android. Play Protect dapat menyarankan pemindaian untuk setiap versi APK dari luar Google Play. [Panduan Play Protect untuk pengembang](https://developers.google.com/android/play-protect/warning-dev-guidance)
 
 Aplikasi menghubungi GitHub saat layar pengaturan dibuka atau saat Anda menekan **Cek sekarang**. Pengunduhan dimulai atas pilihan pengguna dan memverifikasi ukuran, SHA-256, nama paket, versi, serta sertifikat APK sebelum menyerahkan update ke installer Android. Berikan izin memasang dari aplikasi ini saat pertama kali diminta, lalu setujui konfirmasi pemasangan Android. Pemeriksaan Play Protect tetap berlaku. [Cara kerja Play Protect](https://support.google.com/android/answer/2812853)
 

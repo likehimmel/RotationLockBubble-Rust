@@ -30,6 +30,7 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.Display;
 import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.View;
@@ -193,6 +194,10 @@ public final class MainActivity extends Activity {
         syncNotificationVisibility();
         int returnedPermission = pendingServicePermission;
         pendingServicePermission = 0;
+        if (returnedPermission == 0 && allowed && canWrite && !RotationService.isRunning()
+                && preferences.getBoolean(ENABLED, false)) {
+            startMonitoring(true);
+        }
         if ((returnedPermission == WAITING_FOR_OVERLAY && allowed)
                 || (returnedPermission == WAITING_FOR_ROTATION_SETTINGS && canWrite)) {
             requestStart();
@@ -282,11 +287,16 @@ public final class MainActivity extends Activity {
 
     private void syncServiceStatus() {
         if (serviceSwitch == null) return;
-        boolean enabled = RotationService.isRunning() && preferences.getBoolean(ENABLED, false);
+        boolean enabled = preferences.getBoolean(ENABLED, false);
+        boolean active = enabled && RotationService.isRunning();
         syncingSwitch = true;
         serviceSwitch.setChecked(enabled);
         syncingSwitch = false;
-        serviceStatus.setText(enabled ? R.string.service_active : R.string.service_inactive);
+        int status = R.string.service_inactive;
+        if (active) status = R.string.service_active;
+        else if (enabled) status = RotationService.hasRequiredPermissions(this)
+                ? R.string.service_paused : R.string.service_missing_permissions;
+        serviceStatus.setText(status);
         if (lensShareSwitch != null) lensShareSwitch.setChecked(LensProjectionService.isActive());
         syncLensMethod();
     }
@@ -335,8 +345,12 @@ public final class MainActivity extends Activity {
     }
 
     private void startMonitoring() {
+        startMonitoring(false);
+    }
+
+    private void startMonitoring(boolean resume) {
         try {
-            startForegroundService(new Intent(this, RotationService.class));
+            startForegroundService(resume ? RotationService.resumeIntent(this) : new Intent(this, RotationService.class));
             serviceStatus.setText(R.string.service_enabling);
         } catch (IllegalStateException | SecurityException exception) {
             syncServiceStatus();
@@ -389,13 +403,13 @@ public final class MainActivity extends Activity {
     private FrameLayout.LayoutParams previewPosition() {
         int size = dp(preferences.getInt(SIZE, 52));
         int margin = dp(BUBBLE_EDGE_DP);
-        int rotation = Build.VERSION.SDK_INT >= 30 && getDisplay() != null
-                ? getDisplay().getRotation() : getWindowManager().getDefaultDisplay().getRotation();
+        Display display = Build.VERSION.SDK_INT >= 30 ? getDisplay() : null;
+        if (display == null) display = getWindowManager().getDefaultDisplay();
+        int rotation = display.getRotation();
         if (usesAdaptivePosition(preferences)) {
-            boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
-            boolean quarterTurn = rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270;
-            int upright = landscape != quarterTurn ? Surface.ROTATION_90 : Surface.ROTATION_0;
-            FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(size, size, adaptiveGravity(rotation, upright));
+            int upright = isNaturalLandscape(display) ? Surface.ROTATION_90 : Surface.ROTATION_0;
+            FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(size, size,
+                    adaptiveGravity(preferences, rotation, upright));
             layout.setMargins(margin, margin, margin, margin);
             return layout;
         }
@@ -457,6 +471,9 @@ public final class MainActivity extends Activity {
                         position.setText(positions[index]);
                     }
                 }));
+        TextView adaptive = row(customization, getString(R.string.adaptive_corners_title),
+                getString(R.string.adaptive_corners_summary));
+        ((View) adaptive.getParent().getParent()).setOnClickListener(v -> showAdaptiveCorners());
 
         LinearLayout sizePanel = column();
         sizePanel.setPadding(dp(15), dp(9), dp(15), dp(10));
@@ -477,6 +494,25 @@ public final class MainActivity extends Activity {
         sizePanel.addView(size);
         sizePanel.addView(slider);
         customization.addView(sizePanel);
+    }
+
+    private void showAdaptiveCorners() {
+        LinearLayout panel = column();
+        String[] directions = getResources().getStringArray(R.array.adaptive_directions);
+        String[] corners = getResources().getStringArray(R.array.adaptive_corners);
+        for (int i = 0; i < directions.length; i++) {
+            int direction = i;
+            TextView value = row(panel, directions[i], corners[adaptiveCorner(preferences, i)]);
+            ((View) value.getParent().getParent()).setOnClickListener(view -> choose(directions[direction], corners,
+                    adaptiveCorner(preferences, direction), corner -> {
+                        preferences.edit().putInt(ADAPTIVE_CORNER_KEY + direction, corner).apply();
+                        value.setText(corners[corner]);
+                    }));
+        }
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(panel);
+        new AlertDialog.Builder(this).setTitle(R.string.adaptive_corners_title)
+                .setView(scroll).setPositiveButton(R.string.close, null).show();
     }
 
     private void syncLensMethod() {
