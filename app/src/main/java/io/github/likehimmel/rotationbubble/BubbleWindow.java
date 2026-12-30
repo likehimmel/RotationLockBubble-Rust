@@ -9,13 +9,16 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 
 import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
 final class BubbleWindow extends Dialog {
     private final BubbleIcon icon;
+    private final LensBackdrop lens;
     private final GradientDrawable background = new GradientDrawable();
     private final Window window;
+    private int windowBlur;
 
     BubbleWindow(Context context, Runnable tapped) {
         super(context, R.style.BubbleWindowTheme);
@@ -25,9 +28,13 @@ final class BubbleWindow extends Dialog {
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         window.setBackgroundDrawable(background);
         background.setColor(Color.TRANSPARENT);
+        FrameLayout layers = new FrameLayout(context);
+        lens = new LensBackdrop(context, this::updateWindowBlur);
+        layers.addView(lens, new FrameLayout.LayoutParams(-1, -1));
         icon = new BubbleIcon(context);
         icon.setOnClickListener(view -> tapped.run());
-        setContentView(icon);
+        layers.addView(icon, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(layers);
         setCancelable(false);
     }
 
@@ -40,14 +47,31 @@ final class BubbleWindow extends Dialog {
         boolean glass = preferences.getInt(THEME, 0) == 1;
         int blur = blurPixels(preferences.getInt(GLASS_BLUR, DEFAULT_BLUR_DP),
                 getContext().getResources().getDisplayMetrics().density);
-        boolean blurEnabled = glass && blur > 0 && blurAvailable(window.getWindowManager());
-        icon.appearance(preferences, target, displayRotation, holding, blurEnabled);
-        background.setCornerRadius(params.width * (preferences.getInt(ICON, 0) == 2 ? 0.23f : 0.5f));
+        windowBlur = glass && blur > 0 && blurAvailable(window.getWindowManager()) ? blur : 0;
+        boolean square = preferences.getInt(ICON, 0) == 2;
+        lens.style(preferences.getInt(GLASS_LENS, DEFAULT_LENS), lens.hasFrame() ? blur : 0, square);
+        icon.appearance(preferences, target, displayRotation, holding, windowBlur > 0 || lens.hasFrame());
+        background.setCornerRadius(params.width * (square ? 0.23f : 0.5f));
         window.setAttributes(params);
-        if (Build.VERSION.SDK_INT >= 31) {
-            window.setBackgroundBlurRadius(blurEnabled ? blur : 0);
-        }
+        updateWindowBlur();
         if (!isShowing()) show();
+    }
+
+    void setLensFrame(LensFrame frame) {
+        lens.setFrame(frame);
+    }
+
+    void clearLensFrame() {
+        lens.clear();
+    }
+
+    @Override public void dismiss() {
+        clearLensFrame();
+        super.dismiss();
+    }
+
+    private void updateWindowBlur() {
+        if (Build.VERSION.SDK_INT >= 31) window.setBackgroundBlurRadius(lens.hasFrame() ? 0 : windowBlur);
     }
 
     static boolean blurAvailable(WindowManager manager) {

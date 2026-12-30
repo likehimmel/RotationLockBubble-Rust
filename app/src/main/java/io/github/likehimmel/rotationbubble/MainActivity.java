@@ -20,6 +20,8 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
+import android.media.projection.MediaProjectionConfig;
+import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -62,6 +64,7 @@ import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 public final class MainActivity extends Activity {
     private static final int NOTIFICATIONS = 1;
     private static final int INSTALL_PERMISSION = 2;
+    private static final int LENS_SHARE_PERMISSION = 3;
     private static final long AUTO_UPDATE_INTERVAL_MS = 15 * 60_000;
     private static long lastAutoCheck = -AUTO_UPDATE_INTERVAL_MS;
     private static final int WAITING_FOR_OVERLAY = 1;
@@ -80,6 +83,7 @@ public final class MainActivity extends Activity {
     private TextView permissionLink;
     private TextView rotationPermissionLink;
     private Switch serviceSwitch;
+    private Switch lensShareSwitch;
     private Switch notificationVisibility;
     private BubbleIcon sample;
     private BubbleIcon floatingPreview;
@@ -282,6 +286,7 @@ public final class MainActivity extends Activity {
         serviceSwitch.setChecked(enabled);
         syncingSwitch = false;
         serviceStatus.setText(enabled ? R.string.service_active : R.string.service_inactive);
+        if (lensShareSwitch != null) lensShareSwitch.setChecked(LensProjectionService.isActive());
     }
 
     private void requestStart() {
@@ -426,6 +431,9 @@ public final class MainActivity extends Activity {
                 getResources().getStringArray(R.array.bubble_styles), THEME, 0);
         TextView glass = row(customization, getString(R.string.glass_effects), getString(R.string.glass_effects_summary));
         ((View) glass.getParent().getParent()).setOnClickListener(v -> showGlassOptions(style));
+        lensShareSwitch = switchRow(customization, getString(R.string.lens_share_title),
+                getString(R.string.lens_share_summary));
+        lensShareSwitch.setOnClickListener(view -> toggleLensSharing());
         colorOption(customization, getString(R.string.bubble_color), BACKGROUND, DEFAULT_BACKGROUND);
         colorOption(customization, getString(R.string.icon_color), FOREGROUND, DEFAULT_FOREGROUND);
         choice(customization, getString(R.string.icon_shape), getResources().getStringArray(R.array.icons), ICON, 0);
@@ -464,6 +472,32 @@ public final class MainActivity extends Activity {
         sizePanel.addView(size);
         sizePanel.addView(slider);
         customization.addView(sizePanel);
+    }
+
+    private void toggleLensSharing() {
+        lensShareSwitch.setChecked(LensProjectionService.isActive());
+        if (LensProjectionService.isActive()) {
+            LensProjectionService.stop(this);
+            return;
+        }
+        if (!RotationService.isRunning() || preferences.getInt(THEME, 0) != 1) {
+            Toast.makeText(this, R.string.lens_share_requirements, Toast.LENGTH_LONG).show();
+            return;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.lens_share_title)
+                .setMessage(R.string.lens_share_disclosure)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.lens_share_start, (dialog, which) -> {
+                    try {
+                        MediaProjectionManager manager = getSystemService(MediaProjectionManager.class);
+                        Intent consent = Build.VERSION.SDK_INT >= 34
+                                ? manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
+                                : manager.createScreenCaptureIntent();
+                        startActivityForResult(consent, LENS_SHARE_PERMISSION);
+                    } catch (ActivityNotFoundException | SecurityException unavailable) {
+                        Toast.makeText(this, R.string.lens_share_unavailable, Toast.LENGTH_LONG).show();
+                    }
+                }).show();
     }
 
     private void showGlassOptions(TextView style) {
@@ -803,6 +837,16 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == LENS_SHARE_PERMISSION) {
+            if (result == RESULT_OK && data != null) {
+                try {
+                    startForegroundService(LensProjectionService.intent(this, data));
+                } catch (IllegalStateException | SecurityException unavailable) {
+                    Toast.makeText(this, R.string.lens_share_unavailable, Toast.LENGTH_LONG).show();
+                }
+            }
+            return;
+        }
         if (request != INSTALL_PERMISSION || waitingToDownload == null) return;
         GitHubUpdates.Release release = waitingToDownload;
         waitingToDownload = null;

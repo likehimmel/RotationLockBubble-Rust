@@ -85,8 +85,15 @@ public final class RotationService extends Service implements DisplayManager.Dis
         }
         if (key != null) {
             switch (key) {
-                case BACKGROUND: case FOREGROUND: case ICON: case THEME: case SIZE: case POSITION:
-                case POSITION_X: case POSITION_Y: case BEHIND_KEYBOARD: case GLASS_BLUR: case GLASS_TINT:
+                case THEME:
+                    if (preferences.getInt(THEME, 0) != 1) LensProjectionService.stop(this);
+                    if (showing || holding) updateOverlay();
+                    return;
+                case SIZE: case POSITION: case POSITION_X: case POSITION_Y: case BEHIND_KEYBOARD:
+                    if (overlay != null) overlay.clearLensFrame();
+                    if (showing || holding) updateOverlay();
+                    return;
+                case BACKGROUND: case FOREGROUND: case ICON: case GLASS_BLUR: case GLASS_TINT: case GLASS_LENS:
                     if (showing || holding) updateOverlay();
                     return;
                 case DURATION:
@@ -96,7 +103,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
                     if (!preferences.getBoolean(HOLD_ORIENTATION, false)) cancelManualRotation();
                     refresh();
                     return;
-                case VIBRATE: case START_AT_BOOT: case APP_THEME: case GLASS_LENS:
+                case VIBRATE: case START_AT_BOOT: case APP_THEME:
                     return;
             }
         }
@@ -122,6 +129,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private boolean holding;
     private int sensitivity = 1;
     private boolean showing;
+    private boolean awaitingLensFrame;
     private boolean screenAvailable;
     private boolean autoRotate;
     private boolean naturalLandscape;
@@ -133,6 +141,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                 portraitOnWake = preferences.getBoolean(PORTRAIT_LOCK, false);
                 screenAvailable = false;
+                LensProjectionService.stop(RotationService.this);
                 stopAppTracking();
                 pauseSensor();
                 rotationPreference.release();
@@ -144,6 +153,19 @@ public final class RotationService extends Service implements DisplayManager.Dis
 
     static boolean isRunning() {
         return running.get() != null;
+    }
+
+    static void lensModeChanged() {
+        RotationService service = running.get();
+        if (service != null && !LensProjectionService.isActive()) {
+            if (service.awaitingLensFrame) {
+                service.finishLensFrame(null);
+            } else if (service.overlay != null) {
+                service.overlay.clearLensFrame();
+                service.updateOverlay();
+            }
+        }
+        notifyState();
     }
 
     static void observeState(Runnable listener) {
@@ -218,6 +240,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
     @Override
     public void onDestroy() {
         if (running.get() == this) running.clear();
+        LensProjectionService.stop(this);
         getSystemService(AppOpsManager.class).stopWatchingMode(permissionListener);
         stopAppTracking();
         notifyState();
@@ -303,6 +326,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         screenAvailable = getSystemService(PowerManager.class).isInteractive()
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         if (!screenAvailable) {
+            LensProjectionService.stop(this);
             stopAppTracking();
             pauseSensor();
             rotationPreference.release();
@@ -452,10 +476,27 @@ public final class RotationService extends Service implements DisplayManager.Dis
             rotationPreference.apply(candidate, mode == Mode.AUTO);
         } else if (candidate != displayRotation) {
             suggestedDegrees = sensorDegrees;
+            if (showing) {
+                updateOverlay();
+                scheduleExpiration();
+                return;
+            }
             showing = true;
-            updateOverlay();
-            if (showing) scheduleExpiration();
+            awaitingLensFrame = preferences.getInt(THEME, 0) == 1 && overlay == null
+                    && LensProjectionService.capture(this::finishLensFrame);
+            if (!awaitingLensFrame) finishLensFrame(null);
         }
+    }
+
+    private void finishLensFrame(LensFrame frame) {
+        awaitingLensFrame = false;
+        if (frame != null && (!showing || currentDisplayRotation() != frame.rotation
+                || preferences.getInt(THEME, 0) != 1)) {
+            frame.recycle();
+            frame = null;
+        }
+        updateOverlay(frame);
+        if (showing) scheduleExpiration();
     }
 
     private boolean isLandscape(int rotation) {
@@ -591,10 +632,16 @@ public final class RotationService extends Service implements DisplayManager.Dis
     }
 
     private void updateOverlay() {
+        updateOverlay(null);
+    }
+
+    private void updateOverlay(LensFrame frame) {
         if (!screenAvailable || (!showing && !holding)) {
             detachOverlay();
+            if (frame != null) frame.recycle();
             return;
         }
+        if (awaitingLensFrame) return;
         try {
             if (overlay == null) {
                 Context context = this;
@@ -619,6 +666,10 @@ public final class RotationService extends Service implements DisplayManager.Dis
             params.gravity = Gravity.TOP | Gravity.LEFT;
             params.x = params.y = 0;
             placeBubble(params);
+            if (frame != null) {
+                overlay.setLensFrame(frame);
+                frame = null;
+            }
             overlay.update(preferences, params, holding ? manualRotation : candidate, displayRotation, holding);
         } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException | SecurityException exception) {
             boolean wasHolding = holding;
@@ -635,6 +686,8 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 retriedOverlay = true;
                 queueCandidate(DISPLAY_SETTLE_MS);
             }
+        } finally {
+            if (frame != null) frame.recycle();
         }
     }
 
@@ -672,6 +725,10 @@ public final class RotationService extends Service implements DisplayManager.Dis
     }
 
     private void detachOverlay() {
+        if (awaitingLensFrame) {
+            awaitingLensFrame = false;
+            LensProjectionService.cancelCapture();
+        }
         if (overlay != null) overlay.dismiss();
         overlay = null;
     }

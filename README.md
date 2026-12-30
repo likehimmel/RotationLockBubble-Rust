@@ -11,11 +11,17 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 1. Pasang APK yang sesuai dari [GitHub Releases](../../releases) atau dari build lokal. APK universal mendukung arm64-v8a, armeabi-v7a, dan x86_64.
 2. Aktifkan **Layanan rotasi**, izinkan tampil di atas aplikasi, lalu beri izin **Ubah setelan sistem** untuk menyimpan preferensi rotasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
 3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Jika **Putar otomatis** aktif, Android menangani rotasi dan layanan menjeda sensor.
-4. Pilih tema **Solid** atau **Kaca**, lalu atur warna, bentuk ikon, ukuran, posisi, durasi, dan sensitivitas. Buka **Glass effects / Efek Kaca** untuk mengatur blur dan opasitas. Slider kedalaman hanya memengaruhi pola pratinjau. Geser ke kiri untuk cekung, ke tengah untuk datar, atau ke kanan untuk cembung. Di atas aplikasi lain, Kaca memakai blur lintas jendela pada perangkat Android 12 atau lebih baru yang mendukungnya. Efek tersebut bekerja saat bubble terlihat dan tidak memerlukan berbagi layar.
+4. Pilih tema **Solid** atau **Kaca**, lalu atur warna, bentuk ikon, ukuran, posisi, durasi, dan sensitivitas. Buka **Glass effects / Efek Kaca** untuk mengatur blur, opasitas, dan kedalaman. Geser kedalaman ke kiri untuk cekung, ke tengah untuk datar, atau ke kanan untuk cembung. Dengan berbagi layar mati, kedalaman hanya berlaku di pratinjau. Bubble di atas aplikasi lain memakai blur lintas jendela pada perangkat Android 12 atau lebih baru yang mendukungnya.
 5. Pilih **Bawaan adaptif** agar saran rotasi muncul sesuai arah kemiringan yang dideteksi. Miring kiri memakai kiri atas dan miring kanan memakai kanan atas. Posisi tegak memakai kiri bawah dan posisi terbalik memakai kanan bawah. Semua sudut memakai jarak 12 dp dari batas aman layar, sama seperti posisi lain. Pilihan posisi khusus tetap tersimpan.
 6. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
 
 Bahasa awal aplikasi adalah **English**. Buka **App appearance → Language** untuk beralih ke Bahasa Indonesia. Pada layar yang sama, **App theme** menyediakan pilihan **System default**, **Light**, dan **Dark**. Tema ini mengatur layar aplikasi dan dialog. Pilihan visual untuk bubble berada di bagian **Bubble appearance**.
+
+## Lensa Kaca lintas aplikasi
+
+Aktifkan layanan rotasi, pilih **Glass / Kaca**, lalu nyalakan **Screen sharing for Glass lens / Berbagi layar untuk lensa Kaca** di bagian **Bubble appearance**. Android menampilkan dialog persetujuan setiap kali sesi dimulai dan menampilkan indikator selama sesi aktif.
+
+Lensa mendistorsi satu cuplikan tepat sebelum bubble rotasi muncul. Cuplikan diambil pada resolusi rendah, dipotong ke area bubble, dan hanya berada di memori. Hasilnya diam saat bubble tampil. Di antara kemunculan bubble, permukaan tangkapan dilepas. Dengan sakelar mati, layanan normal tidak mengaktifkan penangkapan layar. Matikan lewat sakelar, notifikasi lensa, atau indikator Android. Sesi juga berakhir saat layar mati, layanan rotasi berhenti, atau tema Kaca diganti. Konten yang dilindungi Android dan cuplikan yang gagal tersedia kembali memakai tampilan Kaca biasa. [Berbagi layar Android](https://developer.android.com/media/grow/media-projection)
 
 ## Aturan per aplikasi
 
