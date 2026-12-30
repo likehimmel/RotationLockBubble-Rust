@@ -3,6 +3,8 @@ package io.github.likehimmel.rotationbubble;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -64,6 +66,7 @@ public final class MainActivity extends Activity {
         "Kanan tengah", "Kiri bawah", "Tengah bawah", "Kanan bawah", "Posisi khusus"
     };
     private static final String[] ICONS = {"Busur", "Ponsel", "Busur kotak"};
+    private static final String[] THEMES = {"Solid", "Kaca"};
     private static final String[] LEVELS = {"Rendah", "Sedang", "Tinggi"};
     private static final int[] TIMES = {2, 3, 5, 8, 10, 0};
     private static final String[] DURATIONS = {"2 detik", "3 detik", "5 detik", "8 detik", "10 detik", "Sampai posisi berubah"};
@@ -77,6 +80,7 @@ public final class MainActivity extends Activity {
     private TextView permissionLink;
     private TextView rotationPermissionLink;
     private Switch serviceSwitch;
+    private Switch notificationVisibility;
     private BubbleIcon sample;
     private BubbleIcon floatingPreview;
     private boolean syncingSwitch;
@@ -140,6 +144,7 @@ public final class MainActivity extends Activity {
         permissionLink.setVisibility(allowed ? View.GONE : View.VISIBLE);
         rotationPermissionLink.setVisibility(canWrite ? View.GONE : View.VISIBLE);
         syncServiceStatus();
+        syncNotificationVisibility();
         int returnedPermission = pendingServicePermission;
         pendingServicePermission = 0;
         if ((returnedPermission == WAITING_FOR_OVERLAY && allowed)
@@ -335,6 +340,7 @@ public final class MainActivity extends Activity {
 
     private void addAppearance() {
         LinearLayout customization = section("Tampilan tombol");
+        choice(customization, "Tema tombol", THEMES, THEME, 0);
         colorOption(customization, "Warna tombol", BACKGROUND, DEFAULT_BACKGROUND);
         colorOption(customization, "Warna ikon", FOREGROUND, DEFAULT_FOREGROUND);
         choice(customization, "Bentuk ikon", ICONS, ICON, 0);
@@ -434,7 +440,7 @@ public final class MainActivity extends Activity {
     private void addAppRules() {
         LinearLayout rules = section("Aturan per aplikasi");
         Switch enableRules = toggle(rules, "Gunakan aturan per aplikasi",
-                "Butuh izin Akses penggunaan untuk mengenali aplikasi aktif.", RULES_ENABLED, false);
+                "Game dijeda secara bawaan. Beri Akses penggunaan untuk mengenali aplikasi aktif.", RULES_ENABLED, false);
         enableRules.setOnCheckedChangeListener((button, checked) -> {
             preferences.edit().putBoolean(RULES_ENABLED, checked).apply();
             if (checked && !ForegroundAppTracker.canReadUsage(this)) {
@@ -466,7 +472,26 @@ public final class MainActivity extends Activity {
     private void addServiceOptions() {
         LinearLayout service = section("Layanan");
         toggle(service, "Mulai setelah restart", null, START_AT_BOOT, false);
+        RotationService.ensureNotificationChannel(this);
+        notificationVisibility = switchRow(service, "Tampilkan pemantauan rotasi",
+                "Atur visibilitas status di setelan notifikasi Android.");
+        notificationVisibility.setOnClickListener(view -> {
+            syncNotificationVisibility();
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            Intent intent = new Intent(manager.areNotificationsEnabled()
+                    ? Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS : Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                    .putExtra(Settings.EXTRA_CHANNEL_ID, RotationService.CHANNEL);
+            openSettings(intent);
+        });
         toggle(service, "Tombol Hentikan di notifikasi", null, NOTIFICATION_SHORTCUT, true);
+    }
+
+    private void syncNotificationVisibility() {
+        NotificationManager manager = getSystemService(NotificationManager.class);
+        NotificationChannel channel = manager.getNotificationChannel(RotationService.CHANNEL);
+        notificationVisibility.setChecked(manager.areNotificationsEnabled()
+                && channel != null && channel.getImportance() != NotificationManager.IMPORTANCE_NONE);
     }
 
     private void openApps() {
@@ -488,7 +513,8 @@ public final class MainActivity extends Activity {
             for (ResolveInfo result : getPackageManager().queryIntentActivities(launcher, 0)) {
                 String name = result.activityInfo.packageName;
                 if (!name.equals(getPackageName()) && seen.add(name)) {
-                    apps.add(new AppEntry(name, result.loadLabel(getPackageManager()).toString()));
+                    apps.add(new AppEntry(name, result.loadLabel(getPackageManager()).toString(),
+                            isGame(result.activityInfo.applicationInfo)));
                 }
             }
             Collator order = Collator.getInstance();
@@ -512,7 +538,8 @@ public final class MainActivity extends Activity {
             for (AppEntry app : apps) {
                 if (app.label.toLowerCase(Locale.ROOT).contains(term) || app.packageName.contains(term)) {
                     visible.add(app);
-                    labels.add(app.label + " · " + storedMode(preferences, app.packageName).label);
+                    Mode selected = storedMode(preferences, app.packageName);
+                    labels.add(app.label + " · " + (selected == null ? app.defaultLabel() : selected.label));
                 }
             }
             labels.notifyDataSetChanged();
@@ -526,10 +553,12 @@ public final class MainActivity extends Activity {
         list.setOnItemClickListener((parent, view, index, id) -> {
             AppEntry app = visible.get(index);
             Mode[] modes = Mode.values();
-            String[] names = new String[modes.length];
-            for (int i = 0; i < modes.length; i++) names[i] = modes[i].label;
-            choose(app.label, names, storedMode(preferences, app.packageName).ordinal(), choice -> {
-                setMode(preferences, app.packageName, modes[choice]);
+            String[] names = new String[modes.length + 1];
+            names[0] = app.defaultLabel();
+            for (int i = 0; i < modes.length; i++) names[i + 1] = modes[i].label;
+            Mode selected = storedMode(preferences, app.packageName);
+            choose(app.label, names, selected == null ? 0 : selected.ordinal() + 1, choice -> {
+                setMode(preferences, app.packageName, choice == 0 ? null : modes[choice - 1]);
                 filter.run();
             });
         });
@@ -538,9 +567,15 @@ public final class MainActivity extends Activity {
     private static final class AppEntry {
         final String packageName;
         final String label;
-        AppEntry(String packageName, String label) {
+        final boolean game;
+        AppEntry(String packageName, String label, boolean game) {
             this.packageName = packageName;
             this.label = label;
+            this.game = game;
+        }
+
+        String defaultLabel() {
+            return "Bawaan · " + automaticMode(game).label + (game ? " (game)" : "");
         }
     }
 
@@ -605,6 +640,13 @@ public final class MainActivity extends Activity {
     }
 
     private Switch toggle(LinearLayout parent, String title, String summary, String key, boolean def) {
+        Switch control = switchRow(parent, title, summary);
+        control.setChecked(preferences.getBoolean(key, def));
+        control.setOnCheckedChangeListener((button, checked) -> preferences.edit().putBoolean(key, checked).apply());
+        return control;
+    }
+
+    private Switch switchRow(LinearLayout parent, String title, String summary) {
         LinearLayout row = horizontalRow();
         LinearLayout words = column();
         words.addView(text(title, 15, INK, true));
@@ -613,8 +655,6 @@ public final class MainActivity extends Activity {
         Switch control = new Switch(this);
         control.setContentDescription(title);
         control.setMinHeight(dp(48));
-        control.setChecked(preferences.getBoolean(key, def));
-        control.setOnCheckedChangeListener((button, checked) -> preferences.edit().putBoolean(key, checked).apply());
         row.addView(control);
         parent.addView(row);
         separator(parent);
@@ -713,6 +753,10 @@ public final class MainActivity extends Activity {
     private boolean openSettings(String action, boolean usePackage) {
         Intent intent = new Intent(action);
         if (usePackage) intent.setData(Uri.parse("package:" + getPackageName()));
+        return openSettings(intent);
+    }
+
+    private boolean openSettings(Intent intent) {
         try {
             startActivity(intent);
             return true;

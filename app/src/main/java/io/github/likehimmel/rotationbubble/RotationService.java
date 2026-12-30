@@ -12,6 +12,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Point;
 import android.graphics.PointF;
 import android.graphics.Rect;
@@ -31,6 +33,7 @@ import android.provider.Settings;
 import android.view.Gravity;
 import android.view.OrientationEventListener;
 import android.view.Surface;
+import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
@@ -38,20 +41,29 @@ import android.widget.FrameLayout;
 import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
+import java.util.Objects;
 
 import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
 public final class RotationService extends Service implements DisplayManager.DisplayListener {
-    private static final String CHANNEL = "manual_rotation";
+    static final String CHANNEL = "manual_rotation";
     private static final String STOP = "io.github.likehimmel.rotationbubble.STOP";
     private static final int NOTIFICATION_ID = 1;
     private static final long STABLE_MS = 180;
+    private static final long DISPLAY_SETTLE_MS = 320;
+    private static final long PREFERENCE_RESPONSE_MS = 500;
+    private static final long MAX_WINDOW_REQUEST_MS = 1100;
+    private static final long WINDOW_SETTLE_MS = 220;
+    private static final int REARM_DEGREES = 14;
     private static WeakReference<RotationService> running = new WeakReference<>(null);
     private static WeakReference<Runnable> stateListener = new WeakReference<>(null);
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable settle = this::actOnCandidate;
     private final Runnable expire = this::hideBubble;
+    private final Runnable tryWindowRotation = this::tryWindowRotation;
+    private final Runnable releaseWindowRotation = this::releaseWindowRotation;
+    private final Runnable checkManualRotation = this::checkManualRotation;
     private final ContentObserver autoRotateObserver = new ContentObserver(main) {
         @Override public void onChange(boolean selfChange) {
             refresh();
@@ -65,10 +77,9 @@ public final class RotationService extends Service implements DisplayManager.Dis
             getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification());
             return;
         }
-        if (key == null || key.startsWith("app.")) hasAppRules = hasAppRules(store);
         if (key != null) {
             switch (key) {
-                case BACKGROUND: case FOREGROUND: case ICON: case SIZE: case POSITION:
+                case BACKGROUND: case FOREGROUND: case ICON: case THEME: case SIZE: case POSITION:
                 case POSITION_X: case POSITION_Y: case BEHIND_KEYBOARD:
                     if (showing) updateOverlay();
                     return;
@@ -85,22 +96,27 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private SharedPreferences preferences;
     private ForegroundAppTracker appTracker;
     private String foregroundPackage;
-    private boolean hasAppRules;
+    private boolean foregroundGame;
     private WindowManager windows;
     private WindowManager.LayoutParams params;
     private FrameLayout overlay;
     private BubbleIcon icon;
+    private View orientationWindow;
     private OrientationEventListener sensor;
     private RotationPreference rotationPreference;
     private Mode mode = Mode.BUBBLE;
     private int displayRotation;
     private int candidate = RotationCore.NONE;
+    private int sensorDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
+    private int suggestedDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
+    private int manualRotation = RotationCore.NONE;
     private int sensitivity = 1;
     private boolean showing;
     private boolean screenAvailable;
     private boolean autoRotate;
     private boolean naturalLandscape;
     private boolean portraitOnWake;
+    private boolean retriedOverlay;
 
     private final BroadcastReceiver screenEvents = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
@@ -137,11 +153,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
     public void onCreate() {
         super.onCreate();
         preferences = RotationPreferences.open(this);
-        hasAppRules = hasAppRules(preferences);
-        appTracker = new ForegroundAppTracker(this, main, packageName -> {
-            foregroundPackage = packageName;
-            refresh();
-        });
+        appTracker = new ForegroundAppTracker(this, main, this::onForegroundAppChanged);
         AppOpsManager appOps = getSystemService(AppOpsManager.class);
         appOps.startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS, getPackageName(), permissionListener);
         appOps.startWatchingMode(AppOpsManager.OPSTR_WRITE_SETTINGS, getPackageName(), permissionListener);
@@ -158,8 +170,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         getContentResolver().registerContentObserver(
                 Settings.System.getUriFor(Settings.System.ACCELEROMETER_ROTATION), false, autoRotateObserver);
         preferences.registerOnSharedPreferenceChangeListener(preferenceListener);
-        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
-                CHANNEL, getString(R.string.notification_channel), NotificationManager.IMPORTANCE_LOW));
+        ensureNotificationChannel(this);
         readDisplay();
         rotationPreference = new RotationPreference(() -> Settings.System.getInt(getContentResolver(),
                 Settings.System.USER_ROTATION, displayRotation), this::writePreferredRotation);
@@ -172,12 +183,16 @@ public final class RotationService extends Service implements DisplayManager.Dis
             stopSelf();
             return START_NOT_STICKY;
         }
+        if (intent == null && !preferences.getBoolean(ENABLED, false)) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         startForeground(NOTIFICATION_ID, buildNotification());
         running = new WeakReference<>(this);
         preferences.edit().putBoolean(ENABLED, true).apply();
         notifyState();
         refresh();
-        return START_NOT_STICKY;
+        return START_STICKY;
     }
 
     @Override
@@ -208,21 +223,44 @@ public final class RotationService extends Service implements DisplayManager.Dis
         if (displayId != windows.getDefaultDisplay().getDisplayId()) return;
         int previousRotation = displayRotation;
         readDisplay();
-        if (displayRotation != previousRotation || candidate == displayRotation) {
+        if (displayRotation != previousRotation) {
+            boolean manual = manualRotation != RotationCore.NONE;
+            if (manual && displayRotation == manualRotation) {
+                main.removeCallbacks(tryWindowRotation);
+                if (orientationWindow == null) {
+                    cancelManualRotation();
+                } else {
+                    main.removeCallbacks(releaseWindowRotation);
+                    main.postDelayed(releaseWindowRotation, WINDOW_SETTLE_MS);
+                }
+            }
             main.removeCallbacks(settle);
             hideBubble();
+            if (!manual) {
+                retriedOverlay = false;
+                queueCandidate(DISPLAY_SETTLE_MS);
+            }
         } else if (showing) {
             updateOverlay();
         }
     }
 
+    static void ensureNotificationChannel(Context context) {
+        context.getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(
+                CHANNEL, context.getString(R.string.notification_channel), NotificationManager.IMPORTANCE_LOW));
+    }
+
     private void readDisplay() {
-        displayRotation = windows.getDefaultDisplay().getRotation();
+        displayRotation = currentDisplayRotation();
         Point dimensions = new Point();
         windows.getDefaultDisplay().getRealSize(dimensions);
         boolean currentLandscape = dimensions.x > dimensions.y;
         boolean quarterTurn = displayRotation == Surface.ROTATION_90 || displayRotation == Surface.ROTATION_270;
         naturalLandscape = currentLandscape != quarterTurn;
+    }
+
+    private int currentDisplayRotation() {
+        return windows.getDefaultDisplay().getRotation();
     }
 
     private Notification buildNotification() {
@@ -259,13 +297,13 @@ public final class RotationService extends Service implements DisplayManager.Dis
             return;
         }
         boolean nextAuto = isSystemAutoRotateOn();
-        if (!nextAuto && hasAppRules && preferences.getBoolean(RULES_ENABLED, false)
+        if (!nextAuto && preferences.getBoolean(RULES_ENABLED, false)
                 && ForegroundAppTracker.canReadUsage(this)) {
             appTracker.start();
         } else {
             stopAppTracking();
         }
-        Mode nextMode = modeFor(preferences, foregroundPackage);
+        Mode nextMode = modeFor(preferences, foregroundPackage, foregroundGame);
         int nextSensitivity = preferences.getInt(SENSITIVITY, 1);
         if (mode != nextMode || autoRotate != nextAuto) {
             rotationPreference.release();
@@ -304,6 +342,27 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private void stopAppTracking() {
         appTracker.stop();
         foregroundPackage = null;
+        foregroundGame = false;
+    }
+
+    private void onForegroundAppChanged(String packageName) {
+        if (Objects.equals(foregroundPackage, packageName)) return;
+        foregroundPackage = packageName;
+        foregroundGame = false;
+        if (packageName != null) {
+            try {
+                foregroundGame = isGame(getPackageManager().getApplicationInfo(packageName, 0));
+            } catch (PackageManager.NameNotFoundException ignored) {
+                // A package outside launcher visibility keeps the normal app default.
+            }
+        }
+        cancelManualRotation();
+        hideBubble();
+        refresh();
+        if (mode == Mode.BUBBLE) {
+            retriedOverlay = false;
+            queueCandidate(STABLE_MS);
+        }
     }
 
     private void startSensor() {
@@ -311,12 +370,17 @@ public final class RotationService extends Service implements DisplayManager.Dis
         sensor = new OrientationEventListener(this, SensorManager.SENSOR_DELAY_NORMAL) {
             @Override public void onOrientationChanged(int degrees) {
                 if (sensor != this || !screenAvailable) return;
+                sensorDegrees = degrees;
                 int next = RotationCore.detectRotation(degrees, candidate, sensitivity);
-                if (next == candidate) return;
+                if (next == candidate) {
+                    rearmAfterMovement(degrees);
+                    return;
+                }
                 candidate = next;
-                main.removeCallbacks(settle);
+                suggestedDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
+                retriedOverlay = false;
                 hideBubble();
-                if (next != RotationCore.NONE) main.postDelayed(settle, STABLE_MS);
+                queueCandidate(STABLE_MS);
             }
         };
         if (sensor.canDetectOrientation()) {
@@ -333,20 +397,43 @@ public final class RotationService extends Service implements DisplayManager.Dis
             sensor = null;
         }
         candidate = RotationCore.NONE;
+        sensorDegrees = suggestedDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
         main.removeCallbacks(settle);
+        cancelManualRotation();
         hideBubble();
     }
 
+    private void rearmAfterMovement(int degrees) {
+        if (mode != Mode.BUBBLE || showing || manualRotation != RotationCore.NONE
+                || candidate == RotationCore.NONE || candidate == displayRotation
+                || suggestedDegrees == OrientationEventListener.ORIENTATION_UNKNOWN) return;
+        int distance = Math.abs(degrees - suggestedDegrees);
+        if (Math.min(distance, 360 - distance) >= REARM_DEGREES) {
+            suggestedDegrees = degrees;
+            retriedOverlay = false;
+            queueCandidate(STABLE_MS);
+        }
+    }
+
+    private void queueCandidate(long delay) {
+        main.removeCallbacks(settle);
+        if (sensor != null && candidate != RotationCore.NONE && manualRotation == RotationCore.NONE) {
+            main.postDelayed(settle, delay);
+        }
+    }
+
     private void actOnCandidate() {
-        if (candidate == RotationCore.NONE || !screenAvailable || isSystemAutoRotateOn()) return;
+        if (candidate == RotationCore.NONE || !screenAvailable || manualRotation != RotationCore.NONE
+                || isSystemAutoRotateOn()) return;
         if (mode == Mode.AUTO
                 || (candidate == portraitRotation() && isLandscape(displayRotation)
                 && preferences.getBoolean(PORTRAIT_AUTO, false))) {
             rotationPreference.apply(candidate, mode == Mode.AUTO);
         } else if (candidate != displayRotation) {
+            suggestedDegrees = sensorDegrees;
             showing = true;
             updateOverlay();
-            scheduleExpiration();
+            if (showing) scheduleExpiration();
         }
     }
 
@@ -378,6 +465,87 @@ public final class RotationService extends Service implements DisplayManager.Dis
         }
     }
 
+    private void onBubbleTapped() {
+        if (!showing || candidate == RotationCore.NONE) return;
+        if (isSystemAutoRotateOn()) {
+            refresh();
+            return;
+        }
+        int target = candidate;
+        hideBubble();
+        if (!rotationPreference.apply(target, false)) {
+            Toast.makeText(this, R.string.rotation_write_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (preferences.getBoolean(VIBRATE, false)) {
+            getSystemService(Vibrator.class).vibrate(
+                    VibrationEffect.createOneShot(24, VibrationEffect.DEFAULT_AMPLITUDE));
+        }
+        cancelManualRotation();
+        manualRotation = target;
+        main.postDelayed(tryWindowRotation, PREFERENCE_RESPONSE_MS);
+    }
+
+    private void tryWindowRotation() {
+        if (manualRotation == RotationCore.NONE || !screenAvailable || isSystemAutoRotateOn()) {
+            cancelManualRotation();
+            return;
+        }
+        if (currentDisplayRotation() == manualRotation) {
+            cancelManualRotation();
+            return;
+        }
+
+        // Try a single short request after a tap, then yield back to the foreground Activity.
+        View anchor = new View(this);
+        WindowManager.LayoutParams layout = new WindowManager.LayoutParams(1, 1,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE,
+                PixelFormat.TRANSLUCENT);
+        layout.alpha = 0.05f;
+        layout.gravity = Gravity.TOP | Gravity.START;
+        layout.screenOrientation = requestedOrientation(manualRotation);
+        try {
+            windows.addView(anchor, layout);
+            orientationWindow = anchor;
+            main.postDelayed(releaseWindowRotation, MAX_WINDOW_REQUEST_MS);
+        } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException | SecurityException ignored) {
+            checkManualRotation();
+        }
+    }
+
+    private int requestedOrientation(int rotation) {
+        if (isLandscape(rotation)) {
+            int primary = naturalLandscape ? Surface.ROTATION_0 : Surface.ROTATION_90;
+            return rotation == primary ? ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+                    : ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
+        }
+        return rotation == portraitRotation() ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+                : ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT;
+    }
+
+    private void releaseWindowRotation() {
+        removeWindow(orientationWindow);
+        orientationWindow = null;
+        main.postDelayed(checkManualRotation, DISPLAY_SETTLE_MS);
+    }
+
+    private void checkManualRotation() {
+        boolean rejected = manualRotation != RotationCore.NONE && screenAvailable
+                && currentDisplayRotation() != manualRotation;
+        cancelManualRotation();
+        if (rejected) Toast.makeText(this, R.string.app_controls_rotation, Toast.LENGTH_SHORT).show();
+    }
+
+    private void cancelManualRotation() {
+        main.removeCallbacks(tryWindowRotation);
+        main.removeCallbacks(releaseWindowRotation);
+        main.removeCallbacks(checkManualRotation);
+        removeWindow(orientationWindow);
+        orientationWindow = null;
+        manualRotation = RotationCore.NONE;
+    }
+
     private void hideBubble() {
         main.removeCallbacks(expire);
         if (showing) {
@@ -402,21 +570,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
             if (!attached) {
                 overlay = new FrameLayout(this);
                 icon = new BubbleIcon(this);
-                icon.setOnClickListener(view -> {
-                    if (showing && candidate != RotationCore.NONE) {
-                        if (isSystemAutoRotateOn()) {
-                            refresh();
-                            return;
-                        }
-                        boolean changed = rotationPreference.apply(candidate, false);
-                        hideBubble();
-                        if (changed && preferences.getBoolean(VIBRATE, false)) {
-                            getSystemService(Vibrator.class).vibrate(
-                                    VibrationEffect.createOneShot(24, VibrationEffect.DEFAULT_AMPLITUDE));
-                        }
-                        if (!changed) Toast.makeText(this, R.string.rotation_write_failed, Toast.LENGTH_SHORT).show();
-                    }
-                });
+                icon.setOnClickListener(view -> onBubbleTapped());
                 overlay.addView(icon, new FrameLayout.LayoutParams(-1, -1));
                 params = new WindowManager.LayoutParams(
                         WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
@@ -434,10 +588,16 @@ public final class RotationService extends Service implements DisplayManager.Dis
             placeBubble();
             if (attached) windows.updateViewLayout(overlay, params);
             else windows.addView(overlay, params);
-        } catch (WindowManager.BadTokenException | SecurityException exception) {
+        } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException | SecurityException exception) {
+            showing = false;
+            main.removeCallbacks(expire);
             detachOverlay();
-            preferences.edit().putBoolean(ENABLED, false).apply();
-            stopSelf();
+            if (!Settings.canDrawOverlays(this)) {
+                refresh();
+            } else if (!retriedOverlay) {
+                retriedOverlay = true;
+                queueCandidate(DISPLAY_SETTLE_MS);
+            }
         }
     }
 
@@ -464,14 +624,17 @@ public final class RotationService extends Service implements DisplayManager.Dis
     }
 
     private void detachOverlay() {
-        if (overlay != null) {
-            try {
-                windows.removeViewImmediate(overlay);
-            } catch (IllegalArgumentException exception) {
-                android.util.Log.d("RotationBubble", "Overlay already detached", exception);
-            }
-        }
+        removeWindow(overlay);
         overlay = null;
         icon = null;
+    }
+
+    private void removeWindow(View window) {
+        if (window == null || window.getParent() == null) return;
+        try {
+            windows.removeViewImmediate(window);
+        } catch (IllegalArgumentException exception) {
+            android.util.Log.d("RotationBubble", "Overlay already detached", exception);
+        }
     }
 }

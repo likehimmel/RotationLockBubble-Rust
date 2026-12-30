@@ -11,18 +11,20 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 1. Pasang APK yang sesuai dari [GitHub Releases](../../releases) atau dari build lokal. APK universal mendukung arm64-v8a, armeabi-v7a, dan x86_64.
 2. Aktifkan **Layanan rotasi**, izinkan tampil di atas aplikasi, lalu beri izin **Ubah setelan sistem** untuk menyimpan preferensi rotasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
 3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Jika **Putar otomatis** aktif, Android menangani rotasi dan layanan menjeda sensor.
-4. Atur warna tombol, warna dan bentuk ikon, ukuran, posisi, durasi, serta sensitivitas. Ketuk atau tahan panel pratinjau untuk melihat tombol di posisi pilihan.
+4. Pilih tema **Solid** atau **Kaca**, lalu atur warna tombol, warna dan bentuk ikon, ukuran, posisi, durasi, serta sensitivitas. Ketuk atau tahan panel pratinjau untuk melihat hasilnya.
 5. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
 
 ## Aturan per aplikasi
 
-Aktifkan **Gunakan aturan per aplikasi**, lalu beri **Akses penggunaan** untuk Rotation Lock Bubble Rust di Setelan Android. Pilih sebuah aplikasi dan tetapkan Saran rotasi, Otomatis, Potret, Lanskap, atau Jeda. Aturan bisa disiapkan sebelum memberi izin. Kontrol rotasi umum tetap tersedia tanpa akses penggunaan. Selama Putar otomatis mati, aturan mengatur preferensi orientasi dasar dan aplikasi tetap bisa memilih orientasi fullscreen.
+Aktifkan **Gunakan aturan per aplikasi**, lalu beri **Akses penggunaan** untuk Rotation Lock Bubble Rust di Setelan Android. Game yang dikenali dari metadata Android memakai mode **Jeda** secara bawaan. Pilih **Saran rotasi** untuk mengaktifkan bubble pada game tertentu, atau **Bawaan** untuk mengembalikan aturan otomatis. Mode lainnya mencakup Otomatis, Potret, dan Lanskap. Selama Putar otomatis mati, aturan mengatur preferensi orientasi dasar dan aplikasi tetap bisa memilih orientasi fullscreen.
 
-Layanan membaca nama paket dari peristiwa aplikasi tampil saat layar terbuka, kontrol rotasi aktif, dan ada aturan tersimpan. Hasilnya dipakai di memori untuk memilih mode rotasi. Perubahan mode dapat tertunda sekitar dua detik. Build ini mengganti layanan Aksesibilitas dengan izin Akses penggunaan opsional.
+Layanan membaca nama paket dari peristiwa aplikasi tampil saat layar terbuka, kontrol rotasi aktif, dan aturan per aplikasi diaktifkan. Hasilnya dipakai di memori untuk memilih mode rotasi. Perubahan mode dapat tertunda sekitar dua detik. Kontrol rotasi umum tetap tersedia tanpa akses penggunaan.
 
 ## Kompatibilitas dan penggunaan latar belakang
 
-Pilihan tombol disimpan sebagai preferensi rotasi Android. Aplikasi pemutar video tetap bisa meminta orientasi fullscreen sendiri. Overlay dilepas saat tombol hilang atau orientasi layar berubah. Layanan melepas sensor ketika layar mati, perangkat terkunci, Putar otomatis aktif, atau mode aplikasi tidak membutuhkan sensor. Aplikasi tidak meminta akses internet.
+Pilihan tombol disimpan sebagai preferensi rotasi Android. Jika layar belum merespons setelah ketukan, layanan mencoba satu permintaan orientasi jendela yang singkat. Permintaan itu dilepas dalam sekitar satu detik sehingga kontrol fullscreen aplikasi kembali menentukan orientasi. Aplikasi yang mengunci orientasi bisa mengembalikan layar ke posisi pilihannya. Layanan melepas sensor ketika layar mati, perangkat terkunci, Putar otomatis aktif, atau mode aplikasi tidak membutuhkan sensor.
+
+Android dapat memulihkan layanan yang dihentikan sistem ketika sakelar layanan masih aktif. Gunakan **Tampilkan pemantauan rotasi** di bagian Layanan untuk membuka pengaturan kanal notifikasi Android. Saat kanal disembunyikan, Android masih dapat menampilkan layanan di pengelola aplikasi aktif.
 
 Penggunaan RAM dan baterai perlu diukur di perangkat fisik. Gunakan `adb shell dumpsys meminfo io.github.likehimmel.rotationbubble` untuk mencatat PSS dan `adb shell dumpsys sensorservice` untuk memeriksa apakah listener aktif pada kondisi yang diharapkan.
 

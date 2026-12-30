@@ -2,6 +2,7 @@ package io.github.likehimmel.rotationbubble;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.graphics.PointF;
 import android.view.Surface;
 
@@ -10,6 +11,7 @@ final class RotationPreferences {
     static final String BACKGROUND = "bubble_background";
     static final String FOREGROUND = "bubble_foreground";
     static final String ICON = "icon";
+    static final String THEME = "bubble_theme";
     static final String SIZE = "size_dp";
     static final String POSITION = "position";
     static final String POSITION_X = "position_x";
@@ -42,19 +44,26 @@ final class RotationPreferences {
         return context.getSharedPreferences("rotation", Context.MODE_PRIVATE);
     }
 
-    static Mode modeFor(SharedPreferences prefs, String packageName) {
+    static Mode modeFor(SharedPreferences prefs, String packageName, boolean game) {
         if (packageName == null || !prefs.getBoolean(RULES_ENABLED, false)) {
             return Mode.BUBBLE;
         }
-        return storedMode(prefs, packageName);
+        Mode stored = storedMode(prefs, packageName);
+        return stored == null ? automaticMode(game) : stored;
     }
 
     static Mode storedMode(SharedPreferences prefs, String packageName) {
-        return Mode.valueOf(prefs.getString("app." + packageName, Mode.BUBBLE.name()));
+        String stored = prefs.getString("app." + packageName, null);
+        return stored == null ? null : Mode.valueOf(stored);
     }
 
-    static boolean hasAppRules(SharedPreferences prefs) {
-        return prefs.getAll().keySet().stream().anyMatch(key -> key.startsWith("app."));
+    static Mode automaticMode(boolean game) {
+        return game ? Mode.PAUSE : Mode.BUBBLE;
+    }
+
+    @SuppressWarnings("deprecation")
+    static boolean isGame(ApplicationInfo info) {
+        return info.category == ApplicationInfo.CATEGORY_GAME || (info.flags & ApplicationInfo.FLAG_IS_GAME) != 0;
     }
 
     static PointF positionFor(SharedPreferences prefs, int rotation) {
@@ -71,7 +80,7 @@ final class RotationPreferences {
 
     static void setMode(SharedPreferences prefs, String packageName, Mode mode) {
         String key = "app." + packageName;
-        if (mode == Mode.BUBBLE) {
+        if (mode == null) {
             prefs.edit().remove(key).apply();
         } else {
             prefs.edit().putString(key, mode.name()).apply();

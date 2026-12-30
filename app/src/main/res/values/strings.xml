@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Rotation Lock Bubble Rust</string>
     <string name="app_rules">Aturan rotasi per aplikasi</string>
-    <string name="usage_access_explanation">Akses penggunaan dipakai untuk mengenali aplikasi yang baru tampil dan memilih aturan rotasinya. Pemantauan berjalan hanya saat layanan aktif, layar terbuka, dan ada aturan tersimpan. Aplikasi tidak menyimpan riwayat penggunaan.</string>
+    <string name="usage_access_explanation">Akses penggunaan mengenali aplikasi yang baru tampil dan memilih aturan rotasinya. Game dijeda secara bawaan jika dikenali Android. Pemantauan berjalan saat layanan aktif, layar terbuka, dan fitur aturan diaktifkan. Riwayat penggunaan tidak disimpan.</string>
     <string name="stop">Hentikan</string>
     <string name="rotate">Putar layar</string>
     <string name="notification_channel">Kontrol rotasi</string>
@@ -15,5 +15,6 @@
     <string name="rotation_permission">Izinkan ubah setelan sistem</string>
     <string name="rotation_permission_explanation">Izin ini dipakai untuk menyimpan pilihan rotasi saat Putar otomatis mati. Setiap aplikasi tetap bisa menentukan orientasi fullscreen sendiri.</string>
     <string name="rotation_write_failed">Android tidak menerima perubahan rotasi. Periksa izin ubah setelan sistem.</string>
+    <string name="app_controls_rotation">Aplikasi ini mengunci orientasinya. Coba kontrol fullscreen aplikasi.</string>
     <string name="start_failed">Layanan tidak dapat dimulai. Buka kembali aplikasi dan coba lagi.</string>
 </resources>
