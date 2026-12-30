@@ -84,6 +84,7 @@ public final class MainActivity extends Activity {
     private TextView rotationPermissionLink;
     private Switch serviceSwitch;
     private Switch lensShareSwitch;
+    private TextView lensMethod;
     private Switch notificationVisibility;
     private BubbleIcon sample;
     private BubbleIcon floatingPreview;
@@ -287,6 +288,7 @@ public final class MainActivity extends Activity {
         syncingSwitch = false;
         serviceStatus.setText(enabled ? R.string.service_active : R.string.service_inactive);
         if (lensShareSwitch != null) lensShareSwitch.setChecked(LensProjectionService.isActive());
+        syncLensMethod();
     }
 
     private void requestStart() {
@@ -434,6 +436,9 @@ public final class MainActivity extends Activity {
         lensShareSwitch = switchRow(customization, getString(R.string.lens_share_title),
                 getString(R.string.lens_share_summary));
         lensShareSwitch.setOnClickListener(view -> toggleLensSharing());
+        lensMethod = row(customization, getString(R.string.lens_method_title), "");
+        syncLensMethod();
+        ((View) lensMethod.getParent().getParent()).setOnClickListener(view -> showLensMethods());
         colorOption(customization, getString(R.string.bubble_color), BACKGROUND, DEFAULT_BACKGROUND);
         colorOption(customization, getString(R.string.icon_color), FOREGROUND, DEFAULT_FOREGROUND);
         choice(customization, getString(R.string.icon_shape), getResources().getStringArray(R.array.icons), ICON, 0);
@@ -474,6 +479,35 @@ public final class MainActivity extends Activity {
         customization.addView(sizePanel);
     }
 
+    private void syncLensMethod() {
+        if (lensMethod == null) return;
+        boolean live = preferences.getBoolean(LIVE_GLASS_LENS, false);
+        int label = !live ? R.string.lens_method_snapshot
+                : LensProjectionService.isLiveFallback() ? R.string.lens_method_fallback : R.string.lens_method_live;
+        lensMethod.setText(label);
+    }
+
+    private void showLensMethods() {
+        boolean currentLive = preferences.getBoolean(LIVE_GLASS_LENS, false);
+        int[] chosen = {currentLive ? 1 : 0};
+        String[] choices = {
+                getString(R.string.lens_method_snapshot_option),
+                getString(R.string.lens_method_live_option)
+        };
+        new AlertDialog.Builder(this).setTitle(R.string.lens_method_title)
+                .setSingleChoiceItems(choices, chosen[0], (dialog, index) -> chosen[0] = index)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.save, (dialog, which) -> {
+                    boolean live = chosen[0] == 1;
+                    boolean restart = LensProjectionService.isActive() && live != currentLive;
+                    if (restart) LensProjectionService.stop(this);
+                    LensProjectionService.retryLive();
+                    preferences.edit().putBoolean(LIVE_GLASS_LENS, live).apply();
+                    syncLensMethod();
+                    if (restart) toggleLensSharing();
+                }).show();
+    }
+
     private void toggleLensSharing() {
         lensShareSwitch.setChecked(LensProjectionService.isActive());
         if (LensProjectionService.isActive()) {
@@ -484,13 +518,16 @@ public final class MainActivity extends Activity {
             Toast.makeText(this, R.string.lens_share_requirements, Toast.LENGTH_LONG).show();
             return;
         }
+        boolean live = preferences.getBoolean(LIVE_GLASS_LENS, false);
+        String disclosure = getString(R.string.lens_share_disclosure);
+        if (live && Build.VERSION.SDK_INT >= 34) disclosure += "\n\n" + getString(R.string.lens_live_select_app);
         new AlertDialog.Builder(this).setTitle(R.string.lens_share_title)
-                .setMessage(R.string.lens_share_disclosure)
+                .setMessage(disclosure)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.lens_share_start, (dialog, which) -> {
                     try {
                         MediaProjectionManager manager = getSystemService(MediaProjectionManager.class);
-                        Intent consent = Build.VERSION.SDK_INT >= 34
+                        Intent consent = Build.VERSION.SDK_INT >= 34 && !live
                                 ? manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
                                 : manager.createScreenCaptureIntent();
                         startActivityForResult(consent, LENS_SHARE_PERMISSION);

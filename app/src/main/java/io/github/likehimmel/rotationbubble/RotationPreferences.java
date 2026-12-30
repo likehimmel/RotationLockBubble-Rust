@@ -17,6 +17,7 @@ final class RotationPreferences {
     static final String LANGUAGE = "language";
     static final String GLASS_BLUR = "glass_blur";
     static final String GLASS_LENS = "glass_lens";
+    static final String LIVE_GLASS_LENS = "live_glass_lens";
     static final String GLASS_TINT = "glass_tint";
     static final int DEFAULT_BLUR_DP = 12;
     static final int DEFAULT_LENS = 68;

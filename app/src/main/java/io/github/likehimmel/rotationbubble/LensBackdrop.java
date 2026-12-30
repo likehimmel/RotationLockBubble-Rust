@@ -45,6 +45,15 @@ final class LensBackdrop extends View {
         setVisibility(VISIBLE);
     }
 
+    void setPatch(Bitmap bitmap) {
+        if (pendingFrame != null) pendingFrame.recycle();
+        pendingFrame = null;
+        patch = bitmap;
+        updateMesh();
+        setVisibility(VISIBLE);
+        invalidate();
+    }
+
     boolean hasFrame() {
         return pendingFrame != null || patch != null;
     }

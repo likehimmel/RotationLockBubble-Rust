@@ -19,9 +19,12 @@ Bahasa awal aplikasi adalah **English**. Buka **App appearance → Language** un
 
 ## Lensa Kaca lintas aplikasi
 
-Aktifkan layanan rotasi, pilih **Glass / Kaca**, lalu nyalakan **Screen sharing for Glass lens / Berbagi layar untuk lensa Kaca** di bagian **Bubble appearance**. Android menampilkan dialog persetujuan setiap kali sesi dimulai dan menampilkan indikator selama sesi aktif.
+Aktifkan layanan rotasi dan pilih **Glass / Kaca**. Buka **Lens method / Metode lensa** di bagian **Bubble appearance / Tampilan tombol** untuk memilih salah satu metode. Nyalakan **Screen sharing for Glass lens / Berbagi layar untuk lensa Kaca** untuk memulai sesi. Android menampilkan dialog persetujuan setiap kali sesi dimulai dan indikator selama sesi aktif.
 
-Lensa mendistorsi satu cuplikan tepat sebelum bubble rotasi muncul. Cuplikan diambil pada resolusi rendah, dipotong ke area bubble, dan hanya berada di memori. Hasilnya diam saat bubble tampil. Di antara kemunculan bubble, permukaan tangkapan dilepas. Dengan sakelar mati, layanan normal tidak mengaktifkan penangkapan layar. Matikan lewat sakelar, notifikasi lensa, atau indikator Android. Sesi juga berakhir saat layar mati, layanan rotasi berhenti, atau tema Kaca diganti. Konten yang dilindungi Android dan cuplikan yang gagal tersedia kembali memakai tampilan Kaca biasa. [Berbagi layar Android](https://developer.android.com/media/grow/media-projection)
+- **Cuplikan** mengambil satu gambar tepat sebelum bubble muncul. Lensa mendistorsi gambar itu hingga bubble menghilang.
+- **Live (eksperimental)** mencoba teknik pengecualian lapisan bubble milik aplikasi yang didokumentasikan LiquidGlassOverlay. Pada Android 14 ke atas, pilih **satu aplikasi** di dialog berbagi layar dan buka aplikasi tersebut dalam layar penuh. Mode ini memakai berbagi satu aplikasi untuk memperoleh latar tanpa bubble jika teknik referensi tidak tersedia. Selama latar bisa dipetakan ke posisi layar, area lensa diperbarui hingga 10 kali per detik dan berhenti saat bubble hilang. Jika tangkapan Live gagal, aplikasi memakai Cuplikan atau Kaca biasa dan menampilkan statusnya di **Metode lensa**. [LiquidGlassOverlay](https://github.com/httpspycharmhelpers/LiquidGlassOverlay), [Berbagi satu aplikasi di Android](https://developer.android.com/media/grow/media-projection)
+
+Gambar resolusi rendah diproses di memori. Permukaan tangkapan dilepas saat bubble menghilang. Matikan sesi lewat sakelar, notifikasi lensa, atau indikator Android. Sesi juga berakhir saat layar mati, layanan rotasi berhenti, atau tema Kaca diganti. Android tetap menentukan apakah konten yang dilindungi dapat ditangkap. [Berbagi layar Android](https://developer.android.com/media/grow/media-projection)
 
 ## Aturan per aplikasi
 

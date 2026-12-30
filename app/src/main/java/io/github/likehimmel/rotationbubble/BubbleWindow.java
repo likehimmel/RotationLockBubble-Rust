@@ -3,13 +3,18 @@ package io.github.likehimmel.rotationbubble;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
+
+import java.util.function.Consumer;
 
 import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
@@ -19,6 +24,10 @@ final class BubbleWindow extends Dialog {
     private final GradientDrawable background = new GradientDrawable();
     private final Window window;
     private int windowBlur;
+    private OverlayCaptureExclusion exclusion;
+    private boolean liveWindow;
+    private ViewTreeObserver.OnPreDrawListener liveLayout;
+    private Runnable startCapture;
 
     BubbleWindow(Context context, Runnable tapped) {
         super(context, R.style.BubbleWindowTheme);
@@ -65,7 +74,65 @@ final class BubbleWindow extends Dialog {
         lens.clear();
     }
 
+    void startLiveAfterLayout(Consumer<Rect> ready) {
+        stopLiveWindow();
+        liveLayout = () -> {
+            if (icon.getWidth() <= 0 || icon.getHeight() <= 0) return true;
+            icon.getViewTreeObserver().removeOnPreDrawListener(liveLayout);
+            liveLayout = null;
+            if (Build.VERSION.SDK_INT >= 31 && Build.VERSION.SDK_INT < 36) {
+                exclusion = OverlayCaptureExclusion.tryEnable(window.getDecorView());
+            }
+            if (exclusion == null && Build.VERSION.SDK_INT < 34) {
+                icon.post(() -> ready.accept(null));
+                return true;
+            }
+            // In addition to excluding our own layer, prevent it from ever becoming a mirror input.
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            liveWindow = true;
+            startCapture = () -> {
+                startCapture = null;
+                if (isShowing() && liveWindow) ready.accept(lensRegion());
+            };
+            icon.postDelayed(startCapture, 90);
+            return true;
+        };
+        icon.getViewTreeObserver().addOnPreDrawListener(liveLayout);
+        icon.invalidate();
+    }
+
+    Rect lensRegion() {
+        int[] position = new int[2];
+        icon.getLocationOnScreen(position);
+        return new Rect(position[0], position[1], position[0] + icon.getWidth(), position[1] + icon.getHeight());
+    }
+
+    void setLivePatch(Bitmap patch) {
+        lens.setPatch(patch);
+        updateWindowBlur();
+    }
+
+    void stopLiveWindow() {
+        if (liveLayout != null) {
+            icon.getViewTreeObserver().removeOnPreDrawListener(liveLayout);
+            liveLayout = null;
+        }
+        if (startCapture != null) {
+            icon.removeCallbacks(startCapture);
+            startCapture = null;
+        }
+        if (Build.VERSION.SDK_INT >= 31 && exclusion != null) {
+            exclusion.close();
+            exclusion = null;
+        }
+        if (liveWindow) {
+            liveWindow = false;
+            window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        }
+    }
+
     @Override public void dismiss() {
+        stopLiveWindow();
         clearLensFrame();
         super.dismiss();
     }

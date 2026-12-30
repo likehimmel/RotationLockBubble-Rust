@@ -90,6 +90,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
                     if (showing || holding) updateOverlay();
                     return;
                 case SIZE: case POSITION: case POSITION_X: case POSITION_Y: case BEHIND_KEYBOARD:
+                    stopLiveOverlay();
                     if (overlay != null) overlay.clearLensFrame();
                     if (showing || holding) updateOverlay();
                     return;
@@ -98,6 +99,9 @@ public final class RotationService extends Service implements DisplayManager.Dis
                     return;
                 case DURATION:
                     if (showing) scheduleExpiration();
+                    return;
+                case LIVE_GLASS_LENS:
+                    stopLiveOverlay();
                     return;
                 case HOLD_ORIENTATION:
                     if (!preferences.getBoolean(HOLD_ORIENTATION, false)) cancelManualRotation();
@@ -158,6 +162,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
     static void lensModeChanged() {
         RotationService service = running.get();
         if (service != null && !LensProjectionService.isActive()) {
+            service.stopLiveOverlay();
             if (service.awaitingLensFrame) {
                 service.finishLensFrame(null);
             } else if (service.overlay != null) {
@@ -166,6 +171,11 @@ public final class RotationService extends Service implements DisplayManager.Dis
             }
         }
         notifyState();
+    }
+
+    private void stopLiveOverlay() {
+        LensProjectionService.stopLive();
+        if (overlay != null) overlay.stopLiveWindow();
     }
 
     static void observeState(Runnable listener) {
@@ -495,8 +505,32 @@ public final class RotationService extends Service implements DisplayManager.Dis
             frame.recycle();
             frame = null;
         }
+        if (frame == null && showing && screenAvailable && LensProjectionService.wantsLive()) {
+            LensProjectionService.useSnapshotFallback();
+        }
+        boolean canStartLive = frame != null && LensProjectionService.wantsLive();
         updateOverlay(frame);
+        if (canStartLive && showing && overlay != null) {
+            BubbleWindow owner = overlay;
+            owner.startLiveAfterLayout(region -> startLiveOverlay(owner, region));
+        }
         if (showing) scheduleExpiration();
+    }
+
+    private void startLiveOverlay(BubbleWindow owner, Rect region) {
+        if (!showing || overlay != owner || !LensProjectionService.wantsLive()) return;
+        if (region == null || region.isEmpty() || !LensProjectionService.startLive(region, patch -> {
+            if (overlay != owner || patch == null || !region.equals(owner.lensRegion())) {
+                if (patch != null) patch.recycle();
+                stopLiveOverlay();
+                if (patch == null) LensProjectionService.useSnapshotFallback();
+                return;
+            }
+            owner.setLivePatch(patch);
+        })) {
+            stopLiveOverlay();
+            LensProjectionService.useSnapshotFallback();
+        }
     }
 
     private boolean isLandscape(int rotation) {
@@ -725,6 +759,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
     }
 
     private void detachOverlay() {
+        stopLiveOverlay();
         if (awaitingLensFrame) {
             awaitingLensFrame = false;
             LensProjectionService.cancelCapture();
