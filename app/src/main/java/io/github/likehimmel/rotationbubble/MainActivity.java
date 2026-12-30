@@ -32,6 +32,7 @@ import android.view.MotionEvent;
 import android.view.Surface;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -118,11 +119,6 @@ public final class MainActivity extends Activity {
         stroke = getColor(R.color.stroke);
         preferences = RotationPreferences.open(this);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
-        if (Build.VERSION.SDK_INT >= 30 && getWindow().getInsetsController() != null) {
-            int mask = android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                    | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            getWindow().getInsetsController().setSystemBarsAppearance(dark ? 0 : mask, mask);
-        }
         pendingServicePermission = state == null ? 0 : state.getInt("pendingServicePermission");
         Bundle waiting = state == null ? null : state.getBundle("waitingToDownload");
         if (waiting != null) {
@@ -143,6 +139,16 @@ public final class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets safe = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                // Query the attached view. Some Android builds dereference a missing decor during Activity.onCreate().
+                WindowInsetsController controller = view.getWindowInsetsController();
+                if (controller != null) {
+                    int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                    int appearance = dark ? 0 : mask;
+                    if ((controller.getSystemBarsAppearance() & mask) != appearance) {
+                        controller.setSystemBarsAppearance(appearance, mask);
+                    }
+                }
             }
             return insets;
         });
