@@ -7,7 +7,6 @@ import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
-import android.graphics.RadialGradient;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.view.Surface;
@@ -21,7 +20,6 @@ final class BubbleIcon extends View {
     private static final float ARC_SWEEP = 134;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arc = new RectF(50 - ARC_RADIUS, 50 - ARC_RADIUS, 50 + ARC_RADIUS, 50 + ARC_RADIUS);
-    private final RectF reflection = new RectF(12, 12, 88, 88);
     private final Path arrow = createArrowhead();
     private int background;
     private int foreground;
@@ -30,10 +28,8 @@ final class BubbleIcon extends View {
     private boolean reverse;
     private boolean holding;
     private LinearGradient glassFill;
-    private LinearGradient glassRim;
-    private RadialGradient glassLens;
-    private LinearGradient glassReflection;
-    private float lens;
+    private final LinearGradient glassRim = new LinearGradient(15, 9, 85, 91,
+            0x8affffff, 0x28130e28, Shader.TileMode.CLAMP);
     private String language;
 
     BubbleIcon(Context context) {
@@ -47,42 +43,27 @@ final class BubbleIcon extends View {
     void appearance(SharedPreferences preferences, int rotation, int displayRotation,
                     boolean holding, boolean backdropBlur) {
         appearance(preferences, rotation, displayRotation, holding, backdropBlur,
-                preferences.getInt(THEME, 0) == 1, preferences.getInt(GLASS_LENS, DEFAULT_LENS),
+                preferences.getInt(THEME, 0) == 1,
                 preferences.getInt(GLASS_TINT, DEFAULT_TINT));
     }
 
-    void glassPreview(SharedPreferences preferences, boolean backdropBlur, int depth, int tint) {
-        appearance(preferences, Surface.ROTATION_90, Surface.ROTATION_0, false, backdropBlur, true, depth, tint);
+    void glassPreview(SharedPreferences preferences, boolean backdropBlur, int tint) {
+        appearance(preferences, Surface.ROTATION_90, Surface.ROTATION_0, false, backdropBlur, true, tint);
     }
 
     private void appearance(SharedPreferences preferences, int rotation, int displayRotation, boolean holding,
-                            boolean backdropBlur, boolean glass, int depth, int tint) {
+                            boolean backdropBlur, boolean glass, int tint) {
         background = preferences.getInt(RotationPreferences.BACKGROUND, RotationPreferences.DEFAULT_BACKGROUND);
         foreground = preferences.getInt(RotationPreferences.FOREGROUND, RotationPreferences.DEFAULT_FOREGROUND);
         icon = preferences.getInt(RotationPreferences.ICON, 0);
-        lens = Math.max(-100, Math.min(100, depth)) / 100f;
         if (glass) {
-            float strength = Math.abs(lens);
-            int opacity = (backdropBlur ? 0 : 16) + Math.round((backdropBlur ? 2.55f : 2.39f) * tint);
+            int surfaceTint = Math.max(0, Math.min(100, tint));
+            int opacity = (backdropBlur ? 0 : 16) + Math.round((backdropBlur ? 2.55f : 2.39f) * surfaceTint);
             glassFill = new LinearGradient(12, 0, 88, 100,
-                    glassColor(background, 0.18f * strength, opacity), glassColor(background, 0f, opacity),
+                    glassColor(background, 0.13f, opacity), glassColor(background, 0f, opacity),
                     Shader.TileMode.CLAMP);
-            int light = Color.argb(Math.round(235 * strength), 255, 255, 255);
-            int dark = Color.argb(Math.round(200 * strength), 15, 10, 35);
-            glassRim = new LinearGradient(15, 9, 85, 91,
-                    new int[]{lens < 0 ? dark : light, 0x00ffffff, lens < 0 ? light : dark},
-                    new float[]{0.04f, 0.5f, 0.96f}, Shader.TileMode.CLAMP);
-            // Raise the center on convex glass. On concave glass the center sits in shadow.
-            glassLens = new RadialGradient(lens < 0 ? 62 : 34, lens < 0 ? 62 : 29, 76,
-                    new int[]{lens < 0 ? dark : light, 0x00ffffff, lens < 0 ? light : dark},
-                    new float[]{0f, 0.58f, 1f}, Shader.TileMode.CLAMP);
-            glassReflection = new LinearGradient(8, 14, 50, 50,
-                    light, 0x00ffffff, Shader.TileMode.CLAMP);
         } else {
             glassFill = null;
-            glassRim = null;
-            glassLens = null;
-            glassReflection = null;
         }
         targetRotation = rotation;
         reverse = Math.floorMod(rotation - displayRotation, 4) == 3;
@@ -104,25 +85,12 @@ final class BubbleIcon extends View {
         paint.setColor(background);
         paint.setShader(glassFill);
         drawShape(canvas);
-        if (glassRim != null && lens != 0f) {
-            paint.setShader(glassLens);
-            drawShape(canvas);
+        if (glassFill != null) {
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(5.5f);
+            paint.setStrokeWidth(2f);
             paint.setShader(glassRim);
-            if (icon == 2) canvas.drawRoundRect(3, 3, 97, 97, 22, 22, paint);
-            else canvas.drawCircle(50, 50, 47, paint);
-            if (lens < 0) canvas.rotate(180, 50, 50);
-            paint.setStrokeWidth(2.8f);
-            paint.setStrokeCap(Paint.Cap.ROUND);
-            paint.setShader(glassReflection);
-            if (icon == 2) {
-                canvas.drawLine(24, 12, 48, 12, paint);
-                canvas.drawLine(12, 24, 12, 39, paint);
-            } else {
-                canvas.drawArc(reflection, 196, 73, false, paint);
-            }
-            if (lens < 0) canvas.rotate(-180, 50, 50);
+            if (icon == 2) canvas.drawRoundRect(1, 1, 99, 99, 22, 22, paint);
+            else canvas.drawCircle(50, 50, 49, paint);
         }
         paint.setShader(null);
         paint.setColor(foreground);

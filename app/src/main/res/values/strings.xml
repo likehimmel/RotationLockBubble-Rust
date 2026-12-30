@@ -111,7 +111,8 @@
     <string name="glass_preview_hint">Save to apply the Glass style.</string>
     <string name="glass_blur_hint">Blur behind the bubble requires device support on Android 12 or later.</string>
     <string name="glass_blur_unavailable">Background blur is currently unavailable on this device.</string>
-    <string name="glass_lens">Lens depth</string>
+    <string name="glass_lens">Preview lens depth</string>
+    <string name="glass_lens_preview_scope">This slider bends the pattern in the preview. Over other apps, Glass uses Android background blur where supported.</string>
     <string name="lens_flat">Flat</string>
     <string name="lens_convex">Convex · %1$d%%</string>
     <string name="lens_concave">Concave · %1$d%%</string>

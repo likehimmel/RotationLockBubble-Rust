@@ -86,7 +86,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         if (key != null) {
             switch (key) {
                 case BACKGROUND: case FOREGROUND: case ICON: case THEME: case SIZE: case POSITION:
-                case POSITION_X: case POSITION_Y: case BEHIND_KEYBOARD: case GLASS_BLUR: case GLASS_LENS: case GLASS_TINT:
+                case POSITION_X: case POSITION_Y: case BEHIND_KEYBOARD: case GLASS_BLUR: case GLASS_TINT:
                     if (showing || holding) updateOverlay();
                     return;
                 case DURATION:
@@ -96,7 +96,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
                     if (!preferences.getBoolean(HOLD_ORIENTATION, false)) cancelManualRotation();
                     refresh();
                     return;
-                case VIBRATE: case START_AT_BOOT: case APP_THEME:
+                case VIBRATE: case START_AT_BOOT: case APP_THEME: case GLASS_LENS:
                     return;
             }
         }
@@ -639,21 +639,22 @@ public final class RotationService extends Service implements DisplayManager.Dis
     }
 
     private void placeBubble(WindowManager.LayoutParams params) {
+        int margin = Math.round(BUBBLE_EDGE_DP * getResources().getDisplayMetrics().density);
+        if (Build.VERSION.SDK_INT >= 30) {
+            params.setFitInsetsTypes(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            params.setFitInsetsIgnoringVisibility(true);
+        }
         if (usesAdaptivePosition(preferences)) {
             int tilt = holding ? manualRotation : candidate;
             params.gravity = adaptiveGravity(tilt == RotationCore.NONE ? displayRotation : tilt, portraitRotation());
-            if (Build.VERSION.SDK_INT >= 30) {
-                params.setFitInsetsTypes(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-                params.setFitInsetsIgnoringVisibility(false);
-            }
+            params.x = margin;
+            params.y = margin;
             return;
         }
         PointF relative = positionFor(preferences, displayRotation);
         int width;
         int height;
         if (Build.VERSION.SDK_INT >= 30) {
-            params.setFitInsetsTypes(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
-            params.setFitInsetsIgnoringVisibility(true);
             WindowMetrics metrics = windows.getCurrentWindowMetrics();
             Rect bounds = metrics.getBounds();
             Insets insets = metrics.getWindowInsets().getInsetsIgnoringVisibility(
@@ -666,7 +667,6 @@ public final class RotationService extends Service implements DisplayManager.Dis
             width = metrics.widthPixels;
             height = metrics.heightPixels;
         }
-        int margin = Math.round(12 * getResources().getDisplayMetrics().density);
         params.x = margin + Math.round(Math.max(0, width - params.width - 2 * margin) * relative.x);
         params.y = margin + Math.round(Math.max(0, height - params.height - 2 * margin) * relative.y);
     }

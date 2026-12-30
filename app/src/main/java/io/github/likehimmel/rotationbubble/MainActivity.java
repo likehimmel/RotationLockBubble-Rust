@@ -381,20 +381,23 @@ public final class MainActivity extends Activity {
 
     private FrameLayout.LayoutParams previewPosition() {
         int size = dp(preferences.getInt(SIZE, 52));
+        int margin = dp(BUBBLE_EDGE_DP);
         int rotation = Build.VERSION.SDK_INT >= 30 && getDisplay() != null
                 ? getDisplay().getRotation() : getWindowManager().getDefaultDisplay().getRotation();
         if (usesAdaptivePosition(preferences)) {
             boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
             boolean quarterTurn = rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_270;
             int upright = landscape != quarterTurn ? Surface.ROTATION_90 : Surface.ROTATION_0;
-            return new FrameLayout.LayoutParams(size, size, adaptiveGravity(rotation, upright));
+            FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(size, size, adaptiveGravity(rotation, upright));
+            layout.setMargins(margin, margin, margin, margin);
+            return layout;
         }
         PointF relative = positionFor(preferences, rotation);
         int availableWidth = root.getWidth() - root.getPaddingLeft() - root.getPaddingRight();
         int availableHeight = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
         FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.LEFT);
-        layout.leftMargin = dp(12) + Math.round(Math.max(0, availableWidth - size - dp(24)) * relative.x);
-        layout.topMargin = dp(12) + Math.round(Math.max(0, availableHeight - size - dp(24)) * relative.y);
+        layout.leftMargin = margin + Math.round(Math.max(0, availableWidth - size - 2 * margin) * relative.x);
+        layout.topMargin = margin + Math.round(Math.max(0, availableHeight - size - 2 * margin) * relative.y);
         return layout;
     }
 
@@ -493,6 +496,7 @@ public final class MainActivity extends Activity {
         SeekBar lens = effectSlider(panel, lensLabel, -100, 100, preferences.getInt(GLASS_LENS, DEFAULT_LENS),
                 value -> value == 0 ? getString(R.string.lens_flat)
                         : getString(value < 0 ? R.string.lens_concave : R.string.lens_convex, Math.abs(value)));
+        add(panel, text(getString(R.string.glass_lens_preview_scope), 12, muted, false), 0);
         SeekBar tint = effectSlider(panel, tintLabel, 0, 100, preferences.getInt(GLASS_TINT, DEFAULT_TINT),
                 value -> getString(R.string.effect_percent, tintLabel, value));
         Runnable render = () -> preview.update(blur.getProgress(), lens.getProgress(), tint.getProgress());

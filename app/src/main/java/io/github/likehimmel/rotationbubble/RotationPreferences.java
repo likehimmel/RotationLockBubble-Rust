@@ -29,6 +29,7 @@ final class RotationPreferences {
     static final int CUSTOM_POSITION = 9;
     static final int ADAPTIVE_POSITION = 10;
     static final int DEFAULT_POSITION = 5;
+    static final int BUBBLE_EDGE_DP = 12;
     static final String PORTRAIT_AUTO = "portrait_auto";
     static final String PORTRAIT_LOCK = "portrait_lock";
     static final String HOLD_ORIENTATION = "hold_orientation";
