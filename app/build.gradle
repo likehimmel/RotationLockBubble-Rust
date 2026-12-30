@@ -1,0 +1,64 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+}
+
+def rustAbis = [
+    'arm64-v8a': 'aarch64-linux-android',
+    'armeabi-v7a': 'armv7-linux-androideabi',
+    'x86_64': 'x86_64-linux-android',
+]
+def rustLibraries = layout.buildDirectory.dir('generated/rustJniLibs')
+def rustTargetDir = layout.buildDirectory.dir('cargo')
+def rustCrate = rootProject.file('rust')
+
+android {
+    namespace 'io.github.likehimmel.rotationbubble'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId namespace
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        ndk { abiFilters.addAll(rustAbis.keySet()) }
+    }
+
+    sourceSets.main.jniLibs.srcDir(rustLibraries)
+    packaging.jniLibs.keepDebugSymbols.add('**/librotation_core.so')
+}
+
+tasks.register('buildRust') {
+    inputs.files(fileTree(rustCrate) { exclude 'target/**' })
+    inputs.property('rustCompiler', providers.exec {
+        commandLine 'rustc', '--version', '--verbose'
+    }.standardOutput.asText)
+    outputs.dir(rustLibraries)
+
+    doLast {
+        def rustHostLibs = providers.exec {
+            commandLine 'rustc', '--print', 'target-libdir'
+        }.standardOutput.asText.get().trim()
+        def linkerName = System.getProperty('os.name').startsWith('Windows') ? 'rust-lld.exe' : 'rust-lld'
+        def linker = new File(rustHostLibs, "../bin/${linkerName}").canonicalFile
+        if (!linker.isFile()) {
+            throw new GradleException('Rust linker missing. Install a stable Rust toolchain through rustup.')
+        }
+
+        rustAbis.each { abi, target ->
+            project.exec {
+                workingDir rustCrate
+                commandLine 'cargo', 'rustc', '--locked', '--release', '--target', target,
+                    '--target-dir', rustTargetDir.get().asFile.absolutePath, '--',
+                    '-C', "linker=${linker.absolutePath}", '-C', 'linker-flavor=ld.lld',
+                    '-C', 'link-arg=--no-undefined', '-C', 'link-arg=-z', '-C', 'link-arg=max-page-size=16384'
+            }
+            project.copy {
+                from rustTargetDir.map { it.file("${target}/release/librotation_core.so") }
+                into rustLibraries.map { it.dir(abi) }
+            }
+        }
+    }
+}
+
+tasks.named('preBuild') { dependsOn('buildRust') }
