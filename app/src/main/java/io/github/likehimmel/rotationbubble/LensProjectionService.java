@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
+import android.graphics.Insets;
 import android.graphics.PixelFormat;
 import android.graphics.Point;
 import android.graphics.Rect;
@@ -26,6 +27,7 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.Display;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.Toast;
 
@@ -37,7 +39,8 @@ public final class LensProjectionService extends Service {
     private static final String STOP = "stop_lens_projection";
     private static final int NOTIFICATION = 2;
     private static final int MAX_CAPTURE_EDGE = 960;
-    private static final long FRAME_TIMEOUT_MS = 450;
+    private static final long FRAME_TIMEOUT_MS = 600;
+    private static final long LIVE_START_TIMEOUT_MS = 900;
     private static final long LIVE_FRAME_INTERVAL_MS = 100;
     private static LensProjectionService active;
 
@@ -65,6 +68,8 @@ public final class LensProjectionService extends Service {
     private Consumer<Bitmap> liveFrames;
     private Rect liveRegion;
     private long nextLiveFrame;
+    private boolean deliveredLiveFrame;
+    private int unusableLiveFrames;
     private boolean liveFallback;
     private int captureWidth;
     private int captureHeight;
@@ -83,7 +88,7 @@ public final class LensProjectionService extends Service {
     }
 
     static boolean wantsLive() {
-        return active != null && !active.liveFallback
+        return active != null
                 && RotationPreferences.open(active).getBoolean(RotationPreferences.LIVE_GLASS_LENS, false);
     }
 
@@ -96,6 +101,8 @@ public final class LensProjectionService extends Service {
         active.liveFrames = frames;
         active.liveRegion = new Rect(region);
         active.nextLiveFrame = 0;
+        active.deliveredLiveFrame = false;
+        active.unusableLiveFrames = 0;
         return active.attachCaptureSurface();
     }
 
@@ -107,10 +114,18 @@ public final class LensProjectionService extends Service {
         if (active != null) active.liveFallback = false;
     }
 
+    static void liveFramePresented() {
+        if (active != null && active.liveFallback) {
+            active.liveFallback = false;
+            RotationService.lensModeChanged();
+        }
+    }
+
     static void useSnapshotFallback() {
-        if (active == null || active.liveFallback) return;
-        active.liveFallback = true;
+        if (active == null) return;
         stopLive();
+        if (active.liveFallback) return;
+        active.liveFallback = true;
         Context labels = AppConfiguration.localized(active, RotationPreferences.open(active), false);
         Toast.makeText(active, labels.getString(R.string.lens_live_fallback), Toast.LENGTH_LONG).show();
         RotationService.lensModeChanged();
@@ -206,8 +221,9 @@ public final class LensProjectionService extends Service {
         int height = Math.max(1, Math.round(screen.y * scale));
         int density = Math.max(1, Math.round(getResources().getDisplayMetrics().densityDpi * scale));
         try {
+            int[][] insets = captureInsets(display);
             reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2);
-            reader.setOnImageAvailableListener(source -> onFrame(source, screen.x, screen.y, rotation), main);
+            reader.setOnImageAvailableListener(source -> onFrame(source, screen.x, screen.y, rotation, insets), main);
             if (mirror == null) {
                 mirror = projection.createVirtualDisplay("Rotation lens", width, height, density,
                         DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
@@ -217,7 +233,7 @@ public final class LensProjectionService extends Service {
                 mirror.resize(width, height, density);
                 mirror.setSurface(reader.getSurface());
             }
-            main.postDelayed(timeout, FRAME_TIMEOUT_MS);
+            main.postDelayed(timeout, liveFrames == null ? FRAME_TIMEOUT_MS : LIVE_START_TIMEOUT_MS);
             return true;
         } catch (RuntimeException unavailable) {
             Log.w("RotationLens", "Could not attach capture surface", unavailable);
@@ -227,47 +243,70 @@ public final class LensProjectionService extends Service {
         }
     }
 
-    private void onFrame(ImageReader source, int screenWidth, int screenHeight, int rotation) {
+    private int[][] captureInsets(Display display) {
+        if (Build.VERSION.SDK_INT < 30) return new int[0][];
+        Context displayContext = createDisplayContext(display);
+        Context overlay = displayContext.createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null);
+        WindowInsets insets = overlay.getSystemService(WindowManager.class).getCurrentWindowMetrics().getWindowInsets();
+        int status = WindowInsets.Type.statusBars();
+        int nav = WindowInsets.Type.navigationBars();
+        int cutout = WindowInsets.Type.displayCutout();
+        int[] types = {status | nav | cutout, status | nav, status | cutout, nav | cutout, status, nav, cutout};
+        int[][] candidates = new int[types.length * 2][];
+        for (int i = 0; i < types.length; i++) {
+            Insets visible = insets.getInsets(types[i]);
+            Insets stable = insets.getInsetsIgnoringVisibility(types[i]);
+            candidates[i] = new int[]{visible.left, visible.top, visible.right, visible.bottom};
+            candidates[i + types.length] = new int[]{stable.left, stable.top, stable.right, stable.bottom};
+        }
+        return candidates;
+    }
+
+    private void onFrame(ImageReader source, int screenWidth, int screenHeight, int rotation, int[][] insets) {
         if (source != reader) return;
+        boolean waitingForAppSize = Build.VERSION.SDK_INT >= 34 && wantsLive()
+                && (captureWidth <= 0 || captureHeight <= 0);
+        LensCaptureGeometry geometry = waitingForAppSize ? null
+                : LensCaptureGeometry.resolve(screenWidth, screenHeight, captureWidth, captureHeight, insets);
         if (liveFrames != null) {
-            deliverLiveFrame(source, screenWidth, screenHeight);
+            deliverLiveFrame(source, geometry);
             return;
         }
         if (pending == null) return;
         LensFrame frame = null;
         try (Image image = source.acquireLatestImage()) {
             if (image == null) return;
-            // An app-only share with different bounds cannot be mapped to physical screen coordinates.
-            if (matchesScreen(screenWidth, screenHeight)) {
-                frame = LensFrame.fromImage(image, screenWidth, screenHeight, rotation);
+            if (geometry != null) {
+                frame = LensFrame.fromImage(image, geometry, rotation);
             }
         } catch (RuntimeException unavailable) {
             Log.w("RotationLens", "Could not read capture buffer", unavailable);
         }
-        finishFrame(frame);
+        if (frame != null) finishFrame(frame);
     }
 
-    private void deliverLiveFrame(ImageReader source, int screenWidth, int screenHeight) {
+    private void deliverLiveFrame(ImageReader source, LensCaptureGeometry geometry) {
         Bitmap patch = null;
         try (Image image = source.acquireLatestImage()) {
             long now = SystemClock.elapsedRealtime();
             if (image == null || now < nextLiveFrame) return;
             nextLiveFrame = now + LIVE_FRAME_INTERVAL_MS;
-            if (matchesScreen(screenWidth, screenHeight)) {
+            if (geometry != null) {
                 Rect region = liveRegion;
-                patch = LensFrame.cropImage(image, screenWidth, screenHeight, region.left, region.top,
+                patch = LensFrame.cropImage(image, geometry, region.left, region.top,
                         region.width(), region.height());
             }
         } catch (RuntimeException unavailable) {
             Log.w("RotationLens", "Could not read live lens crop", unavailable);
         }
+        if (patch == null) {
+            if (deliveredLiveFrame && ++unusableLiveFrames >= 3) captureTimedOut();
+            return;
+        }
+        deliveredLiveFrame = true;
+        unusableLiveFrames = 0;
         main.removeCallbacks(timeout);
         liveFrames.accept(patch);
-    }
-
-    private boolean matchesScreen(int width, int height) {
-        return captureWidth <= 0 || captureHeight <= 0
-                || (Math.abs(captureWidth - width) <= 2 && Math.abs(captureHeight - height) <= 2);
     }
 
     private void captureTimedOut() {

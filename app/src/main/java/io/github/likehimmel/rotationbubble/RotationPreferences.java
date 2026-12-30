@@ -103,8 +103,7 @@ final class RotationPreferences {
     static int adaptiveGravity(int tilt, int uprightRotation) {
         switch (Math.floorMod(tilt - uprightRotation, 4)) {
             case 1: return Gravity.TOP | Gravity.LEFT;
-            case 2: return Gravity.BOTTOM | Gravity.RIGHT;
-            case 3: return Gravity.TOP | Gravity.RIGHT;
+            case 2: return Gravity.TOP | Gravity.LEFT;
             default: return Gravity.BOTTOM | Gravity.LEFT;
         }
     }

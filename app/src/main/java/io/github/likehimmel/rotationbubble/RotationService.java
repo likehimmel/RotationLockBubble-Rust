@@ -499,16 +499,14 @@ public final class RotationService extends Service implements DisplayManager.Dis
     }
 
     private void finishLensFrame(LensFrame frame) {
+        boolean captured = awaitingLensFrame;
         awaitingLensFrame = false;
         if (frame != null && (!showing || currentDisplayRotation() != frame.rotation
                 || preferences.getInt(THEME, 0) != 1)) {
             frame.recycle();
             frame = null;
         }
-        if (frame == null && showing && screenAvailable && LensProjectionService.wantsLive()) {
-            LensProjectionService.useSnapshotFallback();
-        }
-        boolean canStartLive = frame != null && LensProjectionService.wantsLive();
+        boolean canStartLive = captured && screenAvailable && LensProjectionService.wantsLive();
         updateOverlay(frame);
         if (canStartLive && showing && overlay != null) {
             BubbleWindow owner = overlay;
@@ -527,6 +525,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 return;
             }
             owner.setLivePatch(patch);
+            LensProjectionService.liveFramePresented();
         })) {
             stopLiveOverlay();
             LensProjectionService.useSnapshotFallback();

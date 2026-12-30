@@ -1027,7 +1027,9 @@ public final class MainActivity extends Activity {
 
     private void colorOption(LinearLayout parent, String label, String key, int defaultColor) {
         TextView value = row(parent, label, hex(preferences.getInt(key, defaultColor)));
-        ((View) value.getParent().getParent()).setOnClickListener(v -> choose(label, getResources().getStringArray(R.array.palette_names), -1, index -> {
+        ((View) value.getParent().getParent()).setOnClickListener(v -> choose(label,
+                getResources().getStringArray(R.array.palette_names),
+                selectedPaletteIndex(preferences.getInt(key, defaultColor)), index -> {
             if (index < PALETTE.length) {
                 preferences.edit().putInt(key, PALETTE[index]).apply();
                 value.setText(hex(PALETTE[index]));
@@ -1052,6 +1054,13 @@ public final class MainActivity extends Activity {
             }));
             dialog.show();
         }));
+    }
+
+    private int selectedPaletteIndex(int color) {
+        for (int i = 0; i < PALETTE.length; i++) {
+            if ((PALETTE[i] & 0xffffff) == (color & 0xffffff)) return i;
+        }
+        return PALETTE.length;
     }
 
     private String hex(int color) {

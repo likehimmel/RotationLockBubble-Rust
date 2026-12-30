@@ -8,32 +8,23 @@ import java.nio.ByteBuffer;
 final class LensFrame {
     final int rotation;
     private final Bitmap bitmap;
-    private final int screenWidth;
-    private final int screenHeight;
+    private final LensCaptureGeometry geometry;
 
-    private LensFrame(Bitmap bitmap, int screenWidth, int screenHeight, int rotation) {
+    private LensFrame(Bitmap bitmap, LensCaptureGeometry geometry, int rotation) {
         this.bitmap = bitmap;
-        this.screenWidth = screenWidth;
-        this.screenHeight = screenHeight;
+        this.geometry = geometry;
         this.rotation = rotation;
     }
 
-    static LensFrame fromImage(Image image, int screenWidth, int screenHeight, int rotation) {
+    static LensFrame fromImage(Image image, LensCaptureGeometry geometry, int rotation) {
         Bitmap bitmap = read(image, 0, 0, image.getWidth(), image.getHeight());
-        return bitmap == null ? null : new LensFrame(bitmap, screenWidth, screenHeight, rotation);
+        return bitmap == null ? null : new LensFrame(bitmap, geometry, rotation);
     }
 
-    static Bitmap cropImage(Image image, int screenWidth, int screenHeight, int x, int y, int width, int height) {
-        int bufferWidth = image.getWidth();
-        int bufferHeight = image.getHeight();
-        if (x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > screenWidth || y + height > screenHeight) {
-            return null;
-        }
-        int left = x * bufferWidth / screenWidth;
-        int top = y * bufferHeight / screenHeight;
-        int right = (int) Math.ceil((x + width) * (double) bufferWidth / screenWidth);
-        int bottom = (int) Math.ceil((y + height) * (double) bufferHeight / screenHeight);
-        Bitmap patch = read(image, left, top, right - left, bottom - top);
+    static Bitmap cropImage(Image image, LensCaptureGeometry geometry, int x, int y, int width, int height) {
+        int[] crop = geometry.bufferRegion(image.getWidth(), image.getHeight(), x, y, width, height);
+        if (crop == null) return null;
+        Bitmap patch = read(image, crop[0], crop[1], crop[2], crop[3]);
         if (patch != null && !isVisible(patch, 0, 0, patch.getWidth(), patch.getHeight())) {
             patch.recycle();
             return null;
@@ -67,17 +58,11 @@ final class LensFrame {
     }
 
     Bitmap crop(int x, int y, int width, int height) {
-        if (x < 0 || y < 0 || x + width > screenWidth || y + height > screenHeight) return null;
-        int left = x * bitmap.getWidth() / screenWidth;
-        int top = y * bitmap.getHeight() / screenHeight;
-        int right = Math.min(bitmap.getWidth(),
-                (int) Math.ceil((x + width) * (double) bitmap.getWidth() / screenWidth));
-        int bottom = Math.min(bitmap.getHeight(),
-                (int) Math.ceil((y + height) * (double) bitmap.getHeight() / screenHeight));
-        if (right <= left || bottom <= top) return null;
+        int[] region = geometry.bufferRegion(bitmap.getWidth(), bitmap.getHeight(), x, y, width, height);
+        if (region == null) return null;
         // A protected or blank region can be black in a projection. Use the normal glass in that case.
-        if (!isVisible(bitmap, left, top, right - left, bottom - top)) return null;
-        Bitmap crop = Bitmap.createBitmap(bitmap, left, top, right - left, bottom - top);
+        if (!isVisible(bitmap, region[0], region[1], region[2], region[3])) return null;
+        Bitmap crop = Bitmap.createBitmap(bitmap, region[0], region[1], region[2], region[3]);
         return crop == bitmap ? bitmap.copy(Bitmap.Config.ARGB_8888, false) : crop;
     }
 
