@@ -12,5 +12,8 @@
     <string name="bubble_size">Ukuran · %1$d dp</string>
     <string name="no_sensor">Sensor orientasi tidak tersedia.</string>
     <string name="settings_unavailable">Halaman izin ini tidak tersedia di perangkat.</string>
+    <string name="rotation_permission">Izinkan ubah setelan sistem</string>
+    <string name="rotation_permission_explanation">Izin ini dipakai untuk menyimpan pilihan rotasi saat Putar otomatis mati. Setiap aplikasi tetap bisa menentukan orientasi fullscreen sendiri.</string>
+    <string name="rotation_write_failed">Android tidak menerima perubahan rotasi. Periksa izin ubah setelan sistem.</string>
     <string name="start_failed">Layanan tidak dapat dimulai. Buka kembali aplikasi dan coba lagi.</string>
 </resources>

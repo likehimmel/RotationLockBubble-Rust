@@ -11,6 +11,7 @@ public final class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context context, Intent intent) {
         SharedPreferences preferences = RotationPreferences.open(context);
         if (!Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()) || !Settings.canDrawOverlays(context)
+                || !Settings.System.canWrite(context)
                 || !preferences.getBoolean(RotationPreferences.ENABLED, false)
                 || !preferences.getBoolean(RotationPreferences.START_AT_BOOT, false)) {
             return;

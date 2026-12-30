@@ -57,6 +57,8 @@ public final class MainActivity extends Activity {
     private static final int ACCENT = 0xff5450a5;
     private static final int STROKE = 0xffe2dfd7;
     private static final int NOTIFICATIONS = 1;
+    private static final int WAITING_FOR_OVERLAY = 1;
+    private static final int WAITING_FOR_ROTATION_SETTINGS = 2;
     private static final String[] POSITIONS = {
         "Kiri atas", "Tengah atas", "Kanan atas", "Kiri tengah", "Tengah",
         "Kanan tengah", "Kiri bawah", "Tengah bawah", "Kanan bawah", "Posisi khusus"
@@ -73,12 +75,13 @@ public final class MainActivity extends Activity {
     private LinearLayout content;
     private TextView serviceStatus;
     private TextView permissionLink;
+    private TextView rotationPermissionLink;
     private Switch serviceSwitch;
     private BubbleIcon sample;
     private BubbleIcon floatingPreview;
     private boolean syncingSwitch;
     private boolean holdingPreview;
-    private boolean startAfterPermission;
+    private int pendingServicePermission;
     private final Runnable clearPreview = this::removePreview;
     private final Runnable syncCallback = this::syncServiceStatus;
     private final SharedPreferences.OnSharedPreferenceChangeListener changes = (store, key) -> {
@@ -91,7 +94,7 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         preferences = RotationPreferences.open(this);
         if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
-        startAfterPermission = state != null && state.getBoolean("startAfterPermission");
+        pendingServicePermission = state == null ? 0 : state.getInt("pendingServicePermission");
         root = new FrameLayout(this);
         root.setBackgroundColor(PAGE);
         ScrollView scroll = new ScrollView(this);
@@ -133,17 +136,21 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         boolean allowed = Settings.canDrawOverlays(this);
+        boolean canWrite = Settings.System.canWrite(this);
         permissionLink.setVisibility(allowed ? View.GONE : View.VISIBLE);
+        rotationPermissionLink.setVisibility(canWrite ? View.GONE : View.VISIBLE);
         syncServiceStatus();
-        if (startAfterPermission && allowed) {
-            startAfterPermission = false;
+        int returnedPermission = pendingServicePermission;
+        pendingServicePermission = 0;
+        if ((returnedPermission == WAITING_FOR_OVERLAY && allowed)
+                || (returnedPermission == WAITING_FOR_ROTATION_SETTINGS && canWrite)) {
             requestStart();
         }
     }
 
     @Override
     protected void onSaveInstanceState(Bundle state) {
-        state.putBoolean("startAfterPermission", startAfterPermission);
+        state.putInt("pendingServicePermission", pendingServicePermission);
         super.onSaveInstanceState(state);
     }
 
@@ -173,7 +180,7 @@ public final class MainActivity extends Activity {
             if (enabled) {
                 requestStart();
             } else {
-                startAfterPermission = false;
+                pendingServicePermission = 0;
                 preferences.edit().putBoolean(ENABLED, false).apply();
                 stopService(new Intent(this, RotationService.class));
                 serviceStatus.setText(R.string.service_inactive);
@@ -184,6 +191,9 @@ public final class MainActivity extends Activity {
         permissionLink = action("Berikan izin overlay");
         permissionLink.setOnClickListener(v -> openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true));
         controls.addView(permissionLink);
+        rotationPermissionLink = action(getString(R.string.rotation_permission));
+        rotationPermissionLink.setOnClickListener(v -> explainRotationPermission(false));
+        controls.addView(rotationPermissionLink);
         add(content, controls, 16);
     }
 
@@ -198,11 +208,14 @@ public final class MainActivity extends Activity {
 
     private void requestStart() {
         if (!Settings.canDrawOverlays(this)) {
-            syncingSwitch = true;
-            serviceSwitch.setChecked(false);
-            syncingSwitch = false;
-            startAfterPermission = true;
-            openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true);
+            syncServiceStatus();
+            pendingServicePermission = WAITING_FOR_OVERLAY;
+            if (!openSettings(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, true)) pendingServicePermission = 0;
+            return;
+        }
+        if (!Settings.System.canWrite(this)) {
+            syncServiceStatus();
+            explainRotationPermission(true);
             return;
         }
         if (getSystemService(SensorManager.class).getDefaultSensor(Sensor.TYPE_ACCELEROMETER) == null) {
@@ -218,6 +231,16 @@ public final class MainActivity extends Activity {
         } else {
             startMonitoring();
         }
+    }
+
+    private void explainRotationPermission(boolean continueStarting) {
+        new AlertDialog.Builder(this).setTitle(R.string.rotation_permission)
+                .setMessage(R.string.rotation_permission_explanation)
+                .setNegativeButton("Nanti", null)
+                .setPositiveButton("Buka setelan", (dialog, which) -> {
+                    if (continueStarting) pendingServicePermission = WAITING_FOR_ROTATION_SETTINGS;
+                    if (!openSettings(Settings.ACTION_MANAGE_WRITE_SETTINGS, true)) pendingServicePermission = 0;
+                }).show();
     }
 
     @Override
@@ -315,9 +338,9 @@ public final class MainActivity extends Activity {
         colorOption(customization, "Warna tombol", BACKGROUND, DEFAULT_BACKGROUND);
         colorOption(customization, "Warna ikon", FOREGROUND, DEFAULT_FOREGROUND);
         choice(customization, "Bentuk ikon", ICONS, ICON, 0);
-        TextView position = row(customization, "Posisi", POSITIONS[preferences.getInt(POSITION, 8)]);
+        TextView position = row(customization, "Posisi", POSITIONS[preferences.getInt(POSITION, DEFAULT_POSITION)]);
         ((View) position.getParent().getParent()).setOnClickListener(v -> choose("Posisi tombol", POSITIONS,
-                preferences.getInt(POSITION, 8), index -> {
+                preferences.getInt(POSITION, DEFAULT_POSITION), index -> {
                     if (index == CUSTOM_POSITION) {
                         customPosition(position);
                     } else {
@@ -687,13 +710,15 @@ public final class MainActivity extends Activity {
         root.addView(view, layout);
     }
 
-    private void openSettings(String action, boolean usePackage) {
+    private boolean openSettings(String action, boolean usePackage) {
         Intent intent = new Intent(action);
         if (usePackage) intent.setData(Uri.parse("package:" + getPackageName()));
         try {
             startActivity(intent);
+            return true;
         } catch (ActivityNotFoundException exception) {
             Toast.makeText(this, R.string.settings_unavailable, Toast.LENGTH_LONG).show();
+            return false;
         }
     }
 

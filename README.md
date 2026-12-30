@@ -9,20 +9,20 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 ## Menggunakan aplikasi
 
 1. Pasang APK yang sesuai dari [GitHub Releases](../../releases) atau dari build lokal. APK universal mendukung arm64-v8a, armeabi-v7a, dan x86_64.
-2. Aktifkan **Layanan rotasi** dan beri izin tampil di atas aplikasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
-3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Saat **Putar otomatis** aktif, layanan bisa langsung meminta orientasi baru.
+2. Aktifkan **Layanan rotasi**, izinkan tampil di atas aplikasi, lalu beri izin **Ubah setelan sistem** untuk menyimpan preferensi rotasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
+3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Jika **Putar otomatis** aktif, Android menangani rotasi dan layanan menjeda sensor.
 4. Atur warna tombol, warna dan bentuk ikon, ukuran, posisi, durasi, serta sensitivitas. Ketuk atau tahan panel pratinjau untuk melihat tombol di posisi pilihan.
 5. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
 
 ## Aturan per aplikasi
 
-Aktifkan **Gunakan aturan per aplikasi**, lalu beri **Akses penggunaan** untuk Rotation Lock Bubble Rust di Setelan Android. Pilih sebuah aplikasi dan tetapkan Saran rotasi, Otomatis, Potret, Lanskap, atau Jeda. Aturan bisa disiapkan sebelum memberi izin. Kontrol rotasi umum tetap tersedia tanpa akses penggunaan.
+Aktifkan **Gunakan aturan per aplikasi**, lalu beri **Akses penggunaan** untuk Rotation Lock Bubble Rust di Setelan Android. Pilih sebuah aplikasi dan tetapkan Saran rotasi, Otomatis, Potret, Lanskap, atau Jeda. Aturan bisa disiapkan sebelum memberi izin. Kontrol rotasi umum tetap tersedia tanpa akses penggunaan. Selama Putar otomatis mati, aturan mengatur preferensi orientasi dasar dan aplikasi tetap bisa memilih orientasi fullscreen.
 
 Layanan membaca nama paket dari peristiwa aplikasi tampil saat layar terbuka, kontrol rotasi aktif, dan ada aturan tersimpan. Hasilnya dipakai di memori untuk memilih mode rotasi. Perubahan mode dapat tertunda sekitar dua detik. Build ini mengganti layanan Aksesibilitas dengan izin Akses penggunaan opsional.
 
 ## Kompatibilitas dan penggunaan latar belakang
 
-Permintaan orientasi dikirim melalui jendela overlay. Hasilnya mengikuti kebijakan Android, firmware, layar, serta batasan aplikasi di depan. Layanan melepas sensor ketika layar mati, perangkat terkunci, atau mode aplikasi tidak membutuhkan sensor. Overlay yang memegang orientasi menjadi jendela transparan berukuran satu piksel ketika tanpa tombol. Aplikasi tidak meminta akses internet.
+Pilihan tombol disimpan sebagai preferensi rotasi Android. Aplikasi pemutar video tetap bisa meminta orientasi fullscreen sendiri. Overlay dilepas saat tombol hilang atau orientasi layar berubah. Layanan melepas sensor ketika layar mati, perangkat terkunci, Putar otomatis aktif, atau mode aplikasi tidak membutuhkan sensor. Aplikasi tidak meminta akses internet.
 
 Penggunaan RAM dan baterai perlu diukur di perangkat fisik. Gunakan `adb shell dumpsys meminfo io.github.likehimmel.rotationbubble` untuk mencatat PSS dan `adb shell dumpsys sensorservice` untuk memeriksa apakah listener aktif pada kondisi yang diharapkan.
 

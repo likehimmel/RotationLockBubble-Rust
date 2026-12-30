@@ -15,6 +15,7 @@ final class RotationPreferences {
     static final String POSITION_X = "position_x";
     static final String POSITION_Y = "position_y";
     static final int CUSTOM_POSITION = 9;
+    static final int DEFAULT_POSITION = 5;
     static final String PORTRAIT_AUTO = "portrait_auto";
     static final String PORTRAIT_LOCK = "portrait_lock";
     static final String SENSITIVITY = "sensitivity";
@@ -57,7 +58,7 @@ final class RotationPreferences {
     }
 
     static PointF positionFor(SharedPreferences prefs, int rotation) {
-        int preset = prefs.getInt(POSITION, 8);
+        int preset = prefs.getInt(POSITION, DEFAULT_POSITION);
         float x = preset == CUSTOM_POSITION ? prefs.getInt(POSITION_X, 100) / 100f : (preset % 3) / 2f;
         float y = preset == CUSTOM_POSITION ? prefs.getInt(POSITION_Y, 100) / 100f : (preset / 3) / 2f;
         switch (rotation) {
