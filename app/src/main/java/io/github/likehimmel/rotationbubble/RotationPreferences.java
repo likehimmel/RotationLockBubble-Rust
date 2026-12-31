@@ -54,11 +54,13 @@ final class RotationPreferences {
     static final String SENSITIVITY = "sensitivity";
     static final String SUGGEST_ON_APP_CHANGE = "suggest_on_app_change";
     static final String DURATION = "duration_seconds";
+    static final int[] DURATIONS_SECONDS = {2, 3, 5, 8, 10, 0};
     static final String VIBRATE = "vibrate";
     static final String BEHIND_KEYBOARD = "behind_keyboard";
     static final String START_AT_BOOT = "start_at_boot";
     static final String NOTIFICATION_SHORTCUT = "notification_shortcut";
     static final String RULES_ENABLED = "rules_enabled";
+    static final String APP_RULE_PREFIX = "app.";
     static final int DEFAULT_BACKGROUND = 0xff211d3b;
     static final int DEFAULT_FOREGROUND = 0xfff9f6ff;
 
@@ -86,7 +88,7 @@ final class RotationPreferences {
 
     static Mode storedMode(SharedPreferences prefs, String packageName) {
         try {
-            String stored = prefs.getString("app." + packageName, null);
+            String stored = prefs.getString(APP_RULE_PREFIX + packageName, null);
             return stored == null ? null : Mode.valueOf(stored);
         } catch (IllegalArgumentException | ClassCastException unknownRule) {
             return null;
@@ -157,7 +159,7 @@ final class RotationPreferences {
     }
 
     static void setMode(SharedPreferences prefs, String packageName, Mode mode) {
-        String key = "app." + packageName;
+        String key = APP_RULE_PREFIX + packageName;
         if (mode == null) {
             prefs.edit().remove(key).apply();
         } else {

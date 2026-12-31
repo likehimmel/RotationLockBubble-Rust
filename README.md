@@ -49,6 +49,12 @@ Aplikasi menghubungi GitHub saat layar pengaturan dibuka atau saat Anda menekan 
 
 Penggunaan RAM dan baterai perlu diukur di perangkat fisik. Gunakan `adb shell dumpsys meminfo io.github.likehimmel.rotationbubble` untuk mencatat PSS dan `adb shell dumpsys sensorservice` untuk memeriksa apakah listener aktif pada kondisi yang diharapkan.
 
+## Cadangan setelan
+
+Buka **Cadangan setelan → Ekspor setelan** dan simpan berkas JSON lewat pemilih berkas Android. Untuk memulihkan, pilih **Impor setelan**, buka berkas cadangan, lalu konfirmasi. Impor mengganti setelan aplikasi saat ini, termasuk aturan per aplikasi. Pilihan yang belum pernah disetel kembali ke nilai bawaan.
+
+Cadangan mencakup tampilan, animasi, efek Kaca, posisi dan sudut per perpindahan, perilaku rotasi, status layanan, aturan per aplikasi, bahasa, tema, dan preferensi pembaruan. Setelan Android seperti izin aplikasi, kanal notifikasi, dan pengelolaan baterai tetap diatur di perangkat tempat aplikasi dipasang.
+
 ## Build
 
 Gunakan JDK 17, Android SDK Platform 35, Build Tools 35.0.0, dan Rust stabil melalui rustup. Pastikan Cargo dan rustc ada di PATH dan ANDROID_HOME mengarah ke SDK. Gradle Wrapper menggunakan Gradle 8.11.1. Modul Rust menggunakan no_std dan linker bawaan Rust.

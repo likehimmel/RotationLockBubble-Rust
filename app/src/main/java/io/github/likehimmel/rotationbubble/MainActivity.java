@@ -7,6 +7,7 @@ import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -49,12 +50,16 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.IntConsumer;
@@ -65,11 +70,12 @@ import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 public final class MainActivity extends Activity {
     private static final int NOTIFICATIONS = 1;
     private static final int INSTALL_PERMISSION = 2;
+    private static final int EXPORT_SETTINGS = 3;
+    private static final int IMPORT_SETTINGS = 4;
     private static final long AUTO_UPDATE_INTERVAL_MS = 15 * 60_000;
     private static long lastAutoCheck = -AUTO_UPDATE_INTERVAL_MS;
     private static final int WAITING_FOR_OVERLAY = 1;
     private static final int WAITING_FOR_ROTATION_SETTINGS = 2;
-    private static final int[] TIMES = {2, 3, 5, 8, 10, 0};
     private static final int[] PALETTE = {0xff5450a5, 0xfff9f6ff, 0xff211d3b, 0xff147a74, 0xffbc5244, 0xffffca66};
 
     private SharedPreferences preferences;
@@ -89,6 +95,7 @@ public final class MainActivity extends Activity {
     private boolean syncingSwitch;
     private boolean holdingPreview;
     private boolean resumed;
+    private boolean backupBusy;
     private boolean checkingUpdate;
     private boolean manualUpdateRequested;
     private boolean pendingManualUpdate;
@@ -167,6 +174,7 @@ public final class MainActivity extends Activity {
         addBehavior();
         addAppRules();
         addServiceOptions();
+        addSettingsBackup();
         LinearLayout updates = section(getString(R.string.updates));
         TextView update = row(updates, getString(R.string.check_update), getString(R.string.version_current, BuildConfig.VERSION_NAME));
         ((View) update.getParent().getParent()).setOnClickListener(view -> showUpdateSettings());
@@ -740,7 +748,7 @@ public final class MainActivity extends Activity {
         TextView duration = row(behavior, getString(R.string.duration), durationLabel());
         ((View) duration.getParent().getParent()).setOnClickListener(v -> choose(getString(R.string.duration), getResources().getStringArray(R.array.durations),
                 durationIndex(), index -> {
-                    preferences.edit().putInt(DURATION, TIMES[index]).apply();
+                    preferences.edit().putInt(DURATION, DURATIONS_SECONDS[index]).apply();
                     duration.setText(getResources().getStringArray(R.array.durations)[index]);
                 }));
         toggle(behavior, getString(R.string.tap_vibration), null, VIBRATE, false);
@@ -820,6 +828,80 @@ public final class MainActivity extends Activity {
         NotificationChannel channel = manager.getNotificationChannel(RotationService.CHANNEL);
         notificationVisibility.setChecked(manager.areNotificationsEnabled()
                 && channel != null && channel.getImportance() != NotificationManager.IMPORTANCE_NONE);
+    }
+
+    private void addSettingsBackup() {
+        LinearLayout backup = section(getString(R.string.settings_backup));
+        TextView export = row(backup, getString(R.string.settings_export), getString(R.string.settings_export_summary));
+        ((View) export.getParent().getParent()).setOnClickListener(view -> pickSettingsFile(true));
+        TextView restore = row(backup, getString(R.string.settings_import), getString(R.string.settings_import_summary));
+        ((View) restore.getParent().getParent()).setOnClickListener(view -> pickSettingsFile(false));
+    }
+
+    private void pickSettingsFile(boolean export) {
+        if (backupBusy) return;
+        Intent picker = new Intent(export ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType(export ? "application/json" : "*/*");
+        if (export) picker.putExtra(Intent.EXTRA_TITLE, "RotationLockBubble-settings.json");
+        try {
+            startActivityForResult(picker, export ? EXPORT_SETTINGS : IMPORT_SETTINGS);
+        } catch (ActivityNotFoundException | SecurityException failure) {
+            Toast.makeText(this, R.string.settings_picker_unavailable, Toast.LENGTH_LONG).show();
+        }
+    }
+
+    private void transferSettings(Uri file, boolean export) {
+        if (backupBusy) return;
+        if (!ContentResolver.SCHEME_CONTENT.equals(file.getScheme())) {
+            Toast.makeText(this, export ? R.string.settings_export_failed : R.string.settings_import_failed,
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+        backupBusy = true;
+        new Thread(() -> {
+            Map<String, Object> imported = null;
+            int message = R.string.settings_export_success;
+            try {
+                if (export) {
+                    Map<String, ?> snapshot = preferences.getAll();
+                    try (OutputStream output = getContentResolver().openOutputStream(file)) {
+                        if (output == null) throw new IOException("No document output stream");
+                        SettingsBackup.write(snapshot, output);
+                    }
+                } else {
+                    try (InputStream input = getContentResolver().openInputStream(file)) {
+                        if (input == null) throw new IOException("No document input stream");
+                        imported = SettingsBackup.read(input);
+                    }
+                }
+            } catch (SettingsBackup.InvalidBackup invalid) {
+                message = R.string.settings_invalid_backup;
+            } catch (IOException | SecurityException | IllegalArgumentException unavailable) {
+                imported = null;
+                message = export ? R.string.settings_export_failed : R.string.settings_import_failed;
+            }
+            Map<String, Object> restored = imported;
+            int result = message;
+            runOnUiThread(() -> {
+                backupBusy = false;
+                if (isFinishing() || isDestroyed()) return;
+                if (restored == null) Toast.makeText(this, result, Toast.LENGTH_LONG).show();
+                else confirmSettingsImport(restored);
+            });
+        }, "rotation-settings-backup").start();
+    }
+
+    private void confirmSettingsImport(Map<String, Object> settings) {
+        new AlertDialog.Builder(this).setTitle(R.string.settings_import)
+                .setMessage(R.string.settings_import_confirm)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.settings_import, (dialog, which) -> {
+                    SettingsBackup.restore(preferences, settings);
+                    if (!preferences.getBoolean(ENABLED, false)) stopService(new Intent(this, RotationService.class));
+                    Toast.makeText(this, R.string.settings_import_success, Toast.LENGTH_LONG).show();
+                    recreate();
+                }).show();
     }
 
     private void showUpdateSettings() {
@@ -930,6 +1012,12 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == EXPORT_SETTINGS || request == IMPORT_SETTINGS) {
+            if (result == RESULT_OK && data != null && data.getData() != null) {
+                transferSettings(data.getData(), request == EXPORT_SETTINGS);
+            }
+            return;
+        }
         if (request != INSTALL_PERMISSION || waitingToDownload == null) return;
         GitHubUpdates.Release release = waitingToDownload;
         waitingToDownload = null;
@@ -1115,7 +1203,7 @@ public final class MainActivity extends Activity {
 
     private int durationIndex() {
         int setting = preferences.getInt(DURATION, 5);
-        for (int i = 0; i < TIMES.length; i++) if (TIMES[i] == setting) return i;
+        for (int i = 0; i < DURATIONS_SECONDS.length; i++) if (DURATIONS_SECONDS[i] == setting) return i;
         return 2;
     }
 
