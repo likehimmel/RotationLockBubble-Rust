@@ -41,4 +41,36 @@
         <item name="android:windowEnterAnimation">@anim/bubble_slide_right</item>
         <item name="android:windowShowAnimation">@anim/bubble_slide_right</item>
     </style>
+    <style name="BubbleExitLeft">
+        <item name="android:windowExitAnimation">@anim/bubble_exit_left</item>
+        <item name="android:windowHideAnimation">@anim/bubble_exit_left</item>
+    </style>
+    <style name="BubbleSlideBothLeft" parent="BubbleSlideLeft">
+        <item name="android:windowExitAnimation">@anim/bubble_exit_left</item>
+        <item name="android:windowHideAnimation">@anim/bubble_exit_left</item>
+    </style>
+    <style name="BubbleExitBottom">
+        <item name="android:windowExitAnimation">@anim/bubble_exit_bottom</item>
+        <item name="android:windowHideAnimation">@anim/bubble_exit_bottom</item>
+    </style>
+    <style name="BubbleSlideBothBottom" parent="BubbleSlideBottom">
+        <item name="android:windowExitAnimation">@anim/bubble_exit_bottom</item>
+        <item name="android:windowHideAnimation">@anim/bubble_exit_bottom</item>
+    </style>
+    <style name="BubbleExitTop">
+        <item name="android:windowExitAnimation">@anim/bubble_exit_top</item>
+        <item name="android:windowHideAnimation">@anim/bubble_exit_top</item>
+    </style>
+    <style name="BubbleSlideBothTop" parent="BubbleSlideTop">
+        <item name="android:windowExitAnimation">@anim/bubble_exit_top</item>
+        <item name="android:windowHideAnimation">@anim/bubble_exit_top</item>
+    </style>
+    <style name="BubbleExitRight">
+        <item name="android:windowExitAnimation">@anim/bubble_exit_right</item>
+        <item name="android:windowHideAnimation">@anim/bubble_exit_right</item>
+    </style>
+    <style name="BubbleSlideBothRight" parent="BubbleSlideRight">
+        <item name="android:windowExitAnimation">@anim/bubble_exit_right</item>
+        <item name="android:windowHideAnimation">@anim/bubble_exit_right</item>
+    </style>
 </resources>

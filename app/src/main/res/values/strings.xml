@@ -55,8 +55,10 @@
     <string name="icon_color">Icon color</string>
     <string name="icon_shape">Icon shape</string>
     <string name="icon_motion">Icon animation</string>
-    <string name="bubble_motion">Bubble animation</string>
-    <string name="slide_edge">Preferred entry edge</string>
+    <string name="bubble_motion">Bubble entrance animation</string>
+    <string name="bubble_slide_out">Slide out</string>
+    <string name="bubble_slide_out_summary">Slide the bubble offscreen when it closes.</string>
+    <string name="slide_edge">Preferred slide edge</string>
     <string name="position">Position</string>
     <string name="bubble_position">Bubble position</string>
     <string name="size">Bubble size</string>

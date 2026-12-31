@@ -515,16 +515,27 @@ public final class MainActivity extends Activity {
         String[] options = getResources().getStringArray(R.array.bubble_motion_styles);
         int current = number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE);
         TextView motion = row(customization, title, options[current]);
+        Switch slideOut = switchRow(customization, getString(R.string.bubble_slide_out),
+                getString(R.string.bubble_slide_out_summary));
+        slideOut.setChecked(preferences.getBoolean(BUBBLE_SLIDE_OUT, false));
         LinearLayout slideOptions = column();
         choice(slideOptions, getString(R.string.slide_edge), getResources().getStringArray(R.array.slide_edges),
                 SLIDE_EDGE, SLIDE_AUTOMATIC);
-        slideOptions.setVisibility(current == SLIDE_BUBBLE ? View.VISIBLE : View.GONE);
         customization.addView(slideOptions);
+        Runnable refreshSlideOptions = () -> {
+            boolean slideIn = number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE) == SLIDE_BUBBLE;
+            slideOptions.setVisibility(slideIn || slideOut.isChecked() ? View.VISIBLE : View.GONE);
+        };
+        refreshSlideOptions.run();
+        slideOut.setOnCheckedChangeListener((button, enabled) -> {
+            preferences.edit().putBoolean(BUBBLE_SLIDE_OUT, enabled).apply();
+            refreshSlideOptions.run();
+        });
         ((View) motion.getParent().getParent()).setOnClickListener(view ->
                 choose(title, options, number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE), selected -> {
                     preferences.edit().putInt(BUBBLE_MOTION, selected).apply();
                     motion.setText(options[selected]);
-                    slideOptions.setVisibility(selected == SLIDE_BUBBLE ? View.VISIBLE : View.GONE);
+                    refreshSlideOptions.run();
                 }));
     }
 

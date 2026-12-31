@@ -139,7 +139,7 @@ final class SettingsBackup {
 
     private static Map<String, Predicate<Object>> createRules() {
         Map<String, Predicate<Object>> rules = new HashMap<>();
-        for (String key : new String[]{ENABLED, UPDATE_PROMPTS, PORTRAIT_AUTO, PORTRAIT_LOCK, HOLD_ORIENTATION,
+        for (String key : new String[]{ENABLED, UPDATE_PROMPTS, PORTRAIT_AUTO, PORTRAIT_LOCK, HOLD_ORIENTATION, BUBBLE_SLIDE_OUT,
                 SUGGEST_ON_APP_CHANGE, RESTORE_ROTATION_ON_APP_CHANGE, VIBRATE, BEHIND_KEYBOARD,
                 START_AT_BOOT, NOTIFICATION_SHORTCUT, RULES_ENABLED}) {
             rules.put(key, Boolean.class::isInstance);

@@ -51,8 +51,10 @@
     <string name="icon_color">Warna ikon</string>
     <string name="icon_shape">Bentuk ikon</string>
     <string name="icon_motion">Animasi ikon</string>
-    <string name="bubble_motion">Animasi tombol</string>
-    <string name="slide_edge">Preferensi sisi masuk</string>
+    <string name="bubble_motion">Animasi masuk tombol</string>
+    <string name="bubble_slide_out">Geser keluar</string>
+    <string name="bubble_slide_out_summary">Geser bubble ke luar layar saat ditutup.</string>
+    <string name="slide_edge">Preferensi sisi geser</string>
     <string name="position">Posisi</string>
     <string name="bubble_position">Posisi tombol</string>
     <string name="size">Ukuran tombol</string>

@@ -98,7 +98,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
             }
             switch (key) {
                 case THEME: case BACKGROUND: case FOREGROUND: case ICON: case ICON_MOTION:
-                case BUBBLE_MOTION: case SLIDE_EDGE:
+                case BUBBLE_MOTION: case BUBBLE_SLIDE_OUT: case SLIDE_EDGE:
                 case GLASS_BLUR: case GLASS_TINT: case GLASS_DEPTH:
                 case SIZE: case POSITION: case POSITION_X: case POSITION_Y: case BEHIND_KEYBOARD:
                     if (showing || holding) updateOverlay();

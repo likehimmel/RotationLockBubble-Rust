@@ -15,6 +15,7 @@ final class RotationPreferences {
     static final String ICON = "icon";
     static final String ICON_MOTION = "icon_motion";
     static final String BUBBLE_MOTION = "bubble_motion";
+    static final String BUBBLE_SLIDE_OUT = "bubble_slide_out";
     static final int ROTATE_ICON = 1;
     static final int PULSE_BUBBLE = 1;
     static final int SLIDE_BUBBLE = 2;

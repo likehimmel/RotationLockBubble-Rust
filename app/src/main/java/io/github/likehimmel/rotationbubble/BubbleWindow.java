@@ -22,9 +22,17 @@ import android.view.WindowMetrics;
 import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
 final class BubbleWindow extends Dialog {
+    // Rows follow the persisted edge order and columns are entrance, exit, or both.
+    private static final int[][] SLIDE_STYLES = {
+            {R.style.BubbleSlideLeft, R.style.BubbleExitLeft, R.style.BubbleSlideBothLeft},
+            {R.style.BubbleSlideBottom, R.style.BubbleExitBottom, R.style.BubbleSlideBothBottom},
+            {R.style.BubbleSlideTop, R.style.BubbleExitTop, R.style.BubbleSlideBothTop},
+            {R.style.BubbleSlideRight, R.style.BubbleExitRight, R.style.BubbleSlideBothRight}
+    };
     private final BubbleIcon icon;
     private final GradientDrawable background = new GradientDrawable();
     private final Window window;
+    private boolean slidingIn;
 
     BubbleWindow(Context context, Runnable tapped) {
         this(context, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
@@ -60,7 +68,7 @@ final class BubbleWindow extends Dialog {
     }
 
     boolean slidesIn() {
-        return window.getAttributes().windowAnimations != 0;
+        return slidingIn;
     }
 
     void update(SharedPreferences preferences, WindowManager.LayoutParams params, int target,
@@ -72,15 +80,22 @@ final class BubbleWindow extends Dialog {
         boolean square = preferences.getInt(ICON, 0) == 2;
         icon.appearance(preferences, target, displayRotation, holding, windowBlur > 0);
         background.setCornerRadius(params.width * (square ? 0.23f : 0.5f));
-        params.windowAnimations = entranceAnimation(preferences, params);
+        boolean systemAnimations = ValueAnimator.areAnimatorsEnabled();
+        slidingIn = systemAnimations && number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE) == SLIDE_BUBBLE;
+        boolean slidingOut = systemAnimations && preferences.getBoolean(BUBBLE_SLIDE_OUT, false);
+        params.windowAnimations = slidingIn || slidingOut
+                ? slideAnimationStyle(slideEdge(preferences, params), slidingIn, slidingOut) : 0;
         window.setAttributes(params);
         if (Build.VERSION.SDK_INT >= 31) window.setBackgroundBlurRadius(windowBlur);
         if (!isShowing()) show();
     }
 
-    private int entranceAnimation(SharedPreferences preferences, WindowManager.LayoutParams params) {
-        if (number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE) != SLIDE_BUBBLE
-                || !ValueAnimator.areAnimatorsEnabled()) return 0;
+    static int slideAnimationStyle(int edge, boolean slidingIn, boolean slidingOut) {
+        int motion = (slidingIn ? 1 : 0) | (slidingOut ? 2 : 0);
+        return motion == 0 ? 0 : SLIDE_STYLES[edge][motion - 1];
+    }
+
+    private int slideEdge(SharedPreferences preferences, WindowManager.LayoutParams params) {
         WindowManager manager = window.getWindowManager();
         Rect screen;
         Rect safeArea;
@@ -100,13 +115,7 @@ final class BubbleWindow extends Dialog {
         Gravity.applyDisplay(params.gravity, safeArea, destination);
         int cornerGravity = usesAdaptivePosition(preferences) ? params.gravity : Gravity.NO_GRAVITY;
         int preferred = number(preferences, SLIDE_EDGE, SLIDE_AUTOMATIC, SLIDE_AUTOMATIC);
-        // Translate the whole window, including Glass blur, without resizing its touch area.
-        switch (nearestSlideEdge(screen, destination, cornerGravity, preferred)) {
-            case SLIDE_FROM_LEFT: return R.style.BubbleSlideLeft;
-            case SLIDE_FROM_TOP: return R.style.BubbleSlideTop;
-            case SLIDE_FROM_RIGHT: return R.style.BubbleSlideRight;
-            default: return R.style.BubbleSlideBottom;
-        }
+        return nearestSlideEdge(screen, destination, cornerGravity, preferred);
     }
 
     // The distance array uses the persisted edge order: left, bottom, top, right.

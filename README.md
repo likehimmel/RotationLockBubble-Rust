@@ -17,7 +17,7 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 
 Ketuk **Pratinjau tombol** untuk menampilkan bubble sementara di layar pengaturan. Pratinjau memakai pengaturan tampilan yang sama dengan bubble rotasi, termasuk blur Kaca bila didukung perangkat.
 
-Di **Tampilan tombol**, pilih **Statis** atau **Berputar** untuk **Animasi ikon**, serta **Statis**, **Denyut**, atau **Geser masuk** untuk **Animasi tombol**. Geser masuk dimulai dari luar layar di sisi terdekat dengan posisi akhir bubble. Di sudut adaptif, **Preferensi sisi masuk** dipakai jika sisinya berbatasan dengan pojok tujuan. Misalnya, untuk sudut A pilih kiri atau atas. Pratinjau mengikuti pilihan ini dan pengaturan animasi Android.
+Di **Tampilan tombol**, pilih **Statis** atau **Berputar** untuk **Animasi ikon**, serta **Statis**, **Denyut**, atau **Geser masuk** untuk **Animasi masuk tombol**. Nyalakan **Geser keluar** untuk menganimasikan bubble saat ditutup. Keduanya memakai **Preferensi sisi geser**. Secara otomatis, bubble masuk dari atau keluar menuju sisi terdekat. Di sudut adaptif, sisi pilihan dipakai jika berbatasan dengan pojok bubble. Misalnya, sudut A memakai kiri atau atas. Pratinjau mengikuti pilihan ini dan pengaturan animasi Android.
 
 Preset bawaan berlaku untuk setelan baru. A berarti kiri atas, B kanan atas, C kanan bawah, dan D kiri bawah.
 
