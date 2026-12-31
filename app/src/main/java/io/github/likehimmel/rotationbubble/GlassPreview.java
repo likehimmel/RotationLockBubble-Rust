@@ -63,10 +63,7 @@ final class GlassPreview extends FrameLayout {
         int sampleLeft = bubble.getLeft() - padding;
         int sampleTop = bubble.getTop() - padding;
         blurredPattern.setPosition(sampleLeft, sampleTop, sampleLeft + size, sampleTop + size);
-        Canvas recording = blurredPattern.beginRecording(size, size);
-        recording.translate(-sampleLeft, -sampleTop);
-        drawPattern(recording, getWidth(), getHeight());
-        blurredPattern.endRecording();
+        blurredPattern.discardDisplayList();
         outline.rewind();
         if (preferences.getInt(ICON, 0) == 2) {
             float corner = bubble.getWidth() * 0.23f;
@@ -82,7 +79,14 @@ final class GlassPreview extends FrameLayout {
     protected void dispatchDraw(Canvas canvas) {
         drawPattern(canvas, getWidth(), getHeight());
         if (Build.VERSION.SDK_INT >= 31 && blurredPattern != null && canvas.isHardwareAccelerated()
-                && radius > 0 && blurredPattern.hasDisplayList()) {
+                && radius > 0 && blurredPattern.getWidth() > 0) {
+            // HWUI can discard a node's recording while it is unused at radius zero.
+            if (!blurredPattern.hasDisplayList()) {
+                Canvas recording = blurredPattern.beginRecording();
+                recording.translate(-blurredPattern.getLeft(), -blurredPattern.getTop());
+                drawPattern(recording, getWidth(), getHeight());
+                blurredPattern.endRecording();
+            }
             int saved = canvas.save();
             canvas.clipPath(outline);
             canvas.drawRenderNode(blurredPattern);
