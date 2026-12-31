@@ -49,6 +49,8 @@
     <string name="position_vertical">Atas ke bawah</string>
     <string name="position_custom">Posisi khusus</string>
     <string name="rotation_behavior">Perilaku rotasi</string>
+    <string name="suggest_on_app_change">Munculkan lagi saat pindah aplikasi</string>
+    <string name="suggest_on_app_change_summary">Izinkan bubble muncul lagi saat membuka aplikasi lain dengan posisi HP masih miring.</string>
     <string name="auto_portrait">Kembali ke potret otomatis</string>
     <string name="auto_portrait_summary">Saat perangkat ditegakkan setelah posisi lanskap.</string>
     <string name="portrait_after_lock">Potret setelah dikunci</string>

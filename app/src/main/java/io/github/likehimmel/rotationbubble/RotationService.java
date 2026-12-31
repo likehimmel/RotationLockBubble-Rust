@@ -105,6 +105,9 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 case DURATION:
                     if (showing) scheduleExpiration();
                     return;
+                case SUGGEST_ON_APP_CHANGE:
+                    suggestOnAppChange = preferences.getBoolean(SUGGEST_ON_APP_CHANGE, true);
+                    return;
                 case HOLD_ORIENTATION:
                     if (!preferences.getBoolean(HOLD_ORIENTATION, false)) cancelManualRotation();
                     refresh();
@@ -128,6 +131,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private Mode mode = Mode.BUBBLE;
     private int displayRotation;
     private int candidate = RotationCore.NONE;
+    private int pausedTilt = RotationCore.NONE;
     private int sensorDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
     private int suggestedDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
     private int manualRotation = RotationCore.NONE;
@@ -135,6 +139,8 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private boolean holding;
     private int sensitivity = 1;
     private boolean showing;
+    private boolean suggestOnAppChange;
+    private boolean pendingSensorTrigger;
     private boolean screenAvailable;
     private boolean autoRotate;
     private boolean naturalLandscape;
@@ -149,7 +155,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 portraitOnWake = preferences.getBoolean(PORTRAIT_LOCK, false);
                 screenAvailable = false;
                 stopAppTracking();
-                pauseSensor();
+                pauseSensor(false);
                 rotationPreference.release();
             } else {
                 onPermissionChanged();
@@ -191,6 +197,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
     public void onCreate() {
         super.onCreate();
         preferences = RotationPreferences.open(this);
+        suggestOnAppChange = preferences.getBoolean(SUGGEST_ON_APP_CHANGE, true);
         labels = AppConfiguration.localized(this, preferences, false);
         appTracker = new ForegroundAppTracker(this, main, this::onForegroundAppChanged);
         AppOpsManager appOps = getSystemService(AppOpsManager.class);
@@ -294,7 +301,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         getSystemService(AppOpsManager.class).stopWatchingMode(permissionListener);
         stopAppTracking();
         notifyState();
-        pauseSensor();
+        pauseSensor(false);
         rotationPreference.release();
         detachOverlay();
         preferences.unregisterOnSharedPreferenceChangeListener(preferenceListener);
@@ -320,10 +327,13 @@ public final class RotationService extends Service implements DisplayManager.Dis
         if (displayRotation != previousRotation) {
             boolean manual = manualRotation != RotationCore.NONE;
             main.removeCallbacks(settle);
+            keepTiltBaseline();
             hideBubble();
             if (!manual) {
                 retriedOverlay = false;
-                queueCandidate(DISPLAY_SETTLE_MS);
+                queueCandidate(DISPLAY_SETTLE_MS, pendingSensorTrigger);
+            } else {
+                pendingSensorTrigger = false;
             }
         } else if (showing) {
             updateOverlay();
@@ -373,7 +383,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 && !getSystemService(KeyguardManager.class).isKeyguardLocked();
         if (!screenAvailable) {
             stopAppTracking();
-            pauseSensor();
+            pauseSensor(false);
             rotationPreference.release();
             return;
         }
@@ -393,7 +403,9 @@ public final class RotationService extends Service implements DisplayManager.Dis
         if (mode != nextMode || autoRotate != nextAuto) {
             rotationPreference.release();
         }
-        if (mode != nextMode || autoRotate != nextAuto || sensitivity != nextSensitivity) pauseSensor();
+        if (mode != nextMode || autoRotate != nextAuto || sensitivity != nextSensitivity) {
+            pauseSensor(!suggestOnAppChange && !autoRotate && !nextAuto && sensitivity == nextSensitivity);
+        }
         mode = nextMode;
         autoRotate = nextAuto;
         sensitivity = nextSensitivity;
@@ -404,12 +416,12 @@ public final class RotationService extends Service implements DisplayManager.Dis
         }
         switch (mode) {
             case PAUSE:
-                pauseSensor();
+                pauseSensor(!suggestOnAppChange);
                 portraitOnWake = false;
                 return;
             case PORTRAIT:
             case LANDSCAPE:
-                pauseSensor();
+                pauseSensor(!suggestOnAppChange);
                 int target = mode == Mode.PORTRAIT ? portraitRotation() : landscapeRotation();
                 rotationPreference.apply(target, true);
                 portraitOnWake = false;
@@ -447,11 +459,18 @@ public final class RotationService extends Service implements DisplayManager.Dis
         } else if (!holding || !Objects.equals(heldPackage, packageName)) {
             cancelManualRotation();
         }
+        keepTiltBaseline();
         hideBubble();
         refresh();
         if (mode == Mode.BUBBLE) {
             retriedOverlay = false;
-            queueCandidate(STABLE_MS);
+            queueCandidate(STABLE_MS, pendingSensorTrigger);
+        }
+    }
+
+    private void keepTiltBaseline() {
+        if (!suggestOnAppChange && !pendingSensorTrigger && candidate != RotationCore.NONE) {
+            suggestedDegrees = sensorDegrees;
         }
     }
 
@@ -461,16 +480,20 @@ public final class RotationService extends Service implements DisplayManager.Dis
             @Override public void onOrientationChanged(int degrees) {
                 if (sensor != this || !screenAvailable) return;
                 sensorDegrees = degrees;
-                int next = RotationCore.detectRotation(degrees, candidate, sensitivity);
+                int previous = candidate == RotationCore.NONE ? pausedTilt : candidate;
+                int next = RotationCore.detectRotation(degrees, previous, sensitivity);
                 if (next == candidate) {
                     rearmAfterMovement(degrees);
                     return;
                 }
+                boolean sameTilt = pausedTilt != RotationCore.NONE && next == pausedTilt
+                        && !movedEnough(degrees, suggestedDegrees);
+                pausedTilt = RotationCore.NONE;
                 candidate = next;
-                suggestedDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
+                if (!sameTilt) suggestedDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
                 retriedOverlay = false;
                 hideBubble();
-                queueCandidate(STABLE_MS);
+                queueCandidate(STABLE_MS, !sameTilt);
             }
         };
         if (sensor.canDetectOrientation()) {
@@ -481,13 +504,22 @@ public final class RotationService extends Service implements DisplayManager.Dis
         }
     }
 
-    private void pauseSensor() {
+    private void pauseSensor(boolean retainTilt) {
         if (sensor != null) {
             sensor.disable();
             sensor = null;
+            // A rule can pause the sensor while the phone stays on the same tilt.
+            pausedTilt = retainTilt && !pendingSensorTrigger ? candidate : RotationCore.NONE;
+            suggestedDegrees = pausedTilt == RotationCore.NONE
+                    ? OrientationEventListener.ORIENTATION_UNKNOWN : sensorDegrees;
+        }
+        if (!retainTilt) {
+            pausedTilt = RotationCore.NONE;
+            suggestedDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
         }
         candidate = RotationCore.NONE;
-        sensorDegrees = suggestedDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
+        sensorDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
+        pendingSensorTrigger = false;
         main.removeCallbacks(settle);
         cancelManualRotation();
         hideBubble();
@@ -497,29 +529,37 @@ public final class RotationService extends Service implements DisplayManager.Dis
         if (mode != Mode.BUBBLE || showing || manualRotation != RotationCore.NONE
                 || candidate == RotationCore.NONE || candidate == displayRotation
                 || suggestedDegrees == OrientationEventListener.ORIENTATION_UNKNOWN) return;
-        int distance = Math.abs(degrees - suggestedDegrees);
-        if (Math.min(distance, 360 - distance) >= REARM_DEGREES) {
+        if (movedEnough(degrees, suggestedDegrees)) {
             suggestedDegrees = degrees;
             retriedOverlay = false;
-            queueCandidate(STABLE_MS);
+            queueCandidate(STABLE_MS, true);
         }
     }
 
-    private void queueCandidate(long delay) {
+    static boolean movedEnough(int degrees, int previous) {
+        int distance = Math.abs(degrees - previous);
+        return Math.min(distance, 360 - distance) >= REARM_DEGREES;
+    }
+
+    private void queueCandidate(long delay, boolean sensorTriggered) {
         main.removeCallbacks(settle);
+        pendingSensorTrigger = false;
         if (sensor != null && candidate != RotationCore.NONE && manualRotation == RotationCore.NONE) {
+            pendingSensorTrigger = sensorTriggered;
             main.postDelayed(settle, delay);
         }
     }
 
     private void actOnCandidate() {
+        boolean sensorTriggered = pendingSensorTrigger;
+        pendingSensorTrigger = false;
         if (candidate == RotationCore.NONE || !screenAvailable || manualRotation != RotationCore.NONE
                 || isSystemAutoRotateOn()) return;
         if (mode == Mode.AUTO
                 || (candidate == portraitRotation() && isLandscape(displayRotation)
                 && preferences.getBoolean(PORTRAIT_AUTO, false))) {
             rotationPreference.apply(candidate, mode == Mode.AUTO);
-        } else if (candidate != displayRotation) {
+        } else if (candidate != displayRotation && (suggestOnAppChange || sensorTriggered)) {
             suggestedDegrees = sensorDegrees;
             showing = true;
             updateOverlay();
@@ -702,7 +742,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 refresh();
             } else if (!wasHolding && !retriedOverlay) {
                 retriedOverlay = true;
-                queueCandidate(DISPLAY_SETTLE_MS);
+                queueCandidate(DISPLAY_SETTLE_MS, true);
             }
         }
     }

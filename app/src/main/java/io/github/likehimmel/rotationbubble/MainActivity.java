@@ -705,6 +705,8 @@ public final class MainActivity extends Activity {
                 PORTRAIT_AUTO, false);
         toggle(behavior, getString(R.string.portrait_after_lock), getString(R.string.portrait_after_lock_summary),
                 PORTRAIT_LOCK, false);
+        toggle(behavior, getString(R.string.suggest_on_app_change), getString(R.string.suggest_on_app_change_summary),
+                SUGGEST_ON_APP_CHANGE, true);
         choice(behavior, getString(R.string.sensitivity), getResources().getStringArray(R.array.sensitivity_levels), SENSITIVITY, 1);
         TextView duration = row(behavior, getString(R.string.duration), durationLabel());
         ((View) duration.getParent().getParent()).setOnClickListener(v -> choose(getString(R.string.duration), getResources().getStringArray(R.array.durations),

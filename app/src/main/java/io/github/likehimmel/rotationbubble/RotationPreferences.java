@@ -42,6 +42,7 @@ final class RotationPreferences {
     static final String PORTRAIT_LOCK = "portrait_lock";
     static final String HOLD_ORIENTATION = "hold_orientation";
     static final String SENSITIVITY = "sensitivity";
+    static final String SUGGEST_ON_APP_CHANGE = "suggest_on_app_change";
     static final String DURATION = "duration_seconds";
     static final String VIBRATE = "vibrate";
     static final String BEHIND_KEYBOARD = "behind_keyboard";

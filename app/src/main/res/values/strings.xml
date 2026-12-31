@@ -53,6 +53,8 @@
     <string name="position_vertical">Top to bottom</string>
     <string name="position_custom">Custom position</string>
     <string name="rotation_behavior">Rotation behavior</string>
+    <string name="suggest_on_app_change">Suggest again when switching apps</string>
+    <string name="suggest_on_app_change_summary">Allow a new bubble when switching apps while the phone stays tilted.</string>
     <string name="auto_portrait">Automatic portrait</string>
     <string name="auto_portrait_summary">When you hold the device upright after using landscape.</string>
     <string name="portrait_after_lock">Portrait after locking</string>

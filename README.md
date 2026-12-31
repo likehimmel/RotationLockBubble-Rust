@@ -17,6 +17,8 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 
 Ketuk **Pratinjau tombol** untuk menampilkan bubble sementara di layar pengaturan. Pratinjau memakai pengaturan tampilan yang sama dengan bubble rotasi, termasuk blur Kaca bila didukung perangkat.
 
+Di **Perilaku rotasi**, matikan **Munculkan lagi saat pindah aplikasi** untuk mencegah saran berulang saat HP tetap miring dan Anda membuka aplikasi lain. Saran tetap dapat dipicu dengan memiringkan HP. Opsi ini aktif secara bawaan.
+
 Bahasa awal aplikasi adalah **English**. Buka **App appearance → Language** untuk beralih ke Bahasa Indonesia. Pada layar yang sama, **App theme** menyediakan pilihan **System default**, **Light**, dan **Dark**. Tema ini mengatur layar aplikasi dan dialog. Pilihan visual untuk bubble berada di bagian **Bubble appearance**.
 
 ## Aturan per aplikasi
