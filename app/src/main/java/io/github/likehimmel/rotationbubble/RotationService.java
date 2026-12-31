@@ -137,6 +137,8 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private int suggestedDegrees = OrientationEventListener.ORIENTATION_UNKNOWN;
     private int manualRotation = RotationCore.NONE;
     private String heldPackage;
+    private String scopedRotationPackage;
+    private boolean identifyingScopedApp;
     private boolean holding;
     private int sensitivity = 1;
     private boolean showing;
@@ -157,7 +159,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 screenAvailable = false;
                 stopAppTracking();
                 pauseSensor(false);
-                rotationPreference.release();
+                releaseRotationPreference();
             } else {
                 onPermissionChanged();
                 if (!screenAvailable && isRunning() && getSystemService(PowerManager.class).isInteractive()) {
@@ -303,7 +305,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         stopAppTracking();
         notifyState();
         pauseSensor(false);
-        rotationPreference.release();
+        releaseRotationPreference();
         detachOverlay();
         preferences.unregisterOnSharedPreferenceChangeListener(preferenceListener);
         getContentResolver().unregisterContentObserver(autoRotateObserver);
@@ -385,15 +387,24 @@ public final class RotationService extends Service implements DisplayManager.Dis
         if (!screenAvailable) {
             stopAppTracking();
             pauseSensor(false);
-            rotationPreference.release();
+            releaseRotationPreference();
             return;
         }
         boolean nextAuto = isSystemAutoRotateOn();
-        if (!nextAuto && (holding || preferences.getBoolean(RULES_ENABLED, false))
+        if (scopedRotationPackage != null && (nextAuto || !restoresRotationOnAppChange())) {
+            releaseRotationPreference();
+            cancelManualRotation();
+        }
+        if (!nextAuto && (holding || identifyingScopedApp || scopedRotationPackage != null
+                || preferences.getBoolean(RULES_ENABLED, false))
                 && ForegroundAppTracker.canReadUsage(this)) {
             appTracker.start();
         } else {
             stopAppTracking();
+            if (scopedRotationPackage != null) {
+                releaseRotationPreference();
+                cancelManualRotation();
+            }
             if (holding && heldPackage != null) {
                 heldPackage = null;
                 main.postDelayed(expireUntrackedHold, UNTRACKED_HOLD_MS);
@@ -402,7 +413,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         Mode nextMode = modeFor(preferences, foregroundPackage, foregroundGame);
         int nextSensitivity = preferences.getInt(SENSITIVITY, 1);
         if (mode != nextMode || autoRotate != nextAuto) {
-            rotationPreference.release();
+            releaseRotationPreference();
         }
         if (mode != nextMode || autoRotate != nextAuto || sensitivity != nextSensitivity) {
             pauseSensor(!suggestOnAppChange && !autoRotate && !nextAuto && sensitivity == nextSensitivity);
@@ -439,12 +450,28 @@ public final class RotationService extends Service implements DisplayManager.Dis
 
     private void stopAppTracking() {
         appTracker.stop();
+        identifyingScopedApp = false;
         foregroundPackage = null;
         foregroundGame = false;
     }
 
+    private boolean restoresRotationOnAppChange() {
+        return preferences.getBoolean(RESTORE_ROTATION_ON_APP_CHANGE, false);
+    }
+
+    private void releaseRotationPreference() {
+        if (scopedRotationPackage != null) {
+            scopedRotationPackage = null;
+            appTracker.setScopedRotationActive(false);
+        }
+        rotationPreference.release();
+    }
+
     private void onForegroundAppChanged(String packageName) {
         if (Objects.equals(foregroundPackage, packageName)) return;
+        if (scopedRotationPackage != null && !scopedRotationPackage.equals(packageName)) {
+            releaseRotationPreference();
+        }
         foregroundPackage = packageName;
         foregroundGame = false;
         if (packageName != null) {
@@ -559,7 +586,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
         if (mode == Mode.AUTO
                 || (candidate == portraitRotation() && isLandscape(displayRotation)
                 && preferences.getBoolean(PORTRAIT_AUTO, false))) {
-            rotationPreference.apply(candidate, mode == Mode.AUTO);
+            rotationPreference.apply(candidate, mode == Mode.AUTO || scopedRotationPackage != null);
         } else if (candidate != displayRotation && (suggestOnAppChange || sensorTriggered)) {
             suggestedDegrees = sensorDegrees;
             showing = true;
@@ -598,20 +625,50 @@ public final class RotationService extends Service implements DisplayManager.Dis
 
     private void onBubbleTapped() {
         if (holding) {
+            if (scopedRotationPackage != null) releaseRotationPreference();
             cancelManualRotation();
             refresh();
             return;
         }
-        if (!showing || candidate == RotationCore.NONE) return;
+        if (!showing || candidate == RotationCore.NONE || identifyingScopedApp) return;
         if (isSystemAutoRotateOn()) {
             refresh();
             return;
         }
         int target = candidate;
+        if (!restoresRotationOnAppChange()) {
+            applyManualRotation(target, null);
+            return;
+        }
+        if (!ForegroundAppTracker.canReadUsage(this)) {
+            Toast.makeText(this, labels.getString(R.string.rotation_scope_needs_usage), Toast.LENGTH_SHORT).show();
+            return;
+        }
+        identifyingScopedApp = true;
+        appTracker.identifyCurrentApp(packageName -> finishScopedRotation(target, packageName));
+    }
+
+    private void finishScopedRotation(int target, String packageName) {
+        if (!identifyingScopedApp) return;
+        identifyingScopedApp = false;
+        if (running.get() == this && preferences.getBoolean(ENABLED, false)
+                && screenAvailable && mode == Mode.BUBBLE && target == candidate && !isSystemAutoRotateOn()
+                && restoresRotationOnAppChange() && ForegroundAppTracker.canReadUsage(this)) {
+            if (packageName != null) applyManualRotation(target, packageName);
+            else Toast.makeText(this, labels.getString(R.string.rotation_scope_app_unavailable), Toast.LENGTH_SHORT).show();
+        }
+        refresh();
+    }
+
+    private void applyManualRotation(int target, String packageName) {
         hideBubble();
-        if (!rotationPreference.apply(target, false)) {
+        if (!rotationPreference.apply(target, packageName != null)) {
             Toast.makeText(this, labels.getString(R.string.rotation_write_failed), Toast.LENGTH_SHORT).show();
             return;
+        }
+        if (packageName != null) {
+            scopedRotationPackage = packageName;
+            appTracker.setScopedRotationActive(true);
         }
         if (preferences.getBoolean(VIBRATE, false)) {
             getSystemService(Vibrator.class).vibrate(
@@ -632,7 +689,10 @@ public final class RotationService extends Service implements DisplayManager.Dis
             return;
         }
         if (!preferences.getBoolean(HOLD_ORIENTATION, false)) {
+            boolean scoped = scopedRotationPackage != null;
+            if (scoped) releaseRotationPreference();
             cancelManualRotation();
+            if (scoped) refresh();
             Toast.makeText(this, labels.getString(R.string.app_controls_rotation), Toast.LENGTH_SHORT).show();
             return;
         }
@@ -663,6 +723,7 @@ public final class RotationService extends Service implements DisplayManager.Dis
 
     private void checkManualRotation() {
         if (holding && currentDisplayRotation() != manualRotation) {
+            if (scopedRotationPackage != null) releaseRotationPreference();
             cancelManualRotation();
             refresh();
             Toast.makeText(this, labels.getString(R.string.app_controls_rotation), Toast.LENGTH_SHORT).show();

@@ -16,12 +16,15 @@ import java.util.function.Consumer;
 
 final class ForegroundAppTracker {
     private static final long CHECK_INTERVAL_MS = 1800;
+    private static final long SCOPED_CHECK_INTERVAL_MS = 450;
     private static final long INITIAL_LOOKBACK_MS = 120_000;
+    private static final long ACTIVE_APP_LOOKBACK_MS = 24 * 60 * 60_000L;
     private static final long QUERY_OVERLAP_MS = 2500;
     private final Handler main;
     private final UsageStatsManager usage;
     private final Consumer<String> onAppChanged;
     private Poller active;
+    private volatile boolean scopedRotationActive;
 
     ForegroundAppTracker(Context context, Handler main, Consumer<String> onAppChanged) {
         this.main = main;
@@ -37,10 +40,27 @@ final class ForegroundAppTracker {
 
     void start() {
         if (active != null) return;
+        active = newPoller();
+        active.worker.post(active);
+    }
+
+    private Poller newPoller() {
         HandlerThread thread = new HandlerThread("rotation-usage", Process.THREAD_PRIORITY_BACKGROUND);
         thread.start();
-        active = new Poller(thread);
-        active.worker.post(active);
+        return new Poller(thread);
+    }
+
+    void identifyCurrentApp(Consumer<String> callback) {
+        if (active == null) active = newPoller();
+        Poller poller = active;
+        poller.worker.post(() -> poller.poll(callback));
+    }
+
+    void setScopedRotationActive(boolean enabled) {
+        if (scopedRotationActive == enabled) return;
+        scopedRotationActive = enabled;
+        Poller poller = active;
+        if (poller != null) poller.worker.post(poller::scheduleNext);
     }
 
     void stop() {
@@ -69,6 +89,10 @@ final class ForegroundAppTracker {
 
         @Override
         public void run() {
+            poll(null);
+        }
+
+        private void poll(Consumer<String> callback) {
             if (stopped) return;
             long now = System.currentTimeMillis();
             if (now < lastQuery) {
@@ -78,30 +102,45 @@ final class ForegroundAppTracker {
             long start = lastQuery == 0 ? now - INITIAL_LOOKBACK_MS : lastQuery - QUERY_OVERLAP_MS;
             String current = lastPackage;
             try {
-                UsageEvents events = query(start, now);
-                if (events == null) {
-                    current = null;
-                } else {
-                    while (events.hasNextEvent() && events.getNextEvent(event)) {
-                        if (event.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND
-                                && event.getTimeStamp() >= lastResume && event.getPackageName() != null) {
-                            lastResume = event.getTimeStamp();
-                            current = event.getPackageName();
-                        }
-                    }
+                current = latestApp(start, now, current);
+                if (callback != null && current == null) {
+                    // An app can already be open for longer than the initial lookup window.
+                    current = latestApp(now - ACTIVE_APP_LOOKBACK_MS, start, null);
                 }
                 lastQuery = now;
             } catch (SecurityException denied) {
                 current = null;
             }
-            if (!Objects.equals(current, lastPackage)) {
-                lastPackage = current;
+            boolean changed = !Objects.equals(current, lastPackage);
+            if (changed) lastPackage = current;
+            if (changed || callback != null) {
                 String next = current;
                 main.post(() -> {
-                    if (active == this) onAppChanged.accept(next);
+                    if (active != this) return;
+                    if (changed) onAppChanged.accept(next);
+                    if (active == this && callback != null) callback.accept(next);
                 });
             }
-            if (!stopped) worker.postDelayed(this, CHECK_INTERVAL_MS);
+            scheduleNext();
+        }
+
+        private String latestApp(long start, long end, String current) {
+            UsageEvents events = query(start, end);
+            if (events == null) return null;
+            while (events.hasNextEvent() && events.getNextEvent(event)) {
+                if (event.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND
+                        && event.getTimeStamp() >= lastResume && event.getPackageName() != null) {
+                    lastResume = event.getTimeStamp();
+                    current = event.getPackageName();
+                }
+            }
+            return current;
+        }
+
+        private void scheduleNext() {
+            worker.removeCallbacks(this);
+            if (!stopped) worker.postDelayed(this,
+                    scopedRotationActive ? SCOPED_CHECK_INTERVAL_MS : CHECK_INTERVAL_MS);
         }
 
         @SuppressWarnings("deprecation")

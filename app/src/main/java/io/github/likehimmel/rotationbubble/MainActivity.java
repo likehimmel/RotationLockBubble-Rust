@@ -736,6 +736,7 @@ public final class MainActivity extends Activity {
 
     private void addBehavior() {
         LinearLayout behavior = section(getString(R.string.rotation_behavior));
+        addRotationScope(behavior);
         toggle(behavior, getString(R.string.hold_orientation_fallback),
                 getString(R.string.hold_orientation_summary), HOLD_ORIENTATION, false);
         toggle(behavior, getString(R.string.auto_portrait), getString(R.string.auto_portrait_summary),
@@ -754,6 +755,25 @@ public final class MainActivity extends Activity {
         toggle(behavior, getString(R.string.tap_vibration), null, VIBRATE, false);
         toggle(behavior, getString(R.string.behind_keyboard), getString(R.string.behind_keyboard_summary),
                 BEHIND_KEYBOARD, true);
+    }
+
+    private void addRotationScope(LinearLayout behavior) {
+        String title = getString(R.string.rotation_scope);
+        String[] choices = getResources().getStringArray(R.array.rotation_scopes);
+        boolean scoped = preferences.getBoolean(RESTORE_ROTATION_ON_APP_CHANGE, false);
+        TextView scope = row(behavior, title, choices[scoped ? 1 : 0]);
+        ((View) scope.getParent().getParent()).setOnClickListener(view -> choose(title, choices,
+                preferences.getBoolean(RESTORE_ROTATION_ON_APP_CHANGE, false) ? 1 : 0, index -> {
+                    preferences.edit().putBoolean(RESTORE_ROTATION_ON_APP_CHANGE, index == 1).apply();
+                    scope.setText(choices[index]);
+                    if (index == 1 && !ForegroundAppTracker.canReadUsage(this)) {
+                        new AlertDialog.Builder(this).setTitle(title)
+                                .setMessage(R.string.rotation_scope_usage_explanation)
+                                .setNegativeButton(R.string.later, null)
+                                .setPositiveButton(R.string.open_usage_access, (dialog, which) ->
+                                        openSettings(Settings.ACTION_USAGE_ACCESS_SETTINGS, false)).show();
+                    }
+                }));
     }
 
     private void addAppRules() {

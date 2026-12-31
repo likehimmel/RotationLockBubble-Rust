@@ -68,6 +68,14 @@
     <string name="position_vertical">Top to bottom</string>
     <string name="position_custom">Custom position</string>
     <string name="rotation_behavior">Rotation behavior</string>
+    <string name="rotation_scope">Bubble rotation scope</string>
+    <string name="rotation_scope_usage_explanation">Allow Usage access so the app can detect when you leave the app you rotated. It then restores the previous rotation preference.</string>
+    <string name="rotation_scope_needs_usage">Allow Usage access in Bubble rotation scope to rotate only the current app.</string>
+    <string name="rotation_scope_app_unavailable">The current app could not be identified. Open it again and retry.</string>
+    <string-array name="rotation_scopes">
+        <item>Keep when switching apps</item>
+        <item>Current app only</item>
+    </string-array>
     <string name="suggest_on_app_change">Suggest again when switching apps</string>
     <string name="suggest_on_app_change_summary">Allow a new bubble when switching apps while the phone stays tilted.</string>
     <string name="auto_portrait">Automatic portrait</string>

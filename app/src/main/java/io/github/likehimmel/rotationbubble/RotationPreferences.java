@@ -63,6 +63,7 @@ final class RotationPreferences {
     static final String HOLD_ORIENTATION = "hold_orientation";
     static final String SENSITIVITY = "sensitivity";
     static final String SUGGEST_ON_APP_CHANGE = "suggest_on_app_change";
+    static final String RESTORE_ROTATION_ON_APP_CHANGE = "restore_rotation_on_app_change";
     static final String DURATION = "duration_seconds";
     static final int[] DURATIONS_SECONDS = {2, 3, 5, 8, 10, 0};
     static final String VIBRATE = "vibrate";

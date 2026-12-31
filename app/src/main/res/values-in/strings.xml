@@ -64,6 +64,14 @@
     <string name="position_vertical">Atas ke bawah</string>
     <string name="position_custom">Posisi khusus</string>
     <string name="rotation_behavior">Perilaku rotasi</string>
+    <string name="rotation_scope">Cakupan rotasi bubble</string>
+    <string name="rotation_scope_usage_explanation">Beri Akses penggunaan agar aplikasi dapat mendeteksi saat Anda keluar dari aplikasi yang diputar. Preferensi rotasi sebelumnya akan dipulihkan.</string>
+    <string name="rotation_scope_needs_usage">Beri Akses penggunaan lewat Cakupan rotasi bubble untuk memutar hanya aplikasi aktif.</string>
+    <string name="rotation_scope_app_unavailable">Aplikasi aktif belum dapat dikenali. Buka lagi aplikasi tersebut dan coba ulang.</string>
+    <string-array name="rotation_scopes">
+        <item>Pertahankan saat pindah aplikasi</item>
+        <item>Hanya aplikasi aktif</item>
+    </string-array>
     <string name="suggest_on_app_change">Munculkan lagi saat pindah aplikasi</string>
     <string name="suggest_on_app_change_summary">Izinkan bubble muncul lagi saat membuka aplikasi lain dengan posisi HP masih miring.</string>
     <string name="auto_portrait">Kembali ke potret otomatis</string>

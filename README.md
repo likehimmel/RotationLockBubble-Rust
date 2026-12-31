@@ -30,13 +30,15 @@ Preset bawaan berlaku untuk setelan baru. A berarti kiri atas, B kanan atas, C k
 
 Di **Perilaku rotasi**, matikan **Munculkan lagi saat pindah aplikasi** untuk mencegah saran berulang saat HP tetap miring dan Anda membuka aplikasi lain. Saran tetap dapat dipicu dengan memiringkan HP. Opsi ini aktif secara bawaan.
 
+Di **Perilaku rotasi → Cakupan rotasi bubble**, pilih **Hanya aplikasi aktif** dan izinkan **Akses penggunaan** untuk memulihkan preferensi rotasi sebelumnya saat Anda meninggalkan aplikasi yang diputar. Pemulihan berjalan setelah perpindahan terdeteksi. Pilihan bawaan **Pertahankan saat pindah aplikasi** meneruskan hasil rotasi ke aplikasi lain.
+
 Bahasa awal aplikasi adalah **English**. Buka **App appearance → Language** untuk beralih ke Bahasa Indonesia. Pada layar yang sama, **App theme** menyediakan pilihan **System default**, **Light**, dan **Dark**. Tema ini mengatur layar aplikasi dan dialog. Pilihan visual untuk bubble berada di bagian **Bubble appearance**.
 
 ## Aturan per aplikasi
 
 Aktifkan **Gunakan aturan per aplikasi**, lalu beri **Akses penggunaan** untuk Rotation Lock Bubble Rust di Setelan Android. Game yang dikenali dari metadata Android memakai mode **Jeda** secara bawaan. Pilih **Saran rotasi** untuk mengaktifkan bubble pada game tertentu, atau **Bawaan** untuk mengembalikan aturan otomatis. Mode lainnya mencakup Otomatis, Potret, dan Lanskap. Selama Putar otomatis mati, aturan mengatur preferensi orientasi dasar dan aplikasi tetap bisa memilih orientasi fullscreen.
 
-Layanan membaca nama paket dari peristiwa aplikasi tampil saat layar terbuka, kontrol rotasi aktif, dan aturan per aplikasi diaktifkan. Hasilnya dipakai di memori untuk memilih mode rotasi. Perubahan mode dapat tertunda sekitar dua detik. Kontrol rotasi umum tetap tersedia tanpa akses penggunaan.
+Layanan memakai nama paket dari peristiwa aplikasi tampil untuk menerapkan aturan per aplikasi, melepaskan gembok rotasi, atau memulihkan rotasi pada mode **Hanya aplikasi aktif**. Untuk cakupan satu aplikasi, pemantauan yang lebih sering berjalan selama rotasi sementara aktif dan layar terbuka. Perubahan aturan per aplikasi dapat tertunda sekitar dua detik. Kontrol rotasi umum tetap tersedia tanpa akses penggunaan.
 
 ## Kompatibilitas dan penggunaan latar belakang
 
