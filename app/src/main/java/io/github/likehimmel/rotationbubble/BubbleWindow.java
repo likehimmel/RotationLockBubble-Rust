@@ -2,6 +2,7 @@ package io.github.likehimmel.rotationbubble;
 
 import android.app.Activity;
 import android.app.Dialog;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -53,6 +54,10 @@ final class BubbleWindow extends Dialog {
         icon.playMotion();
     }
 
+    boolean slidesIn() {
+        return window.getAttributes().windowAnimations != 0;
+    }
+
     void update(SharedPreferences preferences, WindowManager.LayoutParams params, int target,
                 int displayRotation, boolean holding) {
         boolean glass = preferences.getInt(THEME, 0) == 1;
@@ -62,9 +67,22 @@ final class BubbleWindow extends Dialog {
         boolean square = preferences.getInt(ICON, 0) == 2;
         icon.appearance(preferences, target, displayRotation, holding, windowBlur > 0);
         background.setCornerRadius(params.width * (square ? 0.23f : 0.5f));
+        params.windowAnimations = entranceAnimation(preferences);
         window.setAttributes(params);
         if (Build.VERSION.SDK_INT >= 31) window.setBackgroundBlurRadius(windowBlur);
         if (!isShowing()) show();
+    }
+
+    private static int entranceAnimation(SharedPreferences preferences) {
+        if (number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE) != SLIDE_BUBBLE
+                || !ValueAnimator.areAnimatorsEnabled()) return 0;
+        // Translate the whole window, including Glass blur, without resizing its touch area.
+        switch (number(preferences, SLIDE_EDGE, SLIDE_FROM_BOTTOM, SLIDE_FROM_RIGHT)) {
+            case SLIDE_FROM_LEFT: return R.style.BubbleSlideLeft;
+            case SLIDE_FROM_TOP: return R.style.BubbleSlideTop;
+            case SLIDE_FROM_RIGHT: return R.style.BubbleSlideRight;
+            default: return R.style.BubbleSlideBottom;
+        }
     }
 
     static boolean blurAvailable(WindowManager manager) {

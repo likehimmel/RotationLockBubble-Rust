@@ -15,7 +15,14 @@ final class RotationPreferences {
     static final String ICON = "icon";
     static final String ICON_MOTION = "icon_motion";
     static final String BUBBLE_MOTION = "bubble_motion";
-    static final int DYNAMIC_MOTION = 1;
+    static final int ROTATE_ICON = 1;
+    static final int PULSE_BUBBLE = 1;
+    static final int SLIDE_BUBBLE = 2;
+    static final String SLIDE_EDGE = "slide_edge";
+    static final int SLIDE_FROM_LEFT = 0;
+    static final int SLIDE_FROM_BOTTOM = 1;
+    static final int SLIDE_FROM_TOP = 2;
+    static final int SLIDE_FROM_RIGHT = 3;
     static final String THEME = "bubble_theme";
     static final String APP_THEME = "app_theme";
     static final String LANGUAGE = "language";

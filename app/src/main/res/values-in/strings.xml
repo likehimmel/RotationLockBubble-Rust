@@ -40,6 +40,7 @@
     <string name="icon_shape">Bentuk ikon</string>
     <string name="icon_motion">Animasi ikon</string>
     <string name="bubble_motion">Animasi tombol</string>
+    <string name="slide_edge">Masuk dari</string>
     <string name="position">Posisi</string>
     <string name="bubble_position">Posisi tombol</string>
     <string name="size">Ukuran tombol</string>
@@ -159,9 +160,20 @@
         <item>Posisi khusus</item>
         <item>Bawaan adaptif</item>
     </string-array>
+    <string-array name="icon_motion_styles">
+        <item>Statis</item>
+        <item>Berputar</item>
+    </string-array>
     <string-array name="bubble_motion_styles">
         <item>Statis</item>
-        <item>Dinamis</item>
+        <item>Denyut</item>
+        <item>Geser masuk</item>
+    </string-array>
+    <string-array name="slide_edges">
+        <item>Kiri</item>
+        <item>Bawah</item>
+        <item>Atas</item>
+        <item>Kanan</item>
     </string-array>
     <string-array name="icons">
         <item>Busur</item>

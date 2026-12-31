@@ -44,6 +44,7 @@
     <string name="icon_shape">Icon shape</string>
     <string name="icon_motion">Icon animation</string>
     <string name="bubble_motion">Bubble animation</string>
+    <string name="slide_edge">Slide in from</string>
     <string name="position">Position</string>
     <string name="bubble_position">Bubble position</string>
     <string name="size">Bubble size</string>
@@ -163,9 +164,20 @@
         <item>Custom position</item>
         <item>Adaptive default</item>
     </string-array>
+    <string-array name="icon_motion_styles">
+        <item>Static</item>
+        <item>Rotate</item>
+    </string-array>
     <string-array name="bubble_motion_styles">
         <item>Static</item>
-        <item>Dynamic</item>
+        <item>Pulse</item>
+        <item>Slide in</item>
+    </string-array>
+    <string-array name="slide_edges">
+        <item>Left</item>
+        <item>Bottom</item>
+        <item>Top</item>
+        <item>Right</item>
     </string-array>
     <string-array name="icons">
         <item>Arrows</item>

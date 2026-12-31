@@ -428,6 +428,10 @@ public final class MainActivity extends Activity {
     private void showPreview(boolean held) {
         if (!resumed || isFinishing() || isDestroyed()) return;
         root.removeCallbacks(clearPreview);
+        if (floatingPreview != null && floatingPreview.slidesIn()) {
+            floatingPreview.dismiss();
+            floatingPreview = null;
+        }
         boolean wasShowing = floatingPreview != null;
         if (!wasShowing) floatingPreview = new BubbleWindow(this);
         updateFloatingPreview();
@@ -455,9 +459,9 @@ public final class MainActivity extends Activity {
         colorOption(customization, getString(R.string.bubble_color), BACKGROUND, DEFAULT_BACKGROUND);
         colorOption(customization, getString(R.string.icon_color), FOREGROUND, DEFAULT_FOREGROUND);
         choice(customization, getString(R.string.icon_shape), getResources().getStringArray(R.array.icons), ICON, 0);
-        String[] motion = getResources().getStringArray(R.array.bubble_motion_styles);
-        choice(customization, getString(R.string.icon_motion), motion, ICON_MOTION, 0);
-        choice(customization, getString(R.string.bubble_motion), motion, BUBBLE_MOTION, 0);
+        choice(customization, getString(R.string.icon_motion),
+                getResources().getStringArray(R.array.icon_motion_styles), ICON_MOTION, 0);
+        addBubbleMotion(customization);
         String[] positions = getResources().getStringArray(R.array.positions);
         int selected = number(preferences, POSITION, ADAPTIVE_POSITION, ADAPTIVE_POSITION);
         TextView position = row(customization, getString(R.string.position), positions[selected]);
@@ -496,6 +500,24 @@ public final class MainActivity extends Activity {
         sizePanel.addView(size);
         sizePanel.addView(slider);
         customization.addView(sizePanel);
+    }
+
+    private void addBubbleMotion(LinearLayout customization) {
+        String title = getString(R.string.bubble_motion);
+        String[] options = getResources().getStringArray(R.array.bubble_motion_styles);
+        int current = number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE);
+        TextView motion = row(customization, title, options[current]);
+        LinearLayout slideOptions = column();
+        choice(slideOptions, getString(R.string.slide_edge), getResources().getStringArray(R.array.slide_edges),
+                SLIDE_EDGE, SLIDE_FROM_BOTTOM);
+        slideOptions.setVisibility(current == SLIDE_BUBBLE ? View.VISIBLE : View.GONE);
+        customization.addView(slideOptions);
+        ((View) motion.getParent().getParent()).setOnClickListener(view ->
+                choose(title, options, number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE), selected -> {
+                    preferences.edit().putInt(BUBBLE_MOTION, selected).apply();
+                    motion.setText(options[selected]);
+                    slideOptions.setVisibility(selected == SLIDE_BUBBLE ? View.VISIBLE : View.GONE);
+                }));
     }
 
     private void showAdaptiveCorners() {

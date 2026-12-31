@@ -17,7 +17,7 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 
 Ketuk **Pratinjau tombol** untuk menampilkan bubble sementara di layar pengaturan. Pratinjau memakai pengaturan tampilan yang sama dengan bubble rotasi, termasuk blur Kaca bila didukung perangkat.
 
-Di **Tampilan tombol**, atur **Animasi ikon** dan **Animasi tombol** secara terpisah. **Dinamis** memutar ikon atau memberi denyut cahaya singkat pada permukaan tombol saat bubble muncul. Keduanya memakai **Statis** secara bawaan. Pratinjau mengikuti pilihan ini dan pengaturan animasi Android.
+Di **Tampilan tombol**, pilih **Statis** atau **Berputar** untuk **Animasi ikon**, serta **Statis**, **Denyut**, atau **Geser masuk** untuk **Animasi tombol**. Bila memakai **Geser masuk**, pilih **Masuk dari** kiri, bawah, atas, atau kanan. Bubble mulai di luar sisi layar yang dipilih dan berhenti di posisi yang sudah diatur. Pratinjau mengikuti pilihan ini dan pengaturan animasi Android.
 
 Di **Perilaku rotasi**, matikan **Munculkan lagi saat pindah aplikasi** untuk mencegah saran berulang saat HP tetap miring dan Anda membuka aplikasi lain. Saran tetap dapat dipicu dengan memiringkan HP. Opsi ini aktif secara bawaan.
 

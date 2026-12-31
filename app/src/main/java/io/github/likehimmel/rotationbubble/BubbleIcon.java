@@ -67,8 +67,8 @@ final class BubbleIcon extends View {
         foreground = preferences.getInt(RotationPreferences.FOREGROUND, RotationPreferences.DEFAULT_FOREGROUND);
         int nextIcon = preferences.getInt(ICON, 0);
         int nextTurns = Math.floorMod(rotation - displayRotation, 4);
-        boolean nextIconMotion = number(preferences, ICON_MOTION, 0, DYNAMIC_MOTION) == DYNAMIC_MOTION;
-        boolean nextBubbleMotion = number(preferences, BUBBLE_MOTION, 0, DYNAMIC_MOTION) == DYNAMIC_MOTION;
+        boolean nextIconMotion = number(preferences, ICON_MOTION, 0, ROTATE_ICON) == ROTATE_ICON;
+        boolean nextBubbleMotion = number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE) == PULSE_BUBBLE;
         boolean motionChanged = iconMotion != nextIconMotion || bubbleMotion != nextBubbleMotion
                 || nextIcon != icon || targetRotation != rotation || turns != nextTurns || this.holding != holding;
         icon = nextIcon;
