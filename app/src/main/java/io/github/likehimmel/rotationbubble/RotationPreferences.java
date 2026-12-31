@@ -13,6 +13,9 @@ final class RotationPreferences {
     static final String BACKGROUND = "bubble_background";
     static final String FOREGROUND = "bubble_foreground";
     static final String ICON = "icon";
+    static final String ICON_MOTION = "icon_motion";
+    static final String BUBBLE_MOTION = "bubble_motion";
+    static final int DYNAMIC_MOTION = 1;
     static final String THEME = "bubble_theme";
     static final String APP_THEME = "app_theme";
     static final String LANGUAGE = "language";

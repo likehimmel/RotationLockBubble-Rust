@@ -38,6 +38,8 @@
     <string name="bubble_color">Warna tombol</string>
     <string name="icon_color">Warna ikon</string>
     <string name="icon_shape">Bentuk ikon</string>
+    <string name="icon_motion">Animasi ikon</string>
+    <string name="bubble_motion">Animasi tombol</string>
     <string name="position">Posisi</string>
     <string name="bubble_position">Posisi tombol</string>
     <string name="size">Ukuran tombol</string>
@@ -156,6 +158,10 @@
         <item>Kanan bawah</item>
         <item>Posisi khusus</item>
         <item>Bawaan adaptif</item>
+    </string-array>
+    <string-array name="bubble_motion_styles">
+        <item>Statis</item>
+        <item>Dinamis</item>
     </string-array>
     <string-array name="icons">
         <item>Busur</item>

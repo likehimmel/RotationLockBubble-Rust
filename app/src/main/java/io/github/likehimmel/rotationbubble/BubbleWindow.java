@@ -49,6 +49,10 @@ final class BubbleWindow extends Dialog {
         return window.getAttributes();
     }
 
+    void replayMotion() {
+        icon.playMotion();
+    }
+
     void update(SharedPreferences preferences, WindowManager.LayoutParams params, int target,
                 int displayRotation, boolean holding) {
         boolean glass = preferences.getInt(THEME, 0) == 1;

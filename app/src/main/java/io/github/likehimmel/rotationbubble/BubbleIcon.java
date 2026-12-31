@@ -1,5 +1,6 @@
 package io.github.likehimmel.rotationbubble;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
@@ -18,6 +19,7 @@ final class BubbleIcon extends View {
     private static final float ARC_RADIUS = 22;
     private static final float ARC_START = -96;
     private static final float ARC_SWEEP = 134;
+    private static final long MOTION_DURATION_MS = 520;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF arc = new RectF(50 - ARC_RADIUS, 50 - ARC_RADIUS, 50 + ARC_RADIUS, 50 + ARC_RADIUS);
     private final Path arrow = createArrowhead();
@@ -25,8 +27,14 @@ final class BubbleIcon extends View {
     private int foreground;
     private int icon;
     private int targetRotation;
-    private boolean reverse;
+    private int turns;
     private boolean holding;
+    private boolean iconMotion;
+    private boolean bubbleMotion;
+    private boolean visibleForMotion;
+    private int pulseColor;
+    private ValueAnimator motion;
+    private float motionProgress = 1f;
     private LinearGradient glassFill;
     private LinearGradient glassDepth;
     private int surfaceDepth;
@@ -57,7 +65,18 @@ final class BubbleIcon extends View {
                             boolean backdropBlur, boolean glass, int tint, int depth) {
         background = preferences.getInt(RotationPreferences.BACKGROUND, RotationPreferences.DEFAULT_BACKGROUND);
         foreground = preferences.getInt(RotationPreferences.FOREGROUND, RotationPreferences.DEFAULT_FOREGROUND);
-        icon = preferences.getInt(RotationPreferences.ICON, 0);
+        int nextIcon = preferences.getInt(ICON, 0);
+        int nextTurns = Math.floorMod(rotation - displayRotation, 4);
+        boolean nextIconMotion = number(preferences, ICON_MOTION, 0, DYNAMIC_MOTION) == DYNAMIC_MOTION;
+        boolean nextBubbleMotion = number(preferences, BUBBLE_MOTION, 0, DYNAMIC_MOTION) == DYNAMIC_MOTION;
+        boolean motionChanged = iconMotion != nextIconMotion || bubbleMotion != nextBubbleMotion
+                || nextIcon != icon || targetRotation != rotation || turns != nextTurns || this.holding != holding;
+        icon = nextIcon;
+        targetRotation = rotation;
+        turns = nextTurns;
+        iconMotion = nextIconMotion;
+        bubbleMotion = nextBubbleMotion;
+        if (bubbleMotion) pulseColor = Color.luminance(background) > 0.55f ? 0 : 0x00ffffff;
         if (glass) {
             int surfaceTint = Math.max(0, Math.min(100, tint));
             int opacity = (backdropBlur ? 0 : 16) + Math.round((backdropBlur ? 2.55f : 2.39f) * surfaceTint);
@@ -68,8 +87,6 @@ final class BubbleIcon extends View {
         } else {
             glassFill = null;
         }
-        targetRotation = rotation;
-        reverse = Math.floorMod(rotation - displayRotation, 4) == 3;
         String selectedLanguage = AppConfiguration.language(preferences);
         if (this.holding != holding || !selectedLanguage.equals(language)) {
             this.holding = holding;
@@ -77,7 +94,45 @@ final class BubbleIcon extends View {
             Context labels = AppConfiguration.localized(getContext(), preferences, false);
             setContentDescription(labels.getString(holding ? R.string.release_orientation : R.string.rotate));
         }
+        if (motionChanged) playMotion();
+        else invalidate();
+    }
+
+    void playMotion() {
+        stopMotion();
+        if (visibleForMotion && (bubbleMotion || (iconMotion && !holding)) && ValueAnimator.areAnimatorsEnabled()) {
+            if (motion == null) {
+                motion = ValueAnimator.ofFloat(0f, 1f);
+                motion.setDuration(MOTION_DURATION_MS);
+                motion.addUpdateListener(animation -> {
+                    motionProgress = animation.getAnimatedFraction();
+                    invalidate();
+                });
+            }
+            motion.start();
+        }
         invalidate();
+    }
+
+    private void stopMotion() {
+        if (motion != null) motion.cancel();
+        motionProgress = 1f;
+    }
+
+    @Override
+    public void onVisibilityAggregated(boolean visible) {
+        super.onVisibilityAggregated(visible);
+        if (visibleForMotion == visible) return;
+        visibleForMotion = visible;
+        if (visible) playMotion();
+        else stopMotion();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        visibleForMotion = false;
+        stopMotion();
+        super.onDetachedFromWindow();
     }
 
     private void updateSurfaceDepth(int depth) {
@@ -103,11 +158,18 @@ final class BubbleIcon extends View {
         paint.setColor(background);
         paint.setShader(glassFill);
         drawShape(canvas);
+        if (glassFill != null && glassDepth != null) {
+            paint.setShader(glassDepth);
+            drawShape(canvas);
+        }
+        if (bubbleMotion && motionProgress < 1f) {
+            int alpha = Math.round(224f * motionProgress * (1f - motionProgress));
+            paint.setShader(null);
+            paint.setColor((alpha << 24) | pulseColor);
+            drawShape(canvas);
+        }
         if (glassFill != null) {
-            if (glassDepth != null) {
-                paint.setShader(glassDepth);
-                drawShape(canvas);
-            }
+            paint.setColor(background);
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(2f);
             paint.setShader(glassRim);
@@ -126,11 +188,14 @@ final class BubbleIcon extends View {
             canvas.drawLine(40, 39, 40, 46, paint);
             canvas.drawLine(60, 39, 60, 46, paint);
         } else if (icon == 1) {
-            canvas.rotate(-targetRotation * 90f, 50, 50);
+            float remaining = iconMotion ? 1f - motionProgress : 0f;
+            int signedTurns = turns == 3 ? -1 : turns;
+            canvas.rotate(-targetRotation * 90f + signedTurns * 90f * remaining, 50, 50);
             canvas.drawRoundRect(38, 25, 62, 75, 6, 6, paint);
             canvas.drawLine(46, 65, 54, 65, paint);
         } else {
-            if (reverse) canvas.scale(-1, 1, 50, 50);
+            if (turns == 3) canvas.scale(-1, 1, 50, 50);
+            if (iconMotion && motionProgress < 1f) canvas.rotate(-180f * (1f - motionProgress), 50, 50);
             drawArrow(canvas);
             canvas.rotate(180, 50, 50);
             drawArrow(canvas);

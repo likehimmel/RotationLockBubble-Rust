@@ -42,6 +42,8 @@
     <string name="bubble_color">Bubble color</string>
     <string name="icon_color">Icon color</string>
     <string name="icon_shape">Icon shape</string>
+    <string name="icon_motion">Icon animation</string>
+    <string name="bubble_motion">Bubble animation</string>
     <string name="position">Position</string>
     <string name="bubble_position">Bubble position</string>
     <string name="size">Bubble size</string>
@@ -160,6 +162,10 @@
         <item>Bottom right</item>
         <item>Custom position</item>
         <item>Adaptive default</item>
+    </string-array>
+    <string-array name="bubble_motion_styles">
+        <item>Static</item>
+        <item>Dynamic</item>
     </string-array>
     <string-array name="icons">
         <item>Arrows</item>

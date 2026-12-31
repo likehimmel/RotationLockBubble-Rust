@@ -428,9 +428,13 @@ public final class MainActivity extends Activity {
     private void showPreview(boolean held) {
         if (!resumed || isFinishing() || isDestroyed()) return;
         root.removeCallbacks(clearPreview);
-        if (floatingPreview == null) floatingPreview = new BubbleWindow(this);
+        boolean wasShowing = floatingPreview != null;
+        if (!wasShowing) floatingPreview = new BubbleWindow(this);
         updateFloatingPreview();
-        if (floatingPreview != null && !held) root.postDelayed(clearPreview, 2600);
+        if (floatingPreview != null) {
+            if (wasShowing) floatingPreview.replayMotion();
+            if (!held) root.postDelayed(clearPreview, 2600);
+        }
     }
 
     private void removePreview() {
@@ -451,6 +455,9 @@ public final class MainActivity extends Activity {
         colorOption(customization, getString(R.string.bubble_color), BACKGROUND, DEFAULT_BACKGROUND);
         colorOption(customization, getString(R.string.icon_color), FOREGROUND, DEFAULT_FOREGROUND);
         choice(customization, getString(R.string.icon_shape), getResources().getStringArray(R.array.icons), ICON, 0);
+        String[] motion = getResources().getStringArray(R.array.bubble_motion_styles);
+        choice(customization, getString(R.string.icon_motion), motion, ICON_MOTION, 0);
+        choice(customization, getString(R.string.bubble_motion), motion, BUBBLE_MOTION, 0);
         String[] positions = getResources().getStringArray(R.array.positions);
         int selected = number(preferences, POSITION, ADAPTIVE_POSITION, ADAPTIVE_POSITION);
         TextView position = row(customization, getString(R.string.position), positions[selected]);
