@@ -2,7 +2,6 @@ package io.github.likehimmel.rotationbubble;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -20,20 +19,12 @@ final class GlassPreview extends FrameLayout {
     private static final int[] COLORS = {0xff315ac9, 0xff4d386f, 0xff885b9d, 0xffd16a86, 0xffea925a};
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path outline = new Path();
-    private final LensMesh lens = new LensMesh();
-    private final Paint sampling = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final SharedPreferences preferences;
     private final BubbleIcon bubble;
     private final float density;
     private final boolean canBlur;
     private final RenderNode blurredPattern;
-    private Bitmap backdrop;
-    private float[] vertices;
-    private int sampleLeft;
-    private int sampleTop;
-    private int padding;
     private int radius;
-    private int depth;
 
     GlassPreview(Context context, SharedPreferences preferences) {
         super(context);
@@ -58,25 +49,24 @@ final class GlassPreview extends FrameLayout {
                     : RenderEffect.createBlurEffect(nextRadius, nextRadius, Shader.TileMode.CLAMP));
         }
         radius = nextRadius;
-        this.depth = depth;
-        bubble.glassPreview(preferences, canBlur && radius > 0, tint);
-        updateMesh();
+        bubble.glassPreview(preferences, canBlur && radius > 0, tint, depth);
         invalidate();
     }
 
     @Override
     protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
         super.onLayout(changed, left, top, right, bottom);
-        if (!changed && backdrop != null) return;
-        if (bubble.getWidth() == 0 || getWidth() == 0 || getHeight() == 0) return;
-        padding = Math.round(40 * density);
+        if (Build.VERSION.SDK_INT < 31 || blurredPattern == null || !changed
+                || bubble.getWidth() == 0 || getWidth() == 0 || getHeight() == 0) return;
+        int padding = BubbleWindow.blurPixels(40, density);
         int size = bubble.getWidth() + padding * 2;
-        sampleLeft = bubble.getLeft() - padding;
-        sampleTop = bubble.getTop() - padding;
-        backdrop = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
-        Canvas sample = new Canvas(backdrop);
-        sample.translate(-sampleLeft, -sampleTop);
-        drawPattern(sample, getWidth(), getHeight());
+        int sampleLeft = bubble.getLeft() - padding;
+        int sampleTop = bubble.getTop() - padding;
+        blurredPattern.setPosition(sampleLeft, sampleTop, sampleLeft + size, sampleTop + size);
+        Canvas recording = blurredPattern.beginRecording(size, size);
+        recording.translate(-sampleLeft, -sampleTop);
+        drawPattern(recording, getWidth(), getHeight());
+        blurredPattern.endRecording();
         outline.rewind();
         if (preferences.getInt(ICON, 0) == 2) {
             float corner = bubble.getWidth() * 0.23f;
@@ -86,43 +76,19 @@ final class GlassPreview extends FrameLayout {
             outline.addCircle(bubble.getLeft() + bubble.getWidth() * 0.5f,
                     bubble.getTop() + bubble.getHeight() * 0.5f, bubble.getWidth() * 0.5f, Path.Direction.CW);
         }
-        updateMesh();
-    }
-
-    private void updateMesh() {
-        if (backdrop == null || bubble.getWidth() == 0) return;
-        float half = bubble.getWidth() * 0.5f;
-        vertices = lens.fill(sampleLeft, sampleTop, backdrop.getWidth(), bubble.getLeft() + half,
-                bubble.getTop() + half, half, depth);
-        if (Build.VERSION.SDK_INT >= 31 && blurredPattern != null && radius > 0) {
-            int size = backdrop.getWidth();
-            blurredPattern.setPosition(sampleLeft, sampleTop, sampleLeft + size, sampleTop + size);
-            Canvas recording = blurredPattern.beginRecording(size, size);
-            recording.translate(-sampleLeft, -sampleTop);
-            drawMesh(recording);
-            blurredPattern.endRecording();
-        }
     }
 
     @Override
     protected void dispatchDraw(Canvas canvas) {
         drawPattern(canvas, getWidth(), getHeight());
-        if (backdrop != null && (depth != 0 || (canBlur && radius > 0))) {
+        if (Build.VERSION.SDK_INT >= 31 && blurredPattern != null && canvas.isHardwareAccelerated()
+                && radius > 0 && blurredPattern.hasDisplayList()) {
             int saved = canvas.save();
             canvas.clipPath(outline);
-            if (Build.VERSION.SDK_INT >= 31 && blurredPattern != null && canvas.isHardwareAccelerated()
-                    && radius > 0 && blurredPattern.hasDisplayList()) {
-                canvas.drawRenderNode(blurredPattern);
-            } else {
-                drawMesh(canvas);
-            }
+            canvas.drawRenderNode(blurredPattern);
             canvas.restoreToCount(saved);
         }
         super.dispatchDraw(canvas);
-    }
-
-    private void drawMesh(Canvas canvas) {
-        canvas.drawBitmapMesh(backdrop, LensMesh.CELLS, LensMesh.CELLS, vertices, 0, null, 0, sampling);
     }
 
     private void drawPattern(Canvas canvas, int width, int height) {

@@ -28,6 +28,8 @@ final class BubbleIcon extends View {
     private boolean reverse;
     private boolean holding;
     private LinearGradient glassFill;
+    private LinearGradient glassDepth;
+    private int surfaceDepth;
     private final LinearGradient glassRim = new LinearGradient(15, 9, 85, 91,
             0x8affffff, 0x28130e28, Shader.TileMode.CLAMP);
     private String language;
@@ -44,15 +46,15 @@ final class BubbleIcon extends View {
                     boolean holding, boolean backdropBlur) {
         appearance(preferences, rotation, displayRotation, holding, backdropBlur,
                 preferences.getInt(THEME, 0) == 1,
-                preferences.getInt(GLASS_TINT, DEFAULT_TINT));
+                preferences.getInt(GLASS_TINT, DEFAULT_TINT), preferences.getInt(GLASS_DEPTH, DEFAULT_DEPTH));
     }
 
-    void glassPreview(SharedPreferences preferences, boolean backdropBlur, int tint) {
-        appearance(preferences, Surface.ROTATION_90, Surface.ROTATION_0, false, backdropBlur, true, tint);
+    void glassPreview(SharedPreferences preferences, boolean backdropBlur, int tint, int depth) {
+        appearance(preferences, Surface.ROTATION_90, Surface.ROTATION_0, false, backdropBlur, true, tint, depth);
     }
 
     private void appearance(SharedPreferences preferences, int rotation, int displayRotation, boolean holding,
-                            boolean backdropBlur, boolean glass, int tint) {
+                            boolean backdropBlur, boolean glass, int tint, int depth) {
         background = preferences.getInt(RotationPreferences.BACKGROUND, RotationPreferences.DEFAULT_BACKGROUND);
         foreground = preferences.getInt(RotationPreferences.FOREGROUND, RotationPreferences.DEFAULT_FOREGROUND);
         icon = preferences.getInt(RotationPreferences.ICON, 0);
@@ -62,6 +64,7 @@ final class BubbleIcon extends View {
             glassFill = new LinearGradient(12, 0, 88, 100,
                     glassColor(background, 0.13f, opacity), glassColor(background, 0f, opacity),
                     Shader.TileMode.CLAMP);
+            updateSurfaceDepth(Math.max(-100, Math.min(100, depth)));
         } else {
             glassFill = null;
         }
@@ -77,6 +80,21 @@ final class BubbleIcon extends View {
         invalidate();
     }
 
+    private void updateSurfaceDepth(int depth) {
+        if (surfaceDepth == depth) return;
+        surfaceDepth = depth;
+        if (depth == 0) {
+            glassDepth = null;
+            return;
+        }
+        int highlight = Color.argb(Math.round(Math.abs(depth) * 0.86f), 255, 255, 255);
+        int shadow = Color.argb(Math.round(Math.abs(depth) * 0.65f), 0, 0, 0);
+        // Shading is painted on the button face and never samples the background.
+        glassDepth = new LinearGradient(28, 4, 72, 96,
+                new int[]{depth > 0 ? highlight : shadow, Color.TRANSPARENT, depth > 0 ? shadow : highlight},
+                new float[]{0f, 0.5f, 1f}, Shader.TileMode.CLAMP);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         int save = canvas.save();
@@ -86,6 +104,10 @@ final class BubbleIcon extends View {
         paint.setShader(glassFill);
         drawShape(canvas);
         if (glassFill != null) {
+            if (glassDepth != null) {
+                paint.setShader(glassDepth);
+                drawShape(canvas);
+            }
             paint.setStyle(Paint.Style.STROKE);
             paint.setStrokeWidth(2f);
             paint.setShader(glassRim);

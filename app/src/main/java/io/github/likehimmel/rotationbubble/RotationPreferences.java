@@ -17,11 +17,10 @@ final class RotationPreferences {
     static final String APP_THEME = "app_theme";
     static final String LANGUAGE = "language";
     static final String GLASS_BLUR = "glass_blur";
-    static final String GLASS_LENS = "glass_lens";
-    static final String LIVE_GLASS_LENS = "live_glass_lens";
+    static final String GLASS_DEPTH = "glass_lens"; // Preserve the saved Glass depth slider setting.
     static final String GLASS_TINT = "glass_tint";
     static final int DEFAULT_BLUR_DP = 12;
-    static final int DEFAULT_LENS = 68;
+    static final int DEFAULT_DEPTH = 68;
     static final int DEFAULT_TINT = 32;
     static final String UPDATE_PROMPTS = "update_prompts";
     static final String SIZE = "size_dp";

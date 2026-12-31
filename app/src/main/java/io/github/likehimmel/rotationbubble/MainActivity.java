@@ -21,8 +21,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
-import android.media.projection.MediaProjectionConfig;
-import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -66,7 +64,6 @@ import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 public final class MainActivity extends Activity {
     private static final int NOTIFICATIONS = 1;
     private static final int INSTALL_PERMISSION = 2;
-    private static final int LENS_SHARE_PERMISSION = 3;
     private static final long AUTO_UPDATE_INTERVAL_MS = 15 * 60_000;
     private static long lastAutoCheck = -AUTO_UPDATE_INTERVAL_MS;
     private static final int WAITING_FOR_OVERLAY = 1;
@@ -85,8 +82,6 @@ public final class MainActivity extends Activity {
     private TextView permissionLink;
     private TextView rotationPermissionLink;
     private Switch serviceSwitch;
-    private Switch lensShareSwitch;
-    private TextView lensMethod;
     private Switch notificationVisibility;
     private BubbleIcon sample;
     private BubbleIcon floatingPreview;
@@ -298,8 +293,6 @@ public final class MainActivity extends Activity {
         else if (enabled) status = RotationService.hasRequiredPermissions(this)
                 ? R.string.service_paused : R.string.service_missing_permissions;
         serviceStatus.setText(status);
-        if (lensShareSwitch != null) lensShareSwitch.setChecked(LensProjectionService.isActive());
-        syncLensMethod();
     }
 
     private void requestStart() {
@@ -449,12 +442,6 @@ public final class MainActivity extends Activity {
                 getResources().getStringArray(R.array.bubble_styles), THEME, 0);
         TextView glass = row(customization, getString(R.string.glass_effects), getString(R.string.glass_effects_summary));
         ((View) glass.getParent().getParent()).setOnClickListener(v -> showGlassOptions(style));
-        lensShareSwitch = switchRow(customization, getString(R.string.lens_share_title),
-                getString(R.string.lens_share_summary));
-        lensShareSwitch.setOnClickListener(view -> toggleLensSharing());
-        lensMethod = row(customization, getString(R.string.lens_method_title), "");
-        syncLensMethod();
-        ((View) lensMethod.getParent().getParent()).setOnClickListener(view -> showLensMethods());
         colorOption(customization, getString(R.string.bubble_color), BACKGROUND, DEFAULT_BACKGROUND);
         colorOption(customization, getString(R.string.icon_color), FOREGROUND, DEFAULT_FOREGROUND);
         choice(customization, getString(R.string.icon_shape), getResources().getStringArray(R.array.icons), ICON, 0);
@@ -551,64 +538,6 @@ public final class MainActivity extends Activity {
                 .setView(scroll).setPositiveButton(R.string.close, null).show();
     }
 
-    private void syncLensMethod() {
-        if (lensMethod == null) return;
-        boolean live = preferences.getBoolean(LIVE_GLASS_LENS, false);
-        int label = !live ? R.string.lens_method_snapshot
-                : LensProjectionService.isLiveFallback() ? R.string.lens_method_fallback : R.string.lens_method_live;
-        lensMethod.setText(label);
-    }
-
-    private void showLensMethods() {
-        boolean currentLive = preferences.getBoolean(LIVE_GLASS_LENS, false);
-        int[] chosen = {currentLive ? 1 : 0};
-        String[] choices = {
-                getString(R.string.lens_method_snapshot_option),
-                getString(R.string.lens_method_live_option)
-        };
-        new AlertDialog.Builder(this).setTitle(R.string.lens_method_title)
-                .setSingleChoiceItems(choices, chosen[0], (dialog, index) -> chosen[0] = index)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.save, (dialog, which) -> {
-                    boolean live = chosen[0] == 1;
-                    boolean restart = LensProjectionService.isActive() && live != currentLive;
-                    if (restart) LensProjectionService.stop(this);
-                    LensProjectionService.retryLive();
-                    preferences.edit().putBoolean(LIVE_GLASS_LENS, live).apply();
-                    syncLensMethod();
-                    if (restart) toggleLensSharing();
-                }).show();
-    }
-
-    private void toggleLensSharing() {
-        lensShareSwitch.setChecked(LensProjectionService.isActive());
-        if (LensProjectionService.isActive()) {
-            LensProjectionService.stop(this);
-            return;
-        }
-        if (!RotationService.isRunning() || preferences.getInt(THEME, 0) != 1) {
-            Toast.makeText(this, R.string.lens_share_requirements, Toast.LENGTH_LONG).show();
-            return;
-        }
-        boolean live = preferences.getBoolean(LIVE_GLASS_LENS, false);
-        String disclosure = getString(R.string.lens_share_disclosure);
-        if (live && Build.VERSION.SDK_INT >= 34) disclosure += "\n\n" + getString(R.string.lens_live_select_app);
-        new AlertDialog.Builder(this).setTitle(R.string.lens_share_title)
-                .setMessage(disclosure)
-                .setNegativeButton(R.string.cancel, null)
-                .setPositiveButton(R.string.lens_share_start, (dialog, which) -> {
-                    try {
-                        MediaProjectionManager manager = getSystemService(MediaProjectionManager.class);
-                        Intent consent = Build.VERSION.SDK_INT >= 34 && !live
-                                ? manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
-                                : manager.createScreenCaptureIntent();
-                        startActivityForResult(consent, LENS_SHARE_PERMISSION);
-                    } catch (ActivityNotFoundException | SecurityException unavailable) {
-                        Toast.makeText(this, R.string.lens_share_unavailable, Toast.LENGTH_LONG).show();
-                    }
-                }).show();
-    }
-
     private void showGlassOptions(TextView style) {
         boolean landscape = getResources().getConfiguration().orientation == Configuration.ORIENTATION_LANDSCAPE;
         LinearLayout body = column();
@@ -630,21 +559,22 @@ public final class MainActivity extends Activity {
             add(samplePanel, text(getString(R.string.glass_preview_hint), 13, muted, false), 6);
         }
         String blurLabel = getString(R.string.glass_blur);
-        String lensLabel = getString(R.string.glass_lens);
+        String depthLabel = getString(R.string.glass_depth);
         String tintLabel = getString(R.string.glass_tint);
         SeekBar blur = effectSlider(panel, blurLabel, 0, 40, preferences.getInt(GLASS_BLUR, DEFAULT_BLUR_DP),
                 value -> getString(R.string.effect_dp, blurLabel, value));
         add(panel, text(getString(preview.canBlur() ? R.string.glass_blur_hint : R.string.glass_blur_unavailable),
                 12, muted, false), 0);
-        SeekBar lens = effectSlider(panel, lensLabel, -100, 100, preferences.getInt(GLASS_LENS, DEFAULT_LENS),
-                value -> value == 0 ? getString(R.string.lens_flat)
-                        : getString(value < 0 ? R.string.lens_concave : R.string.lens_convex, Math.abs(value)));
-        add(panel, text(getString(R.string.glass_lens_preview_scope), 12, muted, false), 0);
+        SeekBar depth = effectSlider(panel, depthLabel, -100, 100,
+                preferences.getInt(GLASS_DEPTH, DEFAULT_DEPTH),
+                value -> value == 0 ? getString(R.string.glass_flat)
+                        : getString(value < 0 ? R.string.glass_concave : R.string.glass_convex, Math.abs(value)));
+        add(panel, text(getString(R.string.glass_depth_hint), 12, muted, false), 0);
         SeekBar tint = effectSlider(panel, tintLabel, 0, 100, preferences.getInt(GLASS_TINT, DEFAULT_TINT),
                 value -> getString(R.string.effect_percent, tintLabel, value));
-        Runnable render = () -> preview.update(blur.getProgress(), lens.getProgress(), tint.getProgress());
+        Runnable render = () -> preview.update(blur.getProgress(), depth.getProgress(), tint.getProgress());
         bindEffectSlider(blur, render);
-        bindEffectSlider(lens, render);
+        bindEffectSlider(depth, render);
         bindEffectSlider(tint, render);
         render.run();
 
@@ -655,7 +585,7 @@ public final class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(R.string.glass_effects).setView(body)
                 .setNegativeButton(R.string.cancel, null).setPositiveButton(R.string.save, (dialog, which) -> {
                     preferences.edit().putInt(THEME, 1).putInt(GLASS_BLUR, blur.getProgress())
-                            .putInt(GLASS_LENS, lens.getProgress()).putInt(GLASS_TINT, tint.getProgress()).apply();
+                            .putInt(GLASS_DEPTH, depth.getProgress()).putInt(GLASS_TINT, tint.getProgress()).apply();
                     style.setText(getResources().getStringArray(R.array.bubble_styles)[1]);
                 }).show();
     }
@@ -963,16 +893,6 @@ public final class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request == LENS_SHARE_PERMISSION) {
-            if (result == RESULT_OK && data != null) {
-                try {
-                    startForegroundService(LensProjectionService.intent(this, data));
-                } catch (IllegalStateException | SecurityException unavailable) {
-                    Toast.makeText(this, R.string.lens_share_unavailable, Toast.LENGTH_LONG).show();
-                }
-            }
-            return;
-        }
         if (request != INSTALL_PERMISSION || waitingToDownload == null) return;
         GitHubUpdates.Release release = waitingToDownload;
         waitingToDownload = null;

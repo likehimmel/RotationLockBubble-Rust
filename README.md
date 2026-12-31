@@ -11,20 +11,11 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 1. Pasang APK yang sesuai dari [GitHub Releases](../../releases) atau dari build lokal. APK universal mendukung arm64-v8a, armeabi-v7a, dan x86_64.
 2. Aktifkan **Layanan rotasi**, izinkan tampil di atas aplikasi, lalu beri izin **Ubah setelan sistem** untuk menyimpan preferensi rotasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
 3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Jika **Putar otomatis** aktif, Android menangani rotasi dan layanan menjeda sensor.
-4. Pilih tema **Solid** atau **Kaca**, lalu atur warna, bentuk ikon, ukuran, posisi, durasi, dan sensitivitas. Buka **Glass effects / Efek Kaca** untuk mengatur blur, opasitas, dan kedalaman. Geser kedalaman ke kiri untuk cekung, ke tengah untuk datar, atau ke kanan untuk cembung. Dengan berbagi layar mati, kedalaman hanya berlaku di pratinjau. Bubble di atas aplikasi lain memakai blur lintas jendela pada perangkat Android 12 atau lebih baru yang mendukungnya.
+4. Pilih tema **Solid** atau **Kaca**, lalu atur warna, bentuk ikon, ukuran, posisi, durasi, dan sensitivitas. Buka **Glass effects / Efek Kaca** untuk melihat pratinjau dan mengatur blur, opasitas, serta kedalaman permukaan. Geser kedalaman ke kiri untuk tampilan cekung, ke tengah untuk datar, atau ke kanan untuk cembung. Pencahayaan ini digambar langsung pada permukaan tombol. Blur lintas jendela tersedia pada perangkat Android 12 atau lebih baru yang mendukungnya.
 5. **Bawaan adaptif** memakai pojok kiri atas saat perangkat miring ke kiri dan kanan bawah saat miring ke kanan. Potret terbalik memakai kanan atas dan potret normal memakai kiri bawah. Jaraknya 12 dp dari batas aman layar. Buka **Tampilan tombol → Sudut adaptif** untuk mengatur sudut tujuan. Untuk membedakan 12 perpindahan, buka **Perpindahan orientasi**, pilih orientasi layar saat ini, lalu pilih orientasi yang dituju saat perangkat dimiringkan. Misalnya, atur **Miring ke kanan → Potret normal** dan **Miring ke kiri → Potret normal** secara terpisah. **Ikuti sudut tujuan** mengembalikan perpindahan itu ke pengaturan tujuan.
 6. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
 
 Bahasa awal aplikasi adalah **English**. Buka **App appearance → Language** untuk beralih ke Bahasa Indonesia. Pada layar yang sama, **App theme** menyediakan pilihan **System default**, **Light**, dan **Dark**. Tema ini mengatur layar aplikasi dan dialog. Pilihan visual untuk bubble berada di bagian **Bubble appearance**.
-
-## Lensa Kaca lintas aplikasi
-
-Aktifkan layanan rotasi dan pilih **Glass / Kaca**. Buka **Lens method / Metode lensa** di bagian **Bubble appearance / Tampilan tombol** untuk memilih salah satu metode. Nyalakan **Screen sharing for Glass lens / Berbagi layar untuk lensa Kaca** untuk memulai sesi. Android menampilkan dialog persetujuan setiap kali sesi dimulai dan indikator selama sesi aktif.
-
-- **Cuplikan** mengambil satu gambar tepat sebelum bubble muncul. Lensa mendistorsi gambar itu hingga bubble menghilang.
-- **Live (eksperimental)** memperbarui area lensa hingga 10 kali per detik selama bubble terlihat. Pada Android 14 ke atas, pilih **satu aplikasi** di dialog berbagi layar. Mode ini memetakan tangkapan yang dikurangi bilah sistem atau cutout ke layar. Bila tangkapan gagal, aplikasi memakai Cuplikan atau Kaca biasa dan mencoba lagi pada bubble berikutnya. [LiquidGlassOverlay](https://github.com/httpspycharmhelpers/LiquidGlassOverlay) · [Berbagi satu aplikasi di Android](https://developer.android.com/media/grow/media-projection)
-
-Gambar resolusi rendah diproses di memori. Permukaan tangkapan dilepas saat bubble menghilang. Matikan sesi lewat sakelar, notifikasi lensa, atau indikator Android. Sesi juga berakhir saat layar mati, layanan rotasi berhenti, atau tema Kaca diganti. Android tetap menentukan apakah konten yang dilindungi dapat ditangkap. [Berbagi layar Android](https://developer.android.com/media/grow/media-projection)
 
 ## Aturan per aplikasi
 
