@@ -28,6 +28,7 @@ import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.OrientationEventListener;
 import android.view.Surface;
@@ -42,6 +43,7 @@ import java.util.Objects;
 import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
 public final class RotationService extends Service implements DisplayManager.DisplayListener {
+    static final String LOG_TAG = "RotationBubble";
     static final String CHANNEL = "manual_rotation";
     private static final String STOP = "io.github.likehimmel.rotationbubble.STOP";
     private static final String RESUME = "io.github.likehimmel.rotationbubble.RESUME";
@@ -51,6 +53,8 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private static final long PREFERENCE_RESPONSE_MS = 650;
     private static final long HOLD_RESPONSE_MS = 1100;
     private static final long UNTRACKED_HOLD_MS = 60_000;
+    private static final long RESTORE_PERMISSION_WAIT_MS = 10_000;
+    private static final long UNLOCK_SETTLE_MS = 650;
     private static final int REARM_DEGREES = 14;
     private static WeakReference<RotationService> running = new WeakReference<>(null);
     private static WeakReference<Runnable> stateListener = new WeakReference<>(null);
@@ -61,13 +65,15 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private final Runnable tryWindowRotation = this::tryWindowRotation;
     private final Runnable checkManualRotation = this::checkManualRotation;
     private final Runnable expireUntrackedHold = this::finishUntrackedHold;
+    private final Runnable finishPermissionRestore = this::finishPermissionRestore;
+    private final Runnable refreshAfterUnlock = this::refresh;
     private final ContentObserver autoRotateObserver = new ContentObserver(main) {
         @Override public void onChange(boolean selfChange) {
             refresh();
         }
     };
     private final SharedPreferences.OnSharedPreferenceChangeListener preferenceListener = this::onPreferenceChanged;
-    private final AppOpsManager.OnOpChangedListener permissionListener = (op, pkg) -> main.post(this::refresh);
+    private final AppOpsManager.OnOpChangedListener permissionListener = (op, pkg) -> main.post(this::onPermissionChanged);
 
     private void onPreferenceChanged(SharedPreferences store, String key) {
         if (LANGUAGE.equals(key)) {
@@ -147,10 +153,12 @@ public final class RotationService extends Service implements DisplayManager.Dis
     private boolean naturalLandscape;
     private boolean portraitOnWake;
     private boolean retriedOverlay;
+    private boolean restoringPermissions;
 
     private final BroadcastReceiver screenEvents = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
+                main.removeCallbacks(refreshAfterUnlock);
                 portraitOnWake = preferences.getBoolean(PORTRAIT_LOCK, false);
                 screenAvailable = false;
                 LensProjectionService.stop(RotationService.this);
@@ -158,7 +166,12 @@ public final class RotationService extends Service implements DisplayManager.Dis
                 pauseSensor();
                 rotationPreference.release();
             } else {
-                refresh();
+                onPermissionChanged();
+                if (!screenAvailable && isRunning() && getSystemService(PowerManager.class).isInteractive()) {
+                    // Some devices deliver the unlock broadcast before Keyguard reports the new state.
+                    main.removeCallbacks(refreshAfterUnlock);
+                    main.postDelayed(refreshAfterUnlock, UNLOCK_SETTLE_MS);
+                }
             }
         }
     };
@@ -216,11 +229,13 @@ public final class RotationService extends Service implements DisplayManager.Dis
         AppOpsManager appOps = getSystemService(AppOpsManager.class);
         appOps.startWatchingMode(AppOpsManager.OPSTR_GET_USAGE_STATS, getPackageName(), permissionListener);
         appOps.startWatchingMode(AppOpsManager.OPSTR_WRITE_SETTINGS, getPackageName(), permissionListener);
+        appOps.startWatchingMode(AppOpsManager.OPSTR_SYSTEM_ALERT_WINDOW, getPackageName(), permissionListener);
         windows = getSystemService(WindowManager.class);
         getSystemService(DisplayManager.class).registerDisplayListener(this, main);
         IntentFilter filter = new IntentFilter(Intent.ACTION_SCREEN_OFF);
         filter.addAction(Intent.ACTION_SCREEN_ON);
         filter.addAction(Intent.ACTION_USER_PRESENT);
+        filter.addAction(Intent.ACTION_USER_UNLOCKED);
         if (Build.VERSION.SDK_INT >= 33) {
             registerReceiver(screenEvents, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {
@@ -242,32 +257,72 @@ public final class RotationService extends Service implements DisplayManager.Dis
             stopSelf();
             return START_NOT_STICKY;
         }
-        if ((intent == null || RESUME.equals(intent.getAction())) && !preferences.getBoolean(ENABLED, false)) {
+        if (!preferences.getBoolean(ENABLED, false)) {
             stopSelf();
             return START_NOT_STICKY;
         }
+        boolean resuming = intent == null || RESUME.equals(intent.getAction());
+        boolean hasPermissions = hasRequiredPermissions(this);
+        restoringPermissions = resuming && !hasPermissions && running.get() != this;
+        main.removeCallbacks(finishPermissionRestore);
         try {
             startForeground(NOTIFICATION_ID, buildNotification());
         } catch (IllegalStateException | SecurityException unavailable) {
+            Log.i(LOG_TAG, "Android rejected foreground rotation monitoring", unavailable);
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (!hasRequiredPermissions(this)) {
+        if (restoringPermissions) {
+            main.postDelayed(finishPermissionRestore, RESTORE_PERMISSION_WAIT_MS);
+        } else if (hasPermissions) {
+            activateMonitoring();
+        } else {
             stopSelf();
             return START_NOT_STICKY;
         }
-        running = new WeakReference<>(this);
-        preferences.edit().putBoolean(ENABLED, true).apply();
-        notifyState();
-        refresh();
         return START_STICKY;
+    }
+
+    private void onPermissionChanged() {
+        if (restoringPermissions) {
+            if (hasRequiredPermissions(this)) finishPermissionRestore();
+        } else {
+            refresh();
+        }
+    }
+
+    private void finishPermissionRestore() {
+        if (!restoringPermissions) return;
+        restoringPermissions = false;
+        main.removeCallbacks(finishPermissionRestore);
+        if (!preferences.getBoolean(ENABLED, false) || !hasRequiredPermissions(this)) {
+            Log.i(LOG_TAG, "Rotation monitoring could not resume with the current permissions");
+            stopSelf();
+            return;
+        }
+        activateMonitoring();
+        getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, buildNotification());
+    }
+
+    private void activateMonitoring() {
+        running = new WeakReference<>(this);
+        refresh();
+        notifyState();
     }
 
     @Override
     public IBinder onBind(Intent intent) { return null; }
 
     @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        Log.d(LOG_TAG, "Recent task removed; the foreground rotation service stays started");
+    }
+
+    @Override
     public void onDestroy() {
+        restoringPermissions = false;
+        main.removeCallbacks(finishPermissionRestore);
+        main.removeCallbacks(refreshAfterUnlock);
         if (running.get() == this) running.clear();
         LensProjectionService.stop(this);
         getSystemService(AppOpsManager.class).stopWatchingMode(permissionListener);
@@ -329,7 +384,8 @@ public final class RotationService extends Service implements DisplayManager.Dis
         Notification.Builder builder = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_rotation)
                 .setContentTitle(labels.getString(R.string.app_name))
-                .setContentText(labels.getString(R.string.notification_text))
+                .setContentText(labels.getString(restoringPermissions
+                        ? R.string.service_enabling : R.string.notification_text))
                 .setContentIntent(open)
                 .setOnlyAlertOnce(true)
                 .setOngoing(true);

@@ -67,6 +67,12 @@
     <string name="configure_first">Atur dulu</string>
     <string name="service">Layanan</string>
     <string name="start_after_restart">Mulai setelah restart</string>
+    <string name="start_after_restart_summary">Lanjutkan setelah layar pertama kali dibuka jika Layanan rotasi aktif.</string>
+    <string name="background_running">Berjalan di latar belakang</string>
+    <string name="background_running_summary">Setelan untuk restart dan penghapusan aplikasi terbaru.</string>
+    <string name="background_hyperos">Untuk restart, buka Setelan → Aplikasi → Perizinan → Mulai otomatis di latar belakang, lalu izinkan Rotation Lock Bubble Rust. Jika HyperOS membatasi aplikasi, pilih Tanpa batasan di setelan baterai aplikasi.\n\nUntuk Hapus semua, buka Keamanan → Setelan → Tingkatkan kecepatan → Kunci aplikasi, lalu kunci Rotation Lock Bubble Rust. Setelan ini hanya berlaku untuk aplikasi ini.</string>
+    <string name="background_android">Jika aktivitas latar belakang dibatasi, buka setelan baterai aplikasi dan izinkan aplikasi berjalan di latar belakang. Sebagian perangkat juga menyediakan kunci agar aplikasi tetap berjalan ketika daftar aplikasi terbaru dibersihkan.</string>
+    <string name="background_restricted">Android saat ini membatasi aktivitas latar belakang aplikasi ini.</string>
     <string name="show_monitoring">Tampilkan pemantauan rotasi</string>
     <string name="show_monitoring_summary">Atur visibilitas status di setelan notifikasi Android.</string>
     <string name="stop_shortcut">Tombol Hentikan di notifikasi</string>

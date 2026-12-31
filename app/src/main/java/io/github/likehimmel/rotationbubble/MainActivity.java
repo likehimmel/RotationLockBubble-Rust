@@ -2,6 +2,7 @@ package io.github.likehimmel.rotationbubble;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -349,6 +350,7 @@ public final class MainActivity extends Activity {
     }
 
     private void startMonitoring(boolean resume) {
+        if (!resume) preferences.edit().putBoolean(ENABLED, true).apply();
         try {
             startForegroundService(resume ? RotationService.resumeIntent(this) : new Intent(this, RotationService.class));
             serviceStatus.setText(R.string.service_enabling);
@@ -813,7 +815,11 @@ public final class MainActivity extends Activity {
 
     private void addServiceOptions() {
         LinearLayout service = section(getString(R.string.service));
-        toggle(service, getString(R.string.start_after_restart), null, START_AT_BOOT, false);
+        toggle(service, getString(R.string.start_after_restart), getString(R.string.start_after_restart_summary),
+                START_AT_BOOT, false);
+        TextView background = row(service, getString(R.string.background_running),
+                getString(R.string.background_running_summary));
+        ((View) background.getParent().getParent()).setOnClickListener(view -> showBackgroundSettings());
         RotationService.ensureNotificationChannel(this);
         notificationVisibility = switchRow(service, getString(R.string.show_monitoring),
                 getString(R.string.show_monitoring_summary));
@@ -827,6 +833,19 @@ public final class MainActivity extends Activity {
             openSettings(intent);
         });
         toggle(service, getString(R.string.stop_shortcut), null, NOTIFICATION_SHORTCUT, true);
+    }
+
+    private void showBackgroundSettings() {
+        boolean hyperOs = "xiaomi".equalsIgnoreCase(Build.MANUFACTURER)
+                || "redmi".equalsIgnoreCase(Build.BRAND) || "poco".equalsIgnoreCase(Build.BRAND);
+        String message = getString(hyperOs ? R.string.background_hyperos : R.string.background_android);
+        if (Build.VERSION.SDK_INT >= 28 && getSystemService(ActivityManager.class).isBackgroundRestricted()) {
+            message = getString(R.string.background_restricted) + "\n\n" + message;
+        }
+        new AlertDialog.Builder(this).setTitle(R.string.background_running).setMessage(message)
+                .setNegativeButton(R.string.close, null)
+                .setPositiveButton(R.string.open_settings, (dialog, which) ->
+                        openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true)).show();
     }
 
     private void syncNotificationVisibility() {

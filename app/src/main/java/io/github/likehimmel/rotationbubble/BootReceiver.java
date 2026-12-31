@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.util.Log;
 
 public final class BootReceiver extends BroadcastReceiver {
     @Override
@@ -14,11 +15,11 @@ public final class BootReceiver extends BroadcastReceiver {
         boolean boot = Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())
                 && preferences.getBoolean(RotationPreferences.START_AT_BOOT, false);
         if (!replaced && !boot) return;
-        if (!RotationService.hasRequiredPermissions(context)) return;
         try {
             context.startForegroundService(RotationService.resumeIntent(context));
+            Log.i(RotationService.LOG_TAG, "Requested rotation service resume: " + intent.getAction());
         } catch (IllegalStateException | SecurityException exception) {
-            android.util.Log.i("RotationBubble", "Android deferred rotation service startup", exception);
+            Log.i(RotationService.LOG_TAG, "Android deferred rotation service startup", exception);
         }
     }
 }

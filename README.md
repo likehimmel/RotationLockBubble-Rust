@@ -38,6 +38,10 @@ Pilihan tombol disimpan sebagai preferensi rotasi Android. Tombol fullscreen tet
 
 Android dapat memulihkan layanan yang dihentikan sistem ketika sakelar layanan masih aktif. Gunakan **Tampilkan pemantauan rotasi** di bagian Layanan untuk membuka pengaturan kanal notifikasi Android. Saat kanal disembunyikan, Android masih dapat menampilkan layanan di pengelola aplikasi aktif.
 
+Untuk memulai setelah reboot, aktifkan **Layanan rotasi** dan **Layanan → Mulai setelah restart**. Setelah perangkat pertama kali dibuka, Android meminta layanan berjalan kembali. Jika izin belum terbaca saat startup, aplikasi memberi waktu singkat untuk memulihkannya sebelum berhenti. Sensor tetap dijeda ketika layar mati atau terkunci.
+
+Pada POCO dengan HyperOS, izinkan **Mulai otomatis di latar belakang** di **Setelan → Aplikasi → Perizinan**. Jika sistem membatasi aktivitas latar belakang, pilih **Tanpa batasan** pada setelan baterai aplikasi. Untuk **Hapus semua**, buka **Keamanan → Setelan → Tingkatkan kecepatan → Kunci aplikasi** dan pilih Rotation Lock Bubble Rust. Ringkasan dan pintasan ke Info aplikasi tersedia di **Layanan → Berjalan di latar belakang**. Android dapat menghentikan aplikasi ketika pengguna memilih **Paksa berhenti**. [Mulai otomatis Xiaomi](https://www.mi.com/global/support/faq/details/KA-507611/) · [Dukungan kunci latar belakang POCO X6 Pro](https://www.mi.com/pk/support/faq/details/KA-90062/) · [Menu kunci aplikasi POCO](https://www.mi.com/global/support/faq/details/KA-524441/)
+
 ## Pembaruan
 
 Menu **Cek update** memeriksa rilis publik terbaru di GitHub. Saat aplikasi dibuka, pemeriksaan opsional dapat menampilkan versi dan catatan rilis. Pilih **Update sekarang** untuk mengunduh APK rilis di dalam aplikasi atau **Nanti** untuk menunda. Pilihan **Jangan tampilkan pemberitahuan otomatis lagi** bisa dibalik dari **Cek update** kapan saja.

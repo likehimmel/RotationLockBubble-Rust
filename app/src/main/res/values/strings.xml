@@ -71,6 +71,12 @@
     <string name="configure_first">Set up anyway</string>
     <string name="service">Service</string>
     <string name="start_after_restart">Start after reboot</string>
+    <string name="start_after_restart_summary">Resume after the first unlock if Rotation service is on.</string>
+    <string name="background_running">Background operation</string>
+    <string name="background_running_summary">Settings for reboot and clearing recent apps.</string>
+    <string name="background_hyperos">For reboot, go to Settings → Apps → Permissions → Background autostart and allow Rotation Lock Bubble Rust. If HyperOS limits the app, set its battery mode to No restrictions.\n\nFor Clear all, open Security → Settings → Boost speed → Lock apps and lock Rotation Lock Bubble Rust. These settings apply to this app.</string>
+    <string name="background_android">If background activity is restricted, open the app’s battery settings and allow it to run in the background. Some devices also have an app lock to keep a selected app running when clearing recent apps.</string>
+    <string name="background_restricted">Android is currently restricting background activity for this app.</string>
     <string name="show_monitoring">Show rotation monitoring</string>
     <string name="show_monitoring_summary">Manage visibility in Android notification settings.</string>
     <string name="stop_shortcut">Stop action in the notification</string>
