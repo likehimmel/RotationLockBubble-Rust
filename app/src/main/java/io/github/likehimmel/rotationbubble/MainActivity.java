@@ -35,6 +35,7 @@ import android.view.Surface;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
+import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
@@ -84,7 +85,7 @@ public final class MainActivity extends Activity {
     private Switch serviceSwitch;
     private Switch notificationVisibility;
     private BubbleIcon sample;
-    private BubbleIcon floatingPreview;
+    private BubbleWindow floatingPreview;
     private boolean syncingSwitch;
     private boolean holdingPreview;
     private boolean resumed;
@@ -214,6 +215,7 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         resumed = false;
+        removePreview();
         super.onPause();
     }
 
@@ -242,7 +244,6 @@ public final class MainActivity extends Activity {
     protected void onStop() {
         preferences.unregisterOnSharedPreferenceChangeListener(changes);
         RotationService.stopObservingState(syncCallback);
-        removePreview();
         super.onStop();
     }
 
@@ -389,49 +390,54 @@ public final class MainActivity extends Activity {
             sample.setLayoutParams(new LinearLayout.LayoutParams(size, size));
         }
         sample.appearance(preferences, 1);
-        if (floatingPreview != null) {
-            floatingPreview.setLayoutParams(previewPosition());
-            floatingPreview.appearance(preferences, 1);
-        }
+        updateFloatingPreview();
     }
 
-    private FrameLayout.LayoutParams previewPosition() {
+    private void updateFloatingPreview() {
+        if (floatingPreview == null) return;
+        WindowManager.LayoutParams layout = floatingPreview.parameters();
         int size = dp(preferences.getInt(SIZE, 52));
         int margin = dp(BUBBLE_EDGE_DP);
+        layout.width = layout.height = size;
+        if (Build.VERSION.SDK_INT >= 30) {
+            layout.setFitInsetsTypes(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            layout.setFitInsetsIgnoringVisibility(true);
+        }
         Display display = Build.VERSION.SDK_INT >= 30 ? getDisplay() : null;
         if (display == null) display = getWindowManager().getDefaultDisplay();
         int rotation = display.getRotation();
         if (usesAdaptivePosition(preferences)) {
             int upright = isNaturalLandscape(display) ? Surface.ROTATION_90 : Surface.ROTATION_0;
-            FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(size, size,
-                    adaptiveGravity(preferences, rotation, upright));
-            layout.setMargins(margin, margin, margin, margin);
-            return layout;
+            layout.gravity = adaptiveGravity(preferences, rotation, upright);
+            layout.x = layout.y = margin;
+        } else {
+            PointF relative = positionFor(preferences, rotation);
+            int availableWidth = root.getWidth() - root.getPaddingLeft() - root.getPaddingRight();
+            int availableHeight = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
+            layout.gravity = Gravity.TOP | Gravity.LEFT;
+            layout.x = margin + Math.round(Math.max(0, availableWidth - size - 2 * margin) * relative.x);
+            layout.y = margin + Math.round(Math.max(0, availableHeight - size - 2 * margin) * relative.y);
         }
-        PointF relative = positionFor(preferences, rotation);
-        int availableWidth = root.getWidth() - root.getPaddingLeft() - root.getPaddingRight();
-        int availableHeight = root.getHeight() - root.getPaddingTop() - root.getPaddingBottom();
-        FrameLayout.LayoutParams layout = new FrameLayout.LayoutParams(size, size, Gravity.TOP | Gravity.LEFT);
-        layout.leftMargin = margin + Math.round(Math.max(0, availableWidth - size - 2 * margin) * relative.x);
-        layout.topMargin = margin + Math.round(Math.max(0, availableHeight - size - 2 * margin) * relative.y);
-        return layout;
+        try {
+            floatingPreview.update(preferences, layout, Surface.ROTATION_90, Surface.ROTATION_0, false);
+        } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException unavailable) {
+            removePreview();
+        }
     }
 
     private void showPreview(boolean held) {
-        if (floatingPreview != null) root.removeView(floatingPreview);
+        if (!resumed || isFinishing() || isDestroyed()) return;
         root.removeCallbacks(clearPreview);
-        floatingPreview = new BubbleIcon(this);
-        floatingPreview.appearance(preferences, 1);
-        floatingPreview.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        root.addView(floatingPreview, previewPosition());
-        if (!held) root.postDelayed(clearPreview, 2600);
+        if (floatingPreview == null) floatingPreview = new BubbleWindow(this);
+        updateFloatingPreview();
+        if (floatingPreview != null && !held) root.postDelayed(clearPreview, 2600);
     }
 
     private void removePreview() {
         holdingPreview = false;
         root.removeCallbacks(clearPreview);
         if (floatingPreview != null) {
-            root.removeView(floatingPreview);
+            floatingPreview.dismiss();
             floatingPreview = null;
         }
     }

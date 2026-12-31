@@ -1,5 +1,6 @@
 package io.github.likehimmel.rotationbubble;
 
+import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -7,6 +8,7 @@ import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -19,15 +21,26 @@ final class BubbleWindow extends Dialog {
     private final Window window;
 
     BubbleWindow(Context context, Runnable tapped) {
+        this(context, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+        icon.setOnClickListener(view -> tapped.run());
+    }
+
+    BubbleWindow(Activity activity) {
+        this(activity, WindowManager.LayoutParams.TYPE_APPLICATION);
+        window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+    }
+
+    private BubbleWindow(Context context, int windowType) {
         super(context, R.style.BubbleWindowTheme);
         window = getWindow();
-        window.setType(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY);
+        window.setType(windowType);
         window.setFormat(PixelFormat.TRANSLUCENT);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         window.setBackgroundDrawable(background);
         background.setColor(Color.TRANSPARENT);
         icon = new BubbleIcon(context);
-        icon.setOnClickListener(view -> tapped.run());
         setContentView(icon, new ViewGroup.LayoutParams(-1, -1));
         setCancelable(false);
     }

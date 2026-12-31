@@ -15,6 +15,8 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 5. **Bawaan adaptif** memakai pojok kiri atas saat perangkat miring ke kiri dan kanan bawah saat miring ke kanan. Potret terbalik memakai kanan atas dan potret normal memakai kiri bawah. Jaraknya 12 dp dari batas aman layar. Buka **Tampilan tombol → Sudut adaptif** untuk mengatur sudut tujuan. Untuk membedakan 12 perpindahan, buka **Perpindahan orientasi**, pilih orientasi layar saat ini, lalu pilih orientasi yang dituju saat perangkat dimiringkan. Misalnya, atur **Miring ke kanan → Potret normal** dan **Miring ke kiri → Potret normal** secara terpisah. **Ikuti sudut tujuan** mengembalikan perpindahan itu ke pengaturan tujuan.
 6. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
 
+Ketuk **Pratinjau tombol** untuk menampilkan bubble sementara di layar pengaturan. Pratinjau memakai pengaturan tampilan yang sama dengan bubble rotasi, termasuk blur Kaca bila didukung perangkat.
+
 Bahasa awal aplikasi adalah **English**. Buka **App appearance → Language** untuk beralih ke Bahasa Indonesia. Pada layar yang sama, **App theme** menyediakan pilihan **System default**, **Light**, dan **Dark**. Tema ini mengatur layar aplikasi dan dialog. Pilihan visual untuk bubble berada di bagian **Bubble appearance**.
 
 ## Aturan per aplikasi
