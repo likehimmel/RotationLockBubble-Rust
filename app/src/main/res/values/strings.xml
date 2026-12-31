@@ -56,7 +56,7 @@
     <string name="icon_shape">Icon shape</string>
     <string name="icon_motion">Icon animation</string>
     <string name="bubble_motion">Bubble animation</string>
-    <string name="slide_edge">Slide in from</string>
+    <string name="slide_edge">Preferred entry edge</string>
     <string name="position">Position</string>
     <string name="bubble_position">Bubble position</string>
     <string name="size">Bubble size</string>
@@ -151,6 +151,7 @@
     <string name="adaptive_from">From: %1$s</string>
     <string name="adaptive_to">To: %1$s</string>
     <string name="adaptive_use_destination">Use destination corner (%1$s)</string>
+    <string name="adaptive_use_preset">Default (%1$s)</string>
     <string-array name="adaptive_directions">
         <item>Upright portrait</item>
         <item>Tilt left</item>
@@ -190,6 +191,7 @@
         <item>Bottom</item>
         <item>Top</item>
         <item>Right</item>
+        <item>Automatic · nearest edge</item>
     </string-array>
     <string-array name="icons">
         <item>Arrows</item>

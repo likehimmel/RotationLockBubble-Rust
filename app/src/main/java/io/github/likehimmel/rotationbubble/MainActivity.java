@@ -517,7 +517,7 @@ public final class MainActivity extends Activity {
         TextView motion = row(customization, title, options[current]);
         LinearLayout slideOptions = column();
         choice(slideOptions, getString(R.string.slide_edge), getResources().getStringArray(R.array.slide_edges),
-                SLIDE_EDGE, SLIDE_FROM_BOTTOM);
+                SLIDE_EDGE, SLIDE_AUTOMATIC);
         slideOptions.setVisibility(current == SLIDE_BUBBLE ? View.VISIBLE : View.GONE);
         customization.addView(slideOptions);
         ((View) motion.getParent().getParent()).setOnClickListener(view ->
@@ -554,22 +554,22 @@ public final class MainActivity extends Activity {
 
     private void showAdaptiveTransitions(int from, String[] directions, String[] corners) {
         LinearLayout panel = column();
-        String[] options = new String[corners.length + 1];
-        System.arraycopy(corners, 0, options, 1, corners.length);
         for (int i = 0; i < directions.length; i++) {
             if (i == from) continue;
             int to = i;
             String title = getString(R.string.adaptive_to, directions[to]);
-            String fallback = getString(R.string.adaptive_use_destination, corners[adaptiveCorner(preferences, to)]);
-            int selected = adaptiveTransitionCorner(preferences, from, to);
-            TextView value = row(panel, title, selected == USE_DESTINATION_CORNER ? fallback : corners[selected]);
+            String[] options = new String[corners.length + 2];
+            options[0] = getString(R.string.adaptive_use_preset, corners[defaultTransitionCorner(preferences, from, to)]);
+            options[1] = getString(R.string.adaptive_use_destination, corners[adaptiveCorner(preferences, to)]);
+            System.arraycopy(corners, 0, options, 2, corners.length);
+            int selected = adaptiveTransitionCorner(preferences, from, to) - USE_PRESET_CORNER;
+            TextView value = row(panel, title, options[selected]);
             ((View) value.getParent().getParent()).setOnClickListener(v -> {
-                options[0] = fallback;
-                choose(title, options, adaptiveTransitionCorner(preferences, from, to) + 1, index -> {
+                choose(title, options, adaptiveTransitionCorner(preferences, from, to) - USE_PRESET_CORNER, index -> {
                     String key = adaptiveTransitionKey(from, to);
                     SharedPreferences.Editor edit = preferences.edit();
                     if (index == 0) edit.remove(key);
-                    else edit.putInt(key, index - 1);
+                    else edit.putInt(key, index + USE_PRESET_CORNER);
                     edit.apply();
                     value.setText(options[index]);
                 });

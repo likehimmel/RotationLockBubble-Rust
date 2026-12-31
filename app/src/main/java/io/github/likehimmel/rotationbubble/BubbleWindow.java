@@ -1,18 +1,23 @@
 package io.github.likehimmel.rotationbubble;
 
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.app.Dialog;
-import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.graphics.PixelFormat;
+import android.graphics.Rect;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.WindowMetrics;
 
 import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
@@ -67,22 +72,69 @@ final class BubbleWindow extends Dialog {
         boolean square = preferences.getInt(ICON, 0) == 2;
         icon.appearance(preferences, target, displayRotation, holding, windowBlur > 0);
         background.setCornerRadius(params.width * (square ? 0.23f : 0.5f));
-        params.windowAnimations = entranceAnimation(preferences);
+        params.windowAnimations = entranceAnimation(preferences, params);
         window.setAttributes(params);
         if (Build.VERSION.SDK_INT >= 31) window.setBackgroundBlurRadius(windowBlur);
         if (!isShowing()) show();
     }
 
-    private static int entranceAnimation(SharedPreferences preferences) {
+    private int entranceAnimation(SharedPreferences preferences, WindowManager.LayoutParams params) {
         if (number(preferences, BUBBLE_MOTION, 0, SLIDE_BUBBLE) != SLIDE_BUBBLE
                 || !ValueAnimator.areAnimatorsEnabled()) return 0;
+        WindowManager manager = window.getWindowManager();
+        Rect screen;
+        Rect safeArea;
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowMetrics metrics = manager.getCurrentWindowMetrics();
+            screen = metrics.getBounds();
+            Insets insets = metrics.getWindowInsets().getInsetsIgnoringVisibility(params.getFitInsetsTypes());
+            safeArea = new Rect(screen.left + insets.left, screen.top + insets.top,
+                    screen.right - insets.right, screen.bottom - insets.bottom);
+        } else {
+            DisplayMetrics metrics = new DisplayMetrics();
+            manager.getDefaultDisplay().getMetrics(metrics);
+            safeArea = screen = new Rect(0, 0, metrics.widthPixels, metrics.heightPixels);
+        }
+        Rect destination = new Rect();
+        Gravity.apply(params.gravity, params.width, params.height, safeArea, params.x, params.y, destination);
+        Gravity.applyDisplay(params.gravity, safeArea, destination);
+        int cornerGravity = usesAdaptivePosition(preferences) ? params.gravity : Gravity.NO_GRAVITY;
+        int preferred = number(preferences, SLIDE_EDGE, SLIDE_AUTOMATIC, SLIDE_AUTOMATIC);
         // Translate the whole window, including Glass blur, without resizing its touch area.
-        switch (number(preferences, SLIDE_EDGE, SLIDE_FROM_BOTTOM, SLIDE_FROM_RIGHT)) {
+        switch (nearestSlideEdge(screen, destination, cornerGravity, preferred)) {
             case SLIDE_FROM_LEFT: return R.style.BubbleSlideLeft;
             case SLIDE_FROM_TOP: return R.style.BubbleSlideTop;
             case SLIDE_FROM_RIGHT: return R.style.BubbleSlideRight;
             default: return R.style.BubbleSlideBottom;
         }
+    }
+
+    // The distance array uses the persisted edge order: left, bottom, top, right.
+    static int nearestSlideEdge(Rect screen, Rect destination, int cornerGravity, int preferred) {
+        int[] distances = {
+                destination.left - screen.left, screen.bottom - destination.bottom,
+                destination.top - screen.top, screen.right - destination.right
+        };
+        int candidates = (1 << SLIDE_AUTOMATIC) - 1;
+        if (cornerGravity != Gravity.NO_GRAVITY) {
+            int horizontal = (cornerGravity & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.RIGHT
+                    ? SLIDE_FROM_RIGHT : SLIDE_FROM_LEFT;
+            int vertical = (cornerGravity & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.BOTTOM
+                    ? SLIDE_FROM_BOTTOM : SLIDE_FROM_TOP;
+            if (preferred == horizontal || preferred == vertical) return preferred;
+            candidates = (1 << horizontal) | (1 << vertical);
+        }
+        int nearest = SLIDE_FROM_LEFT;
+        int closest = Integer.MAX_VALUE;
+        for (int edge = SLIDE_FROM_LEFT; edge <= SLIDE_FROM_RIGHT; edge++) {
+            if ((candidates & (1 << edge)) == 0) continue;
+            int distance = Math.max(0, distances[edge]);
+            if (distance < closest || (distance == closest && edge == preferred)) {
+                nearest = edge;
+                closest = distance;
+            }
+        }
+        return nearest;
     }
 
     static boolean blurAvailable(WindowManager manager) {

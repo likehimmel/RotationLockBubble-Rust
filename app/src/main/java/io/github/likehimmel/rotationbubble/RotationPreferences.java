@@ -23,6 +23,7 @@ final class RotationPreferences {
     static final int SLIDE_FROM_BOTTOM = 1;
     static final int SLIDE_FROM_TOP = 2;
     static final int SLIDE_FROM_RIGHT = 3;
+    static final int SLIDE_AUTOMATIC = 4;
     static final String THEME = "bubble_theme";
     static final String APP_THEME = "app_theme";
     static final String LANGUAGE = "language";
@@ -38,12 +39,21 @@ final class RotationPreferences {
     static final String POSITION_X = "position_x";
     static final String POSITION_Y = "position_y";
     static final String ADAPTIVE_CORNER_KEY = "adaptive_corner_";
+    static final int USE_PRESET_CORNER = -2;
     static final int USE_DESTINATION_CORNER = -1;
     static final int CUSTOM_POSITION = 9;
     static final int ADAPTIVE_POSITION = 10;
     static final int DEFAULT_POSITION = 5;
     static final int BUBBLE_EDGE_DP = 12;
     private static final int[] DEFAULT_CORNERS = {3, 0, 1, 2}; // D, A, B, C from upright.
+    // Rows are the screen orientation and columns are the tilt. Both use the order
+    // upright, left, upside down, right. Unset pairs follow the destination corner.
+    private static final int[][] DEFAULT_TRANSITION_CORNERS = {
+            {USE_DESTINATION_CORNER, USE_DESTINATION_CORNER, USE_DESTINATION_CORNER, USE_DESTINATION_CORNER},
+            {2, USE_DESTINATION_CORNER, 0, 1},
+            {1, 2, USE_DESTINATION_CORNER, 0},
+            {0, 1, 2, USE_DESTINATION_CORNER}
+    };
     private static final int[] CORNER_GRAVITY = {
             Gravity.TOP | Gravity.LEFT, Gravity.TOP | Gravity.RIGHT,
             Gravity.BOTTOM | Gravity.RIGHT, Gravity.BOTTOM | Gravity.LEFT
@@ -138,7 +148,14 @@ final class RotationPreferences {
     }
 
     static int adaptiveTransitionCorner(SharedPreferences prefs, int from, int to) {
-        return number(prefs, adaptiveTransitionKey(from, to), USE_DESTINATION_CORNER, 3);
+        return number(prefs, adaptiveTransitionKey(from, to), USE_PRESET_CORNER, USE_DESTINATION_CORNER, 3);
+    }
+
+    static int defaultTransitionCorner(SharedPreferences prefs, int from, int to) {
+        int destination = number(prefs, ADAPTIVE_CORNER_KEY + to, USE_DESTINATION_CORNER, 3);
+        if (destination != USE_DESTINATION_CORNER) return destination;
+        int preset = DEFAULT_TRANSITION_CORNERS[from][to];
+        return preset == USE_DESTINATION_CORNER ? DEFAULT_CORNERS[to] : preset;
     }
 
     static int adaptiveTransitionGravity(SharedPreferences prefs, int displayRotation, int tilt,
@@ -146,13 +163,19 @@ final class RotationPreferences {
         int from = Math.floorMod(displayRotation - uprightRotation, 4);
         int to = Math.floorMod(tilt - uprightRotation, 4);
         int corner = from == to ? USE_DESTINATION_CORNER : adaptiveTransitionCorner(prefs, from, to);
-        return CORNER_GRAVITY[corner == USE_DESTINATION_CORNER ? adaptiveCorner(prefs, to) : corner];
+        if (corner == USE_PRESET_CORNER) corner = defaultTransitionCorner(prefs, from, to);
+        else if (corner == USE_DESTINATION_CORNER) corner = adaptiveCorner(prefs, to);
+        return CORNER_GRAVITY[corner];
     }
 
     static int number(SharedPreferences prefs, String key, int fallback, int maximum) {
+        return number(prefs, key, fallback, 0, maximum);
+    }
+
+    private static int number(SharedPreferences prefs, String key, int fallback, int minimum, int maximum) {
         try {
             int value = prefs.getInt(key, fallback);
-            return value >= 0 && value <= maximum ? value : fallback;
+            return value >= minimum && value <= maximum ? value : fallback;
         } catch (ClassCastException oldType) {
             return fallback;
         }

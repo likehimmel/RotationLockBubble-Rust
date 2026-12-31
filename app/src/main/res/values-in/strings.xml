@@ -52,7 +52,7 @@
     <string name="icon_shape">Bentuk ikon</string>
     <string name="icon_motion">Animasi ikon</string>
     <string name="bubble_motion">Animasi tombol</string>
-    <string name="slide_edge">Masuk dari</string>
+    <string name="slide_edge">Preferensi sisi masuk</string>
     <string name="position">Posisi</string>
     <string name="bubble_position">Posisi tombol</string>
     <string name="size">Ukuran tombol</string>
@@ -147,6 +147,7 @@
     <string name="adaptive_from">Dari: %1$s</string>
     <string name="adaptive_to">Ke: %1$s</string>
     <string name="adaptive_use_destination">Ikuti sudut tujuan (%1$s)</string>
+    <string name="adaptive_use_preset">Bawaan (%1$s)</string>
     <string-array name="adaptive_directions">
         <item>Potret normal</item>
         <item>Miring ke kiri</item>
@@ -186,6 +187,7 @@
         <item>Bawah</item>
         <item>Atas</item>
         <item>Kanan</item>
+        <item>Otomatis · tepi terdekat</item>
     </string-array>
     <string-array name="icons">
         <item>Busur</item>

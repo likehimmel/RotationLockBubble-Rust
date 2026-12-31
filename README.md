@@ -12,12 +12,21 @@ Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com
 2. Aktifkan **Layanan rotasi**, izinkan tampil di atas aplikasi, lalu beri izin **Ubah setelan sistem** untuk menyimpan preferensi rotasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
 3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Jika **Putar otomatis** aktif, Android menangani rotasi dan layanan menjeda sensor.
 4. Pilih tema **Solid** atau **Kaca**, lalu atur warna, bentuk ikon, ukuran, posisi, durasi, dan sensitivitas. Buka **Glass effects / Efek Kaca** untuk melihat pratinjau dan mengatur blur, opasitas, serta kedalaman permukaan. Geser kedalaman ke kiri untuk tampilan cekung, ke tengah untuk datar, atau ke kanan untuk cembung. Pencahayaan ini digambar langsung pada permukaan tombol. Blur lintas jendela tersedia pada perangkat Android 12 atau lebih baru yang mendukungnya.
-5. **Bawaan adaptif** memakai pojok kiri atas saat perangkat miring ke kiri dan kanan bawah saat miring ke kanan. Potret terbalik memakai kanan atas dan potret normal memakai kiri bawah. Jaraknya 12 dp dari batas aman layar. Buka **Tampilan tombol → Sudut adaptif** untuk mengatur sudut tujuan. Untuk membedakan 12 perpindahan, buka **Perpindahan orientasi**, pilih orientasi layar saat ini, lalu pilih orientasi yang dituju saat perangkat dimiringkan. Misalnya, atur **Miring ke kanan → Potret normal** dan **Miring ke kiri → Potret normal** secara terpisah. **Ikuti sudut tujuan** mengembalikan perpindahan itu ke pengaturan tujuan.
+5. **Bawaan adaptif** menentukan pojok dari orientasi layar dan arah perangkat dimiringkan. Jaraknya 12 dp dari batas aman layar. Buka **Tampilan tombol → Sudut adaptif → Perpindahan orientasi** untuk mengubah masing-masing dari 12 perpindahan. Pilih **Bawaan** untuk memakai preset atau **Ikuti sudut tujuan** untuk memakai pengaturan orientasi tujuan. Sudut yang Anda setel berlaku lebih dulu daripada preset.
 6. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
 
 Ketuk **Pratinjau tombol** untuk menampilkan bubble sementara di layar pengaturan. Pratinjau memakai pengaturan tampilan yang sama dengan bubble rotasi, termasuk blur Kaca bila didukung perangkat.
 
-Di **Tampilan tombol**, pilih **Statis** atau **Berputar** untuk **Animasi ikon**, serta **Statis**, **Denyut**, atau **Geser masuk** untuk **Animasi tombol**. Bila memakai **Geser masuk**, pilih **Masuk dari** kiri, bawah, atas, atau kanan. Bubble mulai di luar sisi layar yang dipilih dan berhenti di posisi yang sudah diatur. Pratinjau mengikuti pilihan ini dan pengaturan animasi Android.
+Di **Tampilan tombol**, pilih **Statis** atau **Berputar** untuk **Animasi ikon**, serta **Statis**, **Denyut**, atau **Geser masuk** untuk **Animasi tombol**. Geser masuk dimulai dari luar layar di sisi terdekat dengan posisi akhir bubble. Di sudut adaptif, **Preferensi sisi masuk** dipakai jika sisinya berbatasan dengan pojok tujuan. Misalnya, untuk sudut A pilih kiri atau atas. Pratinjau mengikuti pilihan ini dan pengaturan animasi Android.
+
+Preset bawaan berlaku untuk setelan baru. A berarti kiri atas, B kanan atas, C kanan bawah, dan D kiri bawah.
+
+| Orientasi layar | Potret normal | Miring kiri | Potret terbalik | Miring kanan |
+| --- | --- | --- | --- | --- |
+| Potret normal | — | A | B | C |
+| Miring kiri | C | — | A | B |
+| Potret terbalik | B | C | — | A |
+| Miring kanan | A | B | C | — |
 
 Di **Perilaku rotasi**, matikan **Munculkan lagi saat pindah aplikasi** untuk mencegah saran berulang saat HP tetap miring dan Anda membuka aplikasi lain. Saran tetap dapat dipicu dengan memiringkan HP. Opsi ini aktif secara bawaan.
 

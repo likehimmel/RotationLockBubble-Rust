@@ -148,7 +148,7 @@ final class SettingsBackup {
         rules.put(ICON, integerRange(0, 2));
         rules.put(ICON_MOTION, integerRange(0, ROTATE_ICON));
         rules.put(BUBBLE_MOTION, integerRange(0, SLIDE_BUBBLE));
-        rules.put(SLIDE_EDGE, integerRange(SLIDE_FROM_LEFT, SLIDE_FROM_RIGHT));
+        rules.put(SLIDE_EDGE, integerRange(SLIDE_FROM_LEFT, SLIDE_AUTOMATIC));
         rules.put(THEME, integerRange(0, 1));
         rules.put(APP_THEME, integerRange(0, 2));
         rules.put(LANGUAGE, value -> "en".equals(value) || "id".equals(value));
@@ -168,10 +168,11 @@ final class SettingsBackup {
             return false;
         });
         Predicate<Object> corner = integerRange(0, 3);
+        Predicate<Object> transition = integerRange(USE_DESTINATION_CORNER, 3);
         for (int from = 0; from < 4; from++) {
             rules.put(ADAPTIVE_CORNER_KEY + from, corner);
             for (int to = 0; to < 4; to++) {
-                if (to != from) rules.put(adaptiveTransitionKey(from, to), corner);
+                if (to != from) rules.put(adaptiveTransitionKey(from, to), transition);
             }
         }
         return rules;
