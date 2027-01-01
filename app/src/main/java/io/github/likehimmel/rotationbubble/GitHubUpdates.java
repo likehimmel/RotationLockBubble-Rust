@@ -16,6 +16,7 @@ final class GitHubUpdates {
     private static final String REPO = "likehimmel/RotationLockBubble-Rust";
     static final String RELEASES_URL = "https://github.com/" + REPO + "/releases";
     private static final String API_URL = "https://api.github.com/repos/" + REPO + "/releases/latest";
+    private static final String NOTES_URL = "https://raw.githubusercontent.com/" + REPO + "/refs/tags/";
     private static final Pattern VERSION = Pattern.compile("[vV]?[0-9]{1,6}(\\.[0-9]{1,6}){1,2}");
     private static final int MAX_METADATA = 128 * 1024;
     static final long MAX_APK_BYTES = 16 * 1024 * 1024;
@@ -24,14 +25,37 @@ final class GitHubUpdates {
     private GitHubUpdates() {}
 
     static Release latest() throws IOException, JSONException {
-        HttpsURLConnection request = (HttpsURLConnection) new URL(API_URL).openConnection();
+        return parse(readJson(API_URL, false));
+    }
+
+    static String translatedNotes(Release release, String language) throws IOException, JSONException {
+        if (!VERSION.matcher(release.tag).matches() || !AppConfiguration.supportsLanguage(language)
+                || "en".equals(language) || release.notes.isEmpty()) return null;
+        String document = readJson(NOTES_URL + release.tag + "/release-notes.json", true);
+        return document == null ? null : parseTranslation(document, release, language);
+    }
+
+    static String parseTranslation(String document, Release release, String language) throws JSONException {
+        JSONObject json = new JSONObject(document);
+        String original = json.optString("en", "").replace("\r\n", "\n").trim();
+        if (original.isEmpty() || !original.equals(release.notes.replace("\r\n", "\n").trim())) return null;
+        Object value = json.opt(language);
+        if (!(value instanceof String)) return null;
+        String translation = ((String) value).trim();
+        return translation.isEmpty() ? null : translation;
+    }
+
+    private static String readJson(String url, boolean allowMissing) throws IOException {
+        HttpsURLConnection request = (HttpsURLConnection) new URL(url).openConnection();
         request.setConnectTimeout(5000);
         request.setReadTimeout(5000);
         request.setInstanceFollowRedirects(false);
         request.setRequestProperty("Accept", "application/vnd.github+json");
         request.setRequestProperty("User-Agent", "RotationLockBubbleRust/" + BuildConfig.VERSION_NAME);
         try {
-            if (request.getResponseCode() != 200) throw new IOException("GitHub release request failed");
+            int status = request.getResponseCode();
+            if (status == 404 && allowMissing) return null;
+            if (status != 200) throw new IOException("GitHub release request failed");
             StringBuilder response = new StringBuilder();
             char[] buffer = new char[4096];
             try (InputStreamReader reader = new InputStreamReader(request.getInputStream(), StandardCharsets.UTF_8)) {
@@ -41,7 +65,7 @@ final class GitHubUpdates {
                     response.append(buffer, 0, count);
                 }
             }
-            return parse(response.toString());
+            return response.toString();
         } finally {
             request.disconnect();
         }

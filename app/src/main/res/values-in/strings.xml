@@ -234,4 +234,9 @@
         <item>Terang</item>
         <item>Gelap</item>
     </string-array>
+    <string name="translate_release_notes">Terjemahkan</string>
+    <string name="translating_release_notes">Memuat terjemahan…</string>
+    <string name="show_original_release_notes">Tampilkan teks asli</string>
+    <string name="release_translation_missing">Terjemahan untuk versi ini belum tersedia.</string>
+    <string name="release_translation_failed">Terjemahan gagal dimuat. Coba lagi.</string>
 </resources>

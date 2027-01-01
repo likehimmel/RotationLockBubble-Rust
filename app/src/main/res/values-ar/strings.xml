@@ -234,4 +234,9 @@
         <item>فاتح</item>
         <item>داكن</item>
     </string-array>
+    <string name="translate_release_notes">ترجمة</string>
+    <string name="translating_release_notes">جارٍ تحميل الترجمة…</string>
+    <string name="show_original_release_notes">عرض النص الأصلي</string>
+    <string name="release_translation_missing">لا تتوفر ترجمة لهذا الإصدار.</string>
+    <string name="release_translation_failed">تعذّر تحميل الترجمة. حاول مرة أخرى.</string>
 </resources>

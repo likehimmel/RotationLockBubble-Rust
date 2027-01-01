@@ -976,14 +976,17 @@ public final class MainActivity extends Activity {
     private void showCheckResult(GitHubUpdates.Release release, boolean manual) {
         checkingUpdate = false;
         if (isFinishing() || isDestroyed()) return;
-        if (release == null || !GitHubUpdates.isNewer(release.tag, BuildConfig.VERSION_NAME)) {
+        if (release == null) {
             if (manual && resumed) {
-                String message = release == null ? getString(R.string.github_unavailable) : getString(R.string.up_to_date);
-                new AlertDialog.Builder(this).setTitle(getString(R.string.check_update)).setMessage(message)
+                new AlertDialog.Builder(this).setTitle(getString(R.string.check_update)).setMessage(R.string.github_unavailable)
                         .setPositiveButton(getString(R.string.close), null)
                         .setNeutralButton(getString(R.string.github_releases), (dialog, which) -> openRelease(GitHubUpdates.RELEASES_URL + "/latest"))
                         .show();
             }
+            return;
+        }
+        if (!GitHubUpdates.isNewer(release.tag, BuildConfig.VERSION_NAME)) {
+            if (manual && resumed) showReleaseNotes(release, false);
             return;
         }
         if (!manual && !preferences.getBoolean(UPDATE_PROMPTS, true)) return;
@@ -995,10 +998,17 @@ public final class MainActivity extends Activity {
     }
 
     private void showUpdate(GitHubUpdates.Release release) {
+        showReleaseNotes(release, true);
+    }
+
+    private void showReleaseNotes(GitHubUpdates.Release release, boolean updateAvailable) {
         LinearLayout panel = column();
         panel.setPadding(dp(22), dp(8), dp(22), 0);
+        if (!updateAvailable) add(panel, text(getString(R.string.up_to_date), 14, muted, false), 8);
         TextView print = text(release.notes.isEmpty() ? getString(R.string.read_release_notes) : release.notes,
                 14, ink, false);
+        print.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        print.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
         ScrollView notes = new ScrollView(this);
         notes.addView(print);
         int maxHeight = Math.min(dp(280), getResources().getDisplayMetrics().heightPixels / 3);
@@ -1009,16 +1019,74 @@ public final class MainActivity extends Activity {
             }
         });
         panel.addView(notes, new LinearLayout.LayoutParams(-1, -2));
-        CheckBox suppress = new CheckBox(this);
-        suppress.setText(getString(R.string.hide_update_prompts));
-        add(panel, suppress, 8);
-        new AlertDialog.Builder(this).setTitle(getString(R.string.update_available, release.tag))
-                .setView(panel)
-                .setNegativeButton(getString(R.string.later), (dialog, which) -> {
-                    if (suppress.isChecked()) preferences.edit().putBoolean(UPDATE_PROMPTS, false).apply();
-                })
-                .setPositiveButton(R.string.update_now, (dialog, which) -> requestUpdateInstall(release))
-                .show();
+        AlertDialog.Builder builder = new AlertDialog.Builder(this)
+                .setTitle(getString(updateAvailable ? R.string.update_available : R.string.version_current, release.tag))
+                .setView(panel);
+        String language = AppConfiguration.language(preferences);
+        Button translate = null;
+        if (!"en".equals(language) && !release.notes.isEmpty()) {
+            translate = new Button(this);
+            translate.setText(R.string.translate_release_notes);
+            add(panel, translate, 4);
+        }
+        if (updateAvailable) {
+            CheckBox suppress = new CheckBox(this);
+            suppress.setText(R.string.hide_update_prompts);
+            add(panel, suppress, 8);
+            builder.setNegativeButton(R.string.later, (dialog, which) -> {
+                if (suppress.isChecked()) preferences.edit().putBoolean(UPDATE_PROMPTS, false).apply();
+            });
+            builder.setPositiveButton(R.string.update_now, (dialog, which) -> requestUpdateInstall(release));
+        } else {
+            builder.setNeutralButton(R.string.github_releases,
+                    (dialog, which) -> openRelease(GitHubUpdates.RELEASES_URL + "/tag/" + release.tag));
+            builder.setPositiveButton(R.string.close, null);
+        }
+        AlertDialog dialog = builder.show();
+        if (translate != null) bindNotesTranslation(dialog, translate, notes, print, release, language);
+    }
+
+    private void bindNotesTranslation(AlertDialog dialog, Button button, ScrollView notes, TextView print,
+                                      GitHubUpdates.Release release, String language) {
+        button.setOnClickListener(view -> {
+            button.setEnabled(false);
+            button.setText(R.string.translating_release_notes);
+            new Thread(() -> {
+                String translated = null;
+                int error = R.string.release_translation_missing;
+                try {
+                    translated = GitHubUpdates.translatedNotes(release, language);
+                } catch (IOException | org.json.JSONException unavailable) {
+                    error = R.string.release_translation_failed;
+                }
+                String result = translated;
+                int message = error;
+                runOnUiThread(() -> {
+                    if (!dialog.isShowing() || isFinishing() || isDestroyed()) return;
+                    button.setEnabled(true);
+                    if (result == null) {
+                        button.setText(R.string.translate_release_notes);
+                        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    print.setText(result);
+                    notes.scrollTo(0, 0);
+                    button.setText(R.string.show_original_release_notes);
+                    button.setOnClickListener(new View.OnClickListener() {
+                        private boolean showingTranslation = true;
+
+                        @Override
+                        public void onClick(View view) {
+                            showingTranslation = !showingTranslation;
+                            print.setText(showingTranslation ? result : release.notes);
+                            notes.scrollTo(0, 0);
+                            button.setText(showingTranslation
+                                    ? R.string.show_original_release_notes : R.string.translate_release_notes);
+                        }
+                    });
+                });
+            }, "rotation-release-notes").start();
+        });
     }
 
     private void requestUpdateInstall(GitHubUpdates.Release release) {

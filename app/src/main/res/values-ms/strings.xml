@@ -234,4 +234,9 @@
         <item>Cerah</item>
         <item>Gelap</item>
     </string-array>
+    <string name="translate_release_notes">Terjemah</string>
+    <string name="translating_release_notes">Memuatkan terjemahan…</string>
+    <string name="show_original_release_notes">Tunjukkan teks asal</string>
+    <string name="release_translation_missing">Terjemahan untuk keluaran ini tidak tersedia.</string>
+    <string name="release_translation_failed">Terjemahan gagal dimuatkan. Cuba lagi.</string>
 </resources>

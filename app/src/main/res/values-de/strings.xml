@@ -234,4 +234,9 @@
         <item>Hell</item>
         <item>Dunkel</item>
     </string-array>
+    <string name="translate_release_notes">Übersetzen</string>
+    <string name="translating_release_notes">Übersetzung wird geladen…</string>
+    <string name="show_original_release_notes">Original anzeigen</string>
+    <string name="release_translation_missing">Für diese Version ist keine Übersetzung verfügbar.</string>
+    <string name="release_translation_failed">Die Übersetzung konnte nicht geladen werden. Versuche es erneut.</string>
 </resources>

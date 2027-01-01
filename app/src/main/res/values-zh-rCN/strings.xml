@@ -234,4 +234,9 @@
         <item>浅色</item>
         <item>深色</item>
     </string-array>
+    <string name="translate_release_notes">翻译</string>
+    <string name="translating_release_notes">正在加载翻译…</string>
+    <string name="show_original_release_notes">显示原文</string>
+    <string name="release_translation_missing">此版本暂无翻译。</string>
+    <string name="release_translation_failed">无法加载翻译。请重试。</string>
 </resources>

@@ -34,7 +34,7 @@ In **Rotation behavior → Bubble rotation scope**, choose **Current app only** 
 
 ## Language and theme
 
-English is the default for new installations. Open **App appearance → Language** to choose English, Indonesian, German, Simplified Chinese, Japanese, Malay (Malaysia), Arabic, or Russian. Your selection applies to settings, dialogs, and service notifications. Arabic uses a right-to-left interface. Release notes in the update dialog use the English text published on GitHub.
+English is the default for new installations. Open **App appearance → Language** to choose English, Indonesian, German, Simplified Chinese, Japanese, Malay (Malaysia), Arabic, or Russian. Your selection applies to settings, dialogs, and service notifications. Arabic uses a right-to-left interface.
 
 On the same screen, **App theme** offers **System default**, **Light**, and **Dark** for app screens and dialogs. Customize the bubble in **Bubble appearance**.
 
@@ -57,6 +57,8 @@ On POCO and HyperOS, allow **Background autostart** in **Settings → Apps → P
 ## Updates
 
 Open **Check for updates** to look for the latest public GitHub release. The app can also check on launch and show the version and release notes. Choose **Update now** to download the APK within the app or **Later** to postpone. You can re-enable automatic prompts in **Check for updates** at any time.
+
+Release notes open in English. When the app uses another language, tap **Translate** to load the translation for that release, then tap **Show original** to return to English. **Check now** also shows the latest notes when the app is up to date.
 
 Install the APK over the existing app so Android keeps its data. After an update, the rotation service tries to resume if it was enabled. If Android delays startup, the app tries again when opened. If Android revokes display-over-apps or system-settings permission, the app shows which permission to restore in Android Settings. Play Protect may recommend a scan for each version installed outside Google Play. [Play Protect guidance for developers](https://developers.google.com/android/play-protect/warning-dev-guidance)
 
@@ -81,6 +83,8 @@ cargo test --locked --manifest-path rust/Cargo.toml
 ```
 
 On Windows, use `gradlew.bat`. For a release APK, run `:app:assembleRelease` and sign it with the existing release key to support in-place updates.
+
+Before tagging a release, update `release-notes.json` with the English GitHub release body in `en` and its translations under `id`, `de`, `zh-CN`, `ja`, `ms`, `ar`, and `ru`. The updater reads this file from the matching tag when the user taps **Translate**. If a translation is missing or its English source differs from the GitHub release body, the updater keeps displaying the original notes.
 
 ## RTK for Codex
 

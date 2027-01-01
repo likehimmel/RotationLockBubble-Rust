@@ -245,4 +245,9 @@
         <item>Light</item>
         <item>Dark</item>
     </string-array>
+    <string name="translate_release_notes">Translate</string>
+    <string name="translating_release_notes">Translating…</string>
+    <string name="show_original_release_notes">Show original</string>
+    <string name="release_translation_missing">A translation is unavailable for this release.</string>
+    <string name="release_translation_failed">Could not load the translation. Try again.</string>
 </resources>

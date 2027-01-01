@@ -234,4 +234,9 @@
         <item>ライト</item>
         <item>ダーク</item>
     </string-array>
+    <string name="translate_release_notes">翻訳</string>
+    <string name="translating_release_notes">翻訳を読み込んでいます…</string>
+    <string name="show_original_release_notes">原文を表示</string>
+    <string name="release_translation_missing">このリリースの翻訳はありません。</string>
+    <string name="release_translation_failed">翻訳を読み込めませんでした。もう一度お試しください。</string>
 </resources>

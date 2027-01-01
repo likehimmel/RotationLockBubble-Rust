@@ -234,4 +234,9 @@
         <item>Светлая</item>
         <item>Тёмная</item>
     </string-array>
+    <string name="translate_release_notes">Перевести</string>
+    <string name="translating_release_notes">Загрузка перевода…</string>
+    <string name="show_original_release_notes">Показать оригинал</string>
+    <string name="release_translation_missing">Перевод для этого релиза недоступен.</string>
+    <string name="release_translation_failed">Не удалось загрузить перевод. Попробуйте ещё раз.</string>
 </resources>
