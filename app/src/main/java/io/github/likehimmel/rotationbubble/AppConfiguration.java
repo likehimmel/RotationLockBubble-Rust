@@ -5,11 +5,18 @@ import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.LocaleList;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 import static io.github.likehimmel.rotationbubble.RotationPreferences.*;
 
 final class AppConfiguration {
+    // Keep this order aligned with R.array.languages.
+    private static final List<String> LANGUAGES =
+            Arrays.asList("en", "id", "de", "zh-CN", "ja", "ms", "ar", "ru");
+    private static final String DEFAULT_LANGUAGE = "en";
+
     private AppConfiguration() {}
 
     static Context localized(Context base, SharedPreferences preferences, boolean applyTheme) {
@@ -28,6 +35,19 @@ final class AppConfiguration {
     }
 
     static String language(SharedPreferences preferences) {
-        return "id".equals(preferences.getString(LANGUAGE, "en")) ? "id" : "en";
+        String language = preferences.getString(LANGUAGE, DEFAULT_LANGUAGE);
+        return supportsLanguage(language) ? language : DEFAULT_LANGUAGE;
+    }
+
+    static boolean supportsLanguage(Object value) {
+        return value instanceof String && LANGUAGES.contains(value);
+    }
+
+    static int languageIndex(SharedPreferences preferences) {
+        return LANGUAGES.indexOf(language(preferences));
+    }
+
+    static String languageAt(int index) {
+        return LANGUAGES.get(index);
     }
 }

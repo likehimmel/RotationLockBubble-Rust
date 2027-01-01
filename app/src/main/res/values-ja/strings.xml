@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_rules">アプリごとの回転ルール</string>
+    <string name="usage_access_explanation">使用状況へのアクセスで現在のアプリを識別し、対応する回転ルールを選びます。Android がゲームと認識したアプリは既定で一時停止します。サービスが有効で、画面がロック解除され、アプリごとのルールが有効な場合に監視します。使用履歴は保存されません。</string>
+    <string name="stop">停止</string>
+    <string name="rotate">画面を回転</string>
+    <string name="notification_channel">画面回転の制御</string>
+    <string name="notification_text">画面回転を監視中</string>
+    <string name="service_active">オン</string>
+    <string name="service_inactive">オフ</string>
+    <string name="service_enabling">有効にしています…</string>
+    <string name="service_paused">監視を一時停止しました</string>
+    <string name="service_missing_permissions">Android の権限が必要です</string>
+    <string name="bubble_size">サイズ · %1$d dp</string>
+    <string name="no_sensor">向きセンサーを利用できません。</string>
+    <string name="settings_unavailable">この端末では該当する設定画面を開けません。</string>
+    <string name="rotation_permission">システム設定の変更を許可</string>
+    <string name="rotation_permission_explanation">自動回転がオフのときに、選択した向きを保存するための権限です。全画面表示の向きは引き続きアプリが制御できます。</string>
+    <string name="rotation_write_failed">Android が画面の向きを変更できませんでした。システム設定の変更権限を確認してください。</string>
+    <string name="app_controls_rotation">このアプリは画面の向きを固定しています。アプリの全画面表示の操作をお試しください。</string>
+    <string name="orientation_held">画面の向きを固定しました。鍵のアイコンをタップすると解除できます。</string>
+    <string name="release_orientation">向きの固定を解除</string>
+    <string name="start_failed">サービスを開始できませんでした。アプリを開き直して、もう一度お試しください。</string>
+    <string name="rotation_control">画面回転の制御</string>
+    <string name="updates">アップデート</string>
+    <string name="settings_backup">設定のバックアップ</string>
+    <string name="settings_export">設定をエクスポート</string>
+    <string name="settings_export_summary">アプリの設定とアプリごとのルールを JSON ファイルに保存します。</string>
+    <string name="settings_import">設定をインポート</string>
+    <string name="settings_import_summary">バックアップファイルから設定を復元します。</string>
+    <string name="settings_import_confirm">現在のアプリ設定とアプリごとのルールをこのバックアップで置き換えますか？</string>
+    <string name="settings_export_success">設定をエクスポートしました。</string>
+    <string name="settings_import_success">設定をインポートしました。</string>
+    <string name="settings_invalid_backup">バックアップファイルが無効か、対応していない形式です。</string>
+    <string name="settings_export_failed">設定のバックアップを保存できませんでした。</string>
+    <string name="settings_import_failed">設定のバックアップを読み込めませんでした。</string>
+    <string name="settings_picker_unavailable">Android がファイル選択画面を開けませんでした。</string>
+    <string name="check_update">アップデートを確認</string>
+    <string name="version_current">バージョン %1$s</string>
+    <string name="rotation_service">回転サービス</string>
+    <string name="grant_overlay">他のアプリの上に表示を許可</string>
+    <string name="later">後で</string>
+    <string name="open_settings">設定を開く</string>
+    <string name="bubble_preview">バブルのプレビュー</string>
+    <string name="bubble_preview_summary">タップまたは長押しして、表示位置を確認します。</string>
+    <string name="bubble_appearance">バブルの外観</string>
+    <string name="bubble_theme">バブルのスタイル</string>
+    <string name="glass_effects">ガラス効果</string>
+    <string name="glass_effects_summary">ぼかし、表面の立体感、不透明度</string>
+    <string name="bubble_color">バブルの色</string>
+    <string name="icon_color">アイコンの色</string>
+    <string name="icon_shape">アイコンの形</string>
+    <string name="icon_motion">アイコンのアニメーション</string>
+    <string name="bubble_motion">バブル表示時のアニメーション</string>
+    <string name="bubble_slide_out">スライドして消える</string>
+    <string name="bubble_slide_out_summary">閉じるときにバブルを画面の外へスライドさせます。</string>
+    <string name="slide_edge">スライドする辺</string>
+    <string name="position">位置</string>
+    <string name="bubble_position">バブルの位置</string>
+    <string name="size">バブルのサイズ</string>
+    <string name="glass_blur">背景のぼかし</string>
+    <string name="glass_tint">色の不透明度</string>
+    <string name="cancel">キャンセル</string>
+    <string name="save">保存</string>
+    <string name="position_horizontal">左から右</string>
+    <string name="position_vertical">上から下</string>
+    <string name="position_custom">カスタム位置</string>
+    <string name="rotation_behavior">回転の動作</string>
+    <string name="rotation_scope">バブルによる回転の適用範囲</string>
+    <string name="rotation_scope_usage_explanation">回転したアプリを離れたことを検知するには、使用状況へのアクセスを許可してください。離れると以前の回転設定に戻ります。</string>
+    <string name="rotation_scope_needs_usage">現在のアプリだけを回転するには、適用範囲の設定で使用状況へのアクセスを許可してください。</string>
+    <string name="rotation_scope_app_unavailable">現在のアプリを識別できませんでした。アプリを開き直して、もう一度お試しください。</string>
+    <string-array name="rotation_scopes">
+        <item>アプリを切り替えても保持</item>
+        <item>現在のアプリのみ</item>
+    </string-array>
+    <string name="suggest_on_app_change">アプリ切り替え時に再提案</string>
+    <string name="suggest_on_app_change_summary">端末を傾けたままアプリを切り替えると、再びバブルが表示されます。</string>
+    <string name="auto_portrait">自動で縦向きに戻す</string>
+    <string name="auto_portrait_summary">横向きで使用した後に端末を縦に持つと、画面が縦向きに戻ります。</string>
+    <string name="portrait_after_lock">ロック後に縦向きに戻す</string>
+    <string name="portrait_after_lock_summary">端末のロックを解除すると、縦向きに戻ります。</string>
+    <string name="sensitivity">感度</string>
+    <string name="duration">バブルの表示時間</string>
+    <string name="tap_vibration">タップ時に振動</string>
+    <string name="behind_keyboard">キーボードの背面に表示</string>
+    <string name="behind_keyboard_summary">入力中はキーボードがバブルに重なることがあります。</string>
+    <string name="per_app_rules">アプリごとのルール</string>
+    <string name="enable_app_rules">アプリごとのルールを使う</string>
+    <string name="enable_app_rules_summary">ゲームでは既定で一時停止します。使用中のアプリを識別するには、使用状況へのアクセスを許可してください。</string>
+    <string name="open_usage_access">使用状況へのアクセス設定を開く</string>
+    <string name="choose_apps">アプリを選択</string>
+    <string name="choose_apps_summary">回転の提案、自動回転、縦向き、横向き、一時停止</string>
+    <string name="configure_first">そのまま設定</string>
+    <string name="service">サービス</string>
+    <string name="start_after_restart">再起動後に開始</string>
+    <string name="start_after_restart_summary">回転サービスがオンの場合、再起動後に最初のロック解除で再開します。</string>
+    <string name="background_running">バックグラウンド動作</string>
+    <string name="background_running_summary">再起動時や最近使用したアプリを消去するときの設定です。</string>
+    <string name="background_hyperos">再起動後に開始するには、設定 → アプリ → 権限 → バックグラウンド自動起動で Rotation Lock Bubble Rust を許可します。HyperOS がアプリを制限する場合は、バッテリーモードを「制限なし」に設定します。\n\n最近のアプリをすべて消去しても動作させたい場合は、セキュリティ → 設定 → スピードブースト → アプリをロックで、このアプリをロックします。</string>
+    <string name="background_android">バックグラウンド動作が制限されている場合は、アプリのバッテリー設定を開いて許可してください。一部の端末では、最近使用したアプリを消去するときも動作を続けるようにアプリをロックできます。</string>
+    <string name="background_restricted">現在、Android がこのアプリのバックグラウンド動作を制限しています。</string>
+    <string name="show_monitoring">回転の監視通知を表示</string>
+    <string name="show_monitoring_summary">Android の通知設定で表示を切り替えます。</string>
+    <string name="stop_shortcut">通知に停止ボタンを表示</string>
+    <string name="show_update_prompt">アップデートの案内を表示</string>
+    <string name="show_update_prompt_summary">アプリを開くときに GitHub を確認します。</string>
+    <string name="github_releases">GitHub のリリース</string>
+    <string name="close">閉じる</string>
+    <string name="check_now">今すぐ確認</string>
+    <string name="checking_github">すでに GitHub を確認しています…</string>
+    <string name="checking_releases">GitHub のリリースを確認しています…</string>
+    <string name="github_unavailable">GitHub に接続できませんでした。</string>
+    <string name="up_to_date">アプリは最新です。</string>
+    <string name="read_release_notes">GitHub でリリースノートを確認してください。</string>
+    <string name="hide_update_prompts">アップデートを自動で案内しない</string>
+    <string name="update_available">アップデート %1$s</string>
+    <string name="update_now">今すぐ更新</string>
+    <string name="hold_orientation_fallback">アプリに拒否されたときに向きを固定</string>
+    <string name="hold_orientation_summary">アプリが選択した向きを上書きすると、鍵のアイコンを表示します。タップするとアプリに制御を戻します。</string>
+    <string name="update_install_permission">このアプリからの更新を許可</string>
+    <string name="update_install_permission_summary">Android の設定で、このアプリをインストール元として許可してください。更新の確認画面が Android に表示されます。</string>
+    <string name="update_downloading">アップデートをダウンロードしています…</string>
+    <string name="update_downloading_summary">GitHub から APK をダウンロードして検証しています。</string>
+    <string name="update_download_failed">アップデートをダウンロードまたは検証できませんでした。もう一度アップデートを確認してください。</string>
+    <string name="update_install_failed">Android がアップデートをインストールできませんでした。アップデートを確認して再試行してください。</string>
+    <string name="search_apps">アプリを検索</string>
+    <string name="app_rules_title">アプリのルール</string>
+    <string name="done">完了</string>
+    <string name="invalid_hex">16 進数を 6 桁入力してください</string>
+    <string name="mode_bubble">回転の提案</string>
+    <string name="mode_auto">自動回転</string>
+    <string name="mode_portrait">縦向き</string>
+    <string name="mode_landscape">横向き</string>
+    <string name="mode_pause">一時停止</string>
+    <string name="default_app_rule">既定 · %1$s</string>
+    <string name="default_game_rule">既定 · %1$s（ゲーム）</string>
+    <string name="app_appearance">アプリの外観</string>
+    <string name="app_theme">アプリのテーマ</string>
+    <string name="app_language">言語</string>
+    <string name="glass_live_preview">ライブプレビュー</string>
+    <string name="glass_preview_hint">保存するとガラスのスタイルが適用されます。</string>
+    <string name="glass_blur_hint">バブルの背後をぼかすには、Android 12 以降で対応している端末が必要です。</string>
+    <string name="glass_blur_unavailable">この端末では現在、背景のぼかしを利用できません。</string>
+    <string name="glass_depth">表面の立体感</string>
+    <string name="glass_depth_hint">ボタンの表面に陰影を付けます。</string>
+    <string name="glass_flat">平面</string>
+    <string name="glass_convex">凸面 · %1$d%%</string>
+    <string name="glass_concave">凹面 · %1$d%%</string>
+    <string name="effect_dp">%1$s · %2$d dp</string>
+    <string name="effect_percent">%1$s · %2$d%%</string>
+    <string name="adaptive_corners_title">自動配置する角</string>
+    <string name="adaptive_corners_summary">「自動配置（既定）」を選んだときに、回転先や向きの切り替えごとに角を指定します。</string>
+    <string name="adaptive_transitions">向きの切り替え</string>
+    <string name="adaptive_transitions_summary">画面の向きと端末を傾ける方向の組み合わせごとに角を指定します。</string>
+    <string name="adaptive_choose_origin">現在の画面の向きを選択</string>
+    <string name="adaptive_from">切り替え元：%1$s</string>
+    <string name="adaptive_to">切り替え先：%1$s</string>
+    <string name="adaptive_use_destination">回転先の角を使う（%1$s）</string>
+    <string name="adaptive_use_preset">既定（%1$s）</string>
+    <string-array name="adaptive_directions">
+        <item>縦向き</item>
+        <item>左に傾ける</item>
+        <item>逆さの縦向き</item>
+        <item>右に傾ける</item>
+    </string-array>
+    <string-array name="adaptive_corners">
+        <item>A · 左上</item>
+        <item>B · 右上</item>
+        <item>C · 右下</item>
+        <item>D · 左下</item>
+    </string-array>
+    <string-array name="positions">
+        <item>左上</item>
+        <item>上中央</item>
+        <item>右上</item>
+        <item>左中央</item>
+        <item>中央</item>
+        <item>右中央</item>
+        <item>左下</item>
+        <item>下中央</item>
+        <item>右下</item>
+        <item>カスタム位置</item>
+        <item>自動配置（既定）</item>
+    </string-array>
+    <string-array name="icon_motion_styles">
+        <item>静止</item>
+        <item>回転</item>
+    </string-array>
+    <string-array name="bubble_motion_styles">
+        <item>静止</item>
+        <item>パルス</item>
+        <item>スライドして表示</item>
+    </string-array>
+    <string-array name="slide_edges">
+        <item>左</item>
+        <item>下</item>
+        <item>上</item>
+        <item>右</item>
+        <item>自動 · 最も近い辺</item>
+    </string-array>
+    <string-array name="icons">
+        <item>矢印</item>
+        <item>スマートフォン</item>
+        <item>角丸の四角形</item>
+    </string-array>
+    <string-array name="bubble_styles">
+        <item>単色</item>
+        <item>ガラス</item>
+    </string-array>
+    <string-array name="sensitivity_levels">
+        <item>低</item>
+        <item>中</item>
+        <item>高</item>
+    </string-array>
+    <string-array name="durations">
+        <item>2 秒</item>
+        <item>3 秒</item>
+        <item>5 秒</item>
+        <item>8 秒</item>
+        <item>10 秒</item>
+        <item>向きが変わるまで</item>
+    </string-array>
+    <string-array name="palette_names">
+        <item>藍色</item>
+        <item>白</item>
+        <item>チャコール</item>
+        <item>青緑</item>
+        <item>コーラル</item>
+        <item>黄</item>
+        <item>16 進数の色…</item>
+    </string-array>
+    <string-array name="app_themes">
+        <item>システム設定に従う</item>
+        <item>ライト</item>
+        <item>ダーク</item>
+    </string-array>
+</resources>

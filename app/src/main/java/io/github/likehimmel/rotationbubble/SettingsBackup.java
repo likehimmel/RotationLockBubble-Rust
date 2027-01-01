@@ -152,7 +152,7 @@ final class SettingsBackup {
         rules.put(SLIDE_EDGE, integerRange(SLIDE_FROM_LEFT, SLIDE_AUTOMATIC));
         rules.put(THEME, integerRange(0, 1));
         rules.put(APP_THEME, integerRange(0, 2));
-        rules.put(LANGUAGE, value -> "en".equals(value) || "id".equals(value));
+        rules.put(LANGUAGE, AppConfiguration::supportsLanguage);
         rules.put(GLASS_BLUR, integerRange(0, 40));
         rules.put(GLASS_DEPTH, integerRange(-100, 100));
         rules.put(GLASS_TINT, integerRange(0, 100));

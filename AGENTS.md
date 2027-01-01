@@ -1,5 +1,5 @@
 @RTK.md
 
-## Pembaruan GitHub
+## GitHub updates
 
-Sinkronkan perubahan kode sumber dan dokumentasi ke repo GitHub setelah diverifikasi. Untuk setiap versi aplikasi yang siap dibagikan, terbitkan tag dan GitHub Release dengan catatan perubahan serta APK bertanda tangan. Laporkan hasil build dan pengujian sesuai pemeriksaan yang sudah dijalankan.
+Sync verified source and documentation changes to GitHub. For each version ready to share, publish a tag and a GitHub Release with English release notes and a signed APK. Report the build and test results based on the checks you ran.

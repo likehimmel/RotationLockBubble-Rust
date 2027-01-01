@@ -692,12 +692,12 @@ public final class MainActivity extends Activity {
                     recreate();
                 }));
         String[] languages = getResources().getStringArray(R.array.languages);
-        int language = AppConfiguration.language(preferences).equals("id") ? 1 : 0;
+        int language = AppConfiguration.languageIndex(preferences);
         TextView languageValue = row(app, getString(R.string.app_language), languages[language]);
         ((View) languageValue.getParent().getParent()).setOnClickListener(v ->
                 choose(getString(R.string.app_language), languages, language, index -> {
                     if (index == language) return;
-                    preferences.edit().putString(LANGUAGE, index == 1 ? "id" : "en").apply();
+                    preferences.edit().putString(LANGUAGE, AppConfiguration.languageAt(index)).apply();
                     recreate();
                 }));
     }
@@ -738,6 +738,8 @@ public final class MainActivity extends Activity {
     private SeekBar coordinateSlider(LinearLayout panel, String label, float fraction) {
         add(panel, text(label, 14, ink, false), 9);
         SeekBar slider = new SeekBar(this);
+        // Screen coordinates increase from the left, including in right-to-left languages.
+        slider.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         slider.setMax(100);
         slider.setProgress(Math.round(fraction * 100));
         slider.setContentDescription(label);
@@ -1289,7 +1291,9 @@ public final class MainActivity extends Activity {
         TextView value = text(detail, 13, muted, false);
         add(words, value, 3);
         row.addView(words, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView next = text("›", 25, accent, false);
+        String chevron = getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                ? "‹" : "›";
+        TextView next = text(chevron, 25, accent, false);
         next.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         row.addView(next);
         android.util.TypedValue ripple = new android.util.TypedValue();

@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_rules">Drehregeln pro App</string>
+    <string name="usage_access_explanation">Der Nutzungszugriff erkennt die aktive App und wählt ihre Drehregel aus. Von Android erkannte Spiele werden standardmäßig pausiert. Die Überwachung läuft bei aktivem Dienst, entsperrtem Bildschirm und eingeschalteten App-Regeln. Der Nutzungsverlauf wird nicht gespeichert.</string>
+    <string name="stop">Beenden</string>
+    <string name="rotate">Bildschirm drehen</string>
+    <string name="notification_channel">Drehsteuerung</string>
+    <string name="notification_text">Drehüberwachung aktiv</string>
+    <string name="service_active">Ein</string>
+    <string name="service_inactive">Aus</string>
+    <string name="service_enabling">Wird aktiviert…</string>
+    <string name="service_paused">Überwachung pausiert</string>
+    <string name="service_missing_permissions">Android-Berechtigung erforderlich</string>
+    <string name="bubble_size">Größe · %1$d dp</string>
+    <string name="no_sensor">Kein Ausrichtungssensor verfügbar.</string>
+    <string name="settings_unavailable">Diese Einstellungsseite ist auf deinem Gerät nicht verfügbar.</string>
+    <string name="rotation_permission">Änderung von Systemeinstellungen erlauben</string>
+    <string name="rotation_permission_explanation">Mit dieser Berechtigung wird deine Auswahl gespeichert, wenn die automatische Drehung ausgeschaltet ist. Apps können ihre Ausrichtung im Vollbild weiterhin selbst steuern.</string>
+    <string name="rotation_write_failed">Android konnte die Ausrichtung nicht ändern. Prüfe die Berechtigung zum Ändern von Systemeinstellungen.</string>
+    <string name="app_controls_rotation">Diese App legt ihre Ausrichtung fest. Verwende ihre Vollbildsteuerung.</string>
+    <string name="orientation_held">Ausrichtung fixiert. Tippe auf das Schloss, um sie freizugeben.</string>
+    <string name="release_orientation">Ausrichtung freigeben</string>
+    <string name="start_failed">Der Dienst konnte nicht starten. Öffne die App erneut und versuche es noch einmal.</string>
+    <string name="rotation_control">Drehsteuerung</string>
+    <string name="updates">Updates</string>
+    <string name="settings_backup">Sicherung der Einstellungen</string>
+    <string name="settings_export">Einstellungen exportieren</string>
+    <string name="settings_export_summary">Speichere deine App-Einstellungen und App-Regeln in einer JSON-Datei.</string>
+    <string name="settings_import">Einstellungen importieren</string>
+    <string name="settings_import_summary">Stelle Einstellungen aus einer Sicherungsdatei wieder her.</string>
+    <string name="settings_import_confirm">Aktuelle App-Einstellungen und App-Regeln durch diese Sicherung ersetzen?</string>
+    <string name="settings_export_success">Einstellungen exportiert.</string>
+    <string name="settings_import_success">Einstellungen importiert.</string>
+    <string name="settings_invalid_backup">Die Sicherungsdatei ist ungültig oder wird nicht unterstützt.</string>
+    <string name="settings_export_failed">Sicherung der Einstellungen konnte nicht gespeichert werden.</string>
+    <string name="settings_import_failed">Sicherung der Einstellungen konnte nicht gelesen werden.</string>
+    <string name="settings_picker_unavailable">Android konnte die Dateiauswahl nicht öffnen.</string>
+    <string name="check_update">Nach Updates suchen</string>
+    <string name="version_current">Version %1$s</string>
+    <string name="rotation_service">Drehdienst</string>
+    <string name="grant_overlay">Anzeige über anderen Apps erlauben</string>
+    <string name="later">Später</string>
+    <string name="open_settings">Einstellungen öffnen</string>
+    <string name="bubble_preview">Blasenvorschau</string>
+    <string name="bubble_preview_summary">Tippe oder halte gedrückt, um die Position zu sehen.</string>
+    <string name="bubble_appearance">Blasendesign</string>
+    <string name="bubble_theme">Blasenstil</string>
+    <string name="glass_effects">Glaseffekte</string>
+    <string name="glass_effects_summary">Unschärfe, Oberflächentiefe und Deckkraft</string>
+    <string name="bubble_color">Blasenfarbe</string>
+    <string name="icon_color">Symbolfarbe</string>
+    <string name="icon_shape">Symbolform</string>
+    <string name="icon_motion">Symbolanimation</string>
+    <string name="bubble_motion">Eingangsanimation der Blase</string>
+    <string name="bubble_slide_out">Hinausgleiten</string>
+    <string name="bubble_slide_out_summary">Lass die Blase beim Schließen aus dem Bildschirm gleiten.</string>
+    <string name="slide_edge">Bevorzugter Gleit­rand</string>
+    <string name="position">Position</string>
+    <string name="bubble_position">Blasenposition</string>
+    <string name="size">Blasengröße</string>
+    <string name="glass_blur">Hintergrundunschärfe</string>
+    <string name="glass_tint">Deckkraft der Tönung</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="save">Speichern</string>
+    <string name="position_horizontal">Von links nach rechts</string>
+    <string name="position_vertical">Von oben nach unten</string>
+    <string name="position_custom">Benutzerdefinierte Position</string>
+    <string name="rotation_behavior">Drehverhalten</string>
+    <string name="rotation_scope">Geltungsbereich der Drehung</string>
+    <string name="rotation_scope_usage_explanation">Erlaube den Nutzungszugriff, damit die App erkennt, wenn du die gedrehte App verlässt. Dann stellt sie die vorherige Drehpräferenz wieder her.</string>
+    <string name="rotation_scope_needs_usage">Erlaube unter Geltungsbereich der Drehung den Nutzungszugriff, um nur die aktuelle App zu drehen.</string>
+    <string name="rotation_scope_app_unavailable">Die aktuelle App konnte nicht erkannt werden. Öffne sie erneut und versuche es noch einmal.</string>
+    <string-array name="rotation_scopes">
+        <item>Beim App-Wechsel beibehalten</item>
+        <item>Nur aktuelle App</item>
+    </string-array>
+    <string name="suggest_on_app_change">Beim App-Wechsel erneut vorschlagen</string>
+    <string name="suggest_on_app_change_summary">Zeige beim App-Wechsel eine neue Blase, wenn das Gerät geneigt bleibt.</string>
+    <string name="auto_portrait">Automatisch ins Hochformat</string>
+    <string name="auto_portrait_summary">Wenn du das Gerät nach dem Querformat wieder aufrecht hältst.</string>
+    <string name="portrait_after_lock">Hochformat nach dem Sperren</string>
+    <string name="portrait_after_lock_summary">Beim Entsperren ins Hochformat zurückkehren.</string>
+    <string name="sensitivity">Empfindlichkeit</string>
+    <string name="duration">Anzeigedauer der Blase</string>
+    <string name="tap_vibration">Beim Antippen vibrieren</string>
+    <string name="behind_keyboard">Hinter der Tastatur</string>
+    <string name="behind_keyboard_summary">Beim Tippen kann die Tastatur die Blase verdecken.</string>
+    <string name="per_app_rules">Regeln pro App</string>
+    <string name="enable_app_rules">Regeln pro App anwenden</string>
+    <string name="enable_app_rules_summary">Bei Spielen pausiert der Dienst standardmäßig. Erlaube den Nutzungszugriff, um die aktive App zu erkennen.</string>
+    <string name="open_usage_access">Nutzungszugriff öffnen</string>
+    <string name="choose_apps">Apps auswählen</string>
+    <string name="choose_apps_summary">Vorschläge, automatische Drehung, Hochformat, Querformat oder Pause</string>
+    <string name="configure_first">Trotzdem einrichten</string>
+    <string name="service">Dienst</string>
+    <string name="start_after_restart">Nach Neustart starten</string>
+    <string name="start_after_restart_summary">Wenn der Drehdienst aktiv ist, wird er nach dem ersten Entsperren fortgesetzt.</string>
+    <string name="background_running">Hintergrundbetrieb</string>
+    <string name="background_running_summary">Einstellungen für Neustart und das Entfernen zuletzt verwendeter Apps.</string>
+    <string name="background_hyperos">Öffne für den Neustart Einstellungen → Apps → Berechtigungen → Hintergrund-Autostart und erlaube Rotation Lock Bubble Rust. Falls HyperOS die App einschränkt, stelle den Akkumodus auf Keine Einschränkungen.\n\nFür Alle schließen öffne Sicherheit → Einstellungen → Beschleunigen → Apps sperren und sperre Rotation Lock Bubble Rust. Diese Einstellungen gelten für diese App.</string>
+    <string name="background_android">Falls die Hintergrundaktivität eingeschränkt ist, erlaube sie in den Akkueinstellungen der App. Auf manchen Geräten kannst du Apps sperren, damit sie beim Entfernen zuletzt verwendeter Apps weiterlaufen.</string>
+    <string name="background_restricted">Android schränkt die Hintergrundaktivität dieser App derzeit ein.</string>
+    <string name="show_monitoring">Drehüberwachung anzeigen</string>
+    <string name="show_monitoring_summary">Steuere die Anzeige in den Android-Benachrichtigungseinstellungen.</string>
+    <string name="stop_shortcut">Stopp-Aktion in der Benachrichtigung</string>
+    <string name="show_update_prompt">Update-Hinweise anzeigen</string>
+    <string name="show_update_prompt_summary">Prüfe GitHub beim Öffnen der App.</string>
+    <string name="github_releases">GitHub-Releases</string>
+    <string name="close">Schließen</string>
+    <string name="check_now">Jetzt prüfen</string>
+    <string name="checking_github">GitHub wird bereits geprüft…</string>
+    <string name="checking_releases">GitHub-Releases werden geprüft…</string>
+    <string name="github_unavailable">GitHub ist nicht erreichbar.</string>
+    <string name="up_to_date">Die App ist auf dem neuesten Stand.</string>
+    <string name="read_release_notes">Sieh dir die Versionshinweise auf GitHub an.</string>
+    <string name="hide_update_prompts">Keine automatischen Update-Hinweise mehr anzeigen</string>
+    <string name="update_available">Update %1$s</string>
+    <string name="update_now">Jetzt aktualisieren</string>
+    <string name="hold_orientation_fallback">Ausrichtung bei Konflikten fixieren</string>
+    <string name="hold_orientation_summary">Zeige ein Schloss, wenn eine App die gewählte Ausrichtung überschreibt. Tippe darauf, um der App die Kontrolle zurückzugeben.</string>
+    <string name="update_install_permission">Updates aus dieser App erlauben</string>
+    <string name="update_install_permission_summary">Erlaube diese App in den Android-Einstellungen als Installationsquelle. Android bittet dich, das Update zu bestätigen.</string>
+    <string name="update_downloading">Update wird heruntergeladen…</string>
+    <string name="update_downloading_summary">Die APK-Datei wird von GitHub heruntergeladen und überprüft.</string>
+    <string name="update_download_failed">Das Update konnte nicht heruntergeladen oder überprüft werden. Suche erneut nach Updates.</string>
+    <string name="update_install_failed">Android konnte das Update nicht installieren. Suche erneut nach Updates.</string>
+    <string name="search_apps">Apps suchen</string>
+    <string name="app_rules_title">App-Regeln</string>
+    <string name="done">Fertig</string>
+    <string name="invalid_hex">Gib sechs Hexadezimalziffern ein</string>
+    <string name="mode_bubble">Drehvorschläge</string>
+    <string name="mode_auto">Automatisch drehen</string>
+    <string name="mode_portrait">Hochformat</string>
+    <string name="mode_landscape">Querformat</string>
+    <string name="mode_pause">Pausieren</string>
+    <string name="default_app_rule">Standard · %1$s</string>
+    <string name="default_game_rule">Standard · %1$s (Spiel)</string>
+    <string name="app_appearance">App-Design</string>
+    <string name="app_theme">App-Designmodus</string>
+    <string name="app_language">Sprache</string>
+    <string name="glass_live_preview">Live-Vorschau</string>
+    <string name="glass_preview_hint">Speichere, um den Glasstil anzuwenden.</string>
+    <string name="glass_blur_hint">Unschärfe hinter der Blase erfordert ein Gerät mit Android 12 oder neuer und Unterstützung für den Effekt.</string>
+    <string name="glass_blur_unavailable">Hintergrundunschärfe ist auf diesem Gerät derzeit nicht verfügbar.</string>
+    <string name="glass_depth">Oberflächentiefe</string>
+    <string name="glass_depth_hint">Schattiert die Oberfläche der Blase.</string>
+    <string name="glass_flat">Flach</string>
+    <string name="glass_convex">Konvex · %1$d%%</string>
+    <string name="glass_concave">Konkav · %1$d%%</string>
+    <string name="effect_dp">%1$s · %2$d dp</string>
+    <string name="effect_percent">%1$s · %2$d%%</string>
+    <string name="adaptive_corners_title">Adaptive Ecken</string>
+    <string name="adaptive_corners_summary">Lege Ecken nach Ziel oder Übergang fest, wenn Adaptiver Standard ausgewählt ist.</string>
+    <string name="adaptive_transitions">Ausrichtungswechsel</string>
+    <string name="adaptive_transitions_summary">Wähle eine Ecke für eine bestimmte aktuelle Bildschirmausrichtung und Geräteneigung.</string>
+    <string name="adaptive_choose_origin">Wähle die aktuelle Bildschirmausrichtung</string>
+    <string name="adaptive_from">Von: %1$s</string>
+    <string name="adaptive_to">Nach: %1$s</string>
+    <string name="adaptive_use_destination">Zielecke verwenden (%1$s)</string>
+    <string name="adaptive_use_preset">Standard (%1$s)</string>
+    <string-array name="adaptive_directions">
+        <item>Aufrechtes Hochformat</item>
+        <item>Nach links geneigt</item>
+        <item>Umgekehrtes Hochformat</item>
+        <item>Nach rechts geneigt</item>
+    </string-array>
+    <string-array name="adaptive_corners">
+        <item>A · Oben links</item>
+        <item>B · Oben rechts</item>
+        <item>C · Unten rechts</item>
+        <item>D · Unten links</item>
+    </string-array>
+    <string-array name="positions">
+        <item>Oben links</item>
+        <item>Oben mittig</item>
+        <item>Oben rechts</item>
+        <item>Links mittig</item>
+        <item>Mitte</item>
+        <item>Rechts mittig</item>
+        <item>Unten links</item>
+        <item>Unten mittig</item>
+        <item>Unten rechts</item>
+        <item>Benutzerdefinierte Position</item>
+        <item>Adaptiver Standard</item>
+    </string-array>
+    <string-array name="icon_motion_styles">
+        <item>Statisch</item>
+        <item>Drehen</item>
+    </string-array>
+    <string-array name="bubble_motion_styles">
+        <item>Statisch</item>
+        <item>Pulsieren</item>
+        <item>Hereingleiten</item>
+    </string-array>
+    <string-array name="slide_edges">
+        <item>Links</item>
+        <item>Unten</item>
+        <item>Oben</item>
+        <item>Rechts</item>
+        <item>Automatisch · nächster Rand</item>
+    </string-array>
+    <string-array name="icons">
+        <item>Pfeile</item>
+        <item>Smartphone</item>
+        <item>Abgerundetes Quadrat</item>
+    </string-array>
+    <string-array name="bubble_styles">
+        <item>Vollton</item>
+        <item>Glas</item>
+    </string-array>
+    <string-array name="sensitivity_levels">
+        <item>Niedrig</item>
+        <item>Mittel</item>
+        <item>Hoch</item>
+    </string-array>
+    <string-array name="durations">
+        <item>2 Sekunden</item>
+        <item>3 Sekunden</item>
+        <item>5 Sekunden</item>
+        <item>8 Sekunden</item>
+        <item>10 Sekunden</item>
+        <item>Bis sich die Ausrichtung ändert</item>
+    </string-array>
+    <string-array name="palette_names">
+        <item>Indigo</item>
+        <item>Weiß</item>
+        <item>Anthrazit</item>
+        <item>Blaugrün</item>
+        <item>Koralle</item>
+        <item>Gelb</item>
+        <item>Hex-Farbwert…</item>
+    </string-array>
+    <string-array name="app_themes">
+        <item>Systemstandard</item>
+        <item>Hell</item>
+        <item>Dunkel</item>
+    </string-array>
+</resources>

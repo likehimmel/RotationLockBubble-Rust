@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_rules">Правила поворота для приложений</string>
+    <string name="usage_access_explanation">Доступ к статистике использования позволяет определить текущее приложение и выбрать его правило поворота. Для игр, распознанных Android, отслеживание по умолчанию приостановлено. Отслеживание работает, когда служба включена, экран разблокирован и действуют правила для приложений. История использования не сохраняется.</string>
+    <string name="stop">Остановить</string>
+    <string name="rotate">Повернуть экран</string>
+    <string name="notification_channel">Управление поворотом</string>
+    <string name="notification_text">Отслеживание поворота включено</string>
+    <string name="service_active">Включено</string>
+    <string name="service_inactive">Выключено</string>
+    <string name="service_enabling">Включение…</string>
+    <string name="service_paused">Отслеживание приостановлено</string>
+    <string name="service_missing_permissions">Требуется разрешение Android</string>
+    <string name="bubble_size">Размер · %1$d dp</string>
+    <string name="no_sensor">Датчик ориентации недоступен.</string>
+    <string name="settings_unavailable">Эта страница настроек недоступна на вашем устройстве.</string>
+    <string name="rotation_permission">Разрешить изменение системных настроек</string>
+    <string name="rotation_permission_explanation">Разрешение нужно для сохранения выбранной ориентации при выключенном автоповороте. Приложения по-прежнему могут выбирать ориентацию в полноэкранном режиме.</string>
+    <string name="rotation_write_failed">Android не удалось изменить ориентацию. Проверьте разрешение на изменение системных настроек.</string>
+    <string name="app_controls_rotation">Приложение фиксирует ориентацию. Попробуйте его элементы управления полноэкранным режимом.</string>
+    <string name="orientation_held">Ориентация зафиксирована. Нажмите на замок, чтобы снять фиксацию.</string>
+    <string name="release_orientation">Снять фиксацию ориентации</string>
+    <string name="start_failed">Не удалось запустить службу. Откройте приложение заново и повторите попытку.</string>
+    <string name="rotation_control">Управление поворотом</string>
+    <string name="updates">Обновления</string>
+    <string name="settings_backup">Резервная копия настроек</string>
+    <string name="settings_export">Экспортировать настройки</string>
+    <string name="settings_export_summary">Сохраните настройки и правила для приложений в файл JSON.</string>
+    <string name="settings_import">Импортировать настройки</string>
+    <string name="settings_import_summary">Восстановите настройки из резервной копии.</string>
+    <string name="settings_import_confirm">Заменить текущие настройки и правила для приложений этой резервной копией?</string>
+    <string name="settings_export_success">Настройки экспортированы.</string>
+    <string name="settings_import_success">Настройки импортированы.</string>
+    <string name="settings_invalid_backup">Файл резервной копии повреждён или не поддерживается.</string>
+    <string name="settings_export_failed">Не удалось сохранить резервную копию настроек.</string>
+    <string name="settings_import_failed">Не удалось прочитать резервную копию настроек.</string>
+    <string name="settings_picker_unavailable">Android не удалось открыть окно выбора файла.</string>
+    <string name="check_update">Проверить обновления</string>
+    <string name="version_current">Версия %1$s</string>
+    <string name="rotation_service">Служба поворота</string>
+    <string name="grant_overlay">Разрешить показ поверх других приложений</string>
+    <string name="later">Позже</string>
+    <string name="open_settings">Открыть настройки</string>
+    <string name="bubble_preview">Предпросмотр кнопки</string>
+    <string name="bubble_preview_summary">Нажмите или удерживайте, чтобы увидеть её положение.</string>
+    <string name="bubble_appearance">Внешний вид кнопки</string>
+    <string name="bubble_theme">Стиль кнопки</string>
+    <string name="glass_effects">Эффекты стекла</string>
+    <string name="glass_effects_summary">Размытие, рельеф и непрозрачность</string>
+    <string name="bubble_color">Цвет кнопки</string>
+    <string name="icon_color">Цвет значка</string>
+    <string name="icon_shape">Форма значка</string>
+    <string name="icon_motion">Анимация значка</string>
+    <string name="bubble_motion">Анимация появления кнопки</string>
+    <string name="bubble_slide_out">Сдвиг при закрытии</string>
+    <string name="bubble_slide_out_summary">При закрытии кнопка сдвигается за край экрана.</string>
+    <string name="slide_edge">Предпочитаемый край для сдвига</string>
+    <string name="position">Положение</string>
+    <string name="bubble_position">Положение кнопки</string>
+    <string name="size">Размер кнопки</string>
+    <string name="glass_blur">Размытие фона</string>
+    <string name="glass_tint">Непрозрачность оттенка</string>
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="position_horizontal">Слева направо</string>
+    <string name="position_vertical">Сверху вниз</string>
+    <string name="position_custom">Своё положение</string>
+    <string name="rotation_behavior">Поведение при повороте</string>
+    <string name="rotation_scope">Область действия поворота</string>
+    <string name="rotation_scope_usage_explanation">Разрешите доступ к статистике использования, чтобы приложение могло определить, когда вы покинули повёрнутое приложение, и восстановить прежнюю настройку поворота.</string>
+    <string name="rotation_scope_needs_usage">Чтобы повернуть только текущее приложение, разрешите доступ к статистике использования в разделе «Область действия поворота».</string>
+    <string name="rotation_scope_app_unavailable">Не удалось определить текущее приложение. Откройте его заново и повторите попытку.</string>
+    <string-array name="rotation_scopes">
+        <item>Сохранять при смене приложения</item>
+        <item>Только текущее приложение</item>
+    </string-array>
+    <string name="suggest_on_app_change">Повторять предложение при смене приложения</string>
+    <string name="suggest_on_app_change_summary">При смене приложения кнопка появляется снова, даже если телефон остаётся наклонённым.</string>
+    <string name="auto_portrait">Автоматически возвращаться в портретный режим</string>
+    <string name="auto_portrait_summary">При вертикальном положении устройства после работы в альбомном режиме.</string>
+    <string name="portrait_after_lock">Портретный режим после блокировки</string>
+    <string name="portrait_after_lock_summary">Возвращаться в портретный режим при разблокировке устройства.</string>
+    <string name="sensitivity">Чувствительность</string>
+    <string name="duration">Длительность показа кнопки</string>
+    <string name="tap_vibration">Вибрация при нажатии</string>
+    <string name="behind_keyboard">За клавиатурой</string>
+    <string name="behind_keyboard_summary">Во время ввода клавиатура может закрывать кнопку.</string>
+    <string name="per_app_rules">Правила для приложений</string>
+    <string name="enable_app_rules">Применять правила для приложений</string>
+    <string name="enable_app_rules_summary">Для игр отслеживание по умолчанию приостановлено. Разрешите доступ к статистике использования, чтобы определять активное приложение.</string>
+    <string name="open_usage_access">Открыть настройки доступа к статистике</string>
+    <string name="choose_apps">Выбрать приложения</string>
+    <string name="choose_apps_summary">Предложения поворота, автоповорот, портретный или альбомный режим, пауза</string>
+    <string name="configure_first">Всё равно настроить</string>
+    <string name="service">Служба</string>
+    <string name="start_after_restart">Запуск после перезагрузки</string>
+    <string name="start_after_restart_summary">Если служба поворота включена, возобновлять работу после первой разблокировки.</string>
+    <string name="background_running">Работа в фоне</string>
+    <string name="background_running_summary">Настройки для перезагрузки и очистки списка недавних приложений.</string>
+    <string name="background_hyperos">Для запуска после перезагрузки откройте Настройки → Приложения → Разрешения → Фоновый автозапуск и разрешите Rotation Lock Bubble Rust. Если HyperOS ограничивает приложение, выберите для него режим батареи «Без ограничений».\n\nЧтобы не закрывать приложение при очистке списка, откройте Безопасность → Настройки → Ускорение → Закрепление приложений и закрепите Rotation Lock Bubble Rust. Эти настройки применяются к данному приложению.</string>
+    <string name="background_android">Если фоновая активность ограничена, разрешите её в настройках батареи приложения. На некоторых устройствах можно закрепить приложение, чтобы оно продолжало работать после очистки списка недавних приложений.</string>
+    <string name="background_restricted">Android ограничивает фоновую активность этого приложения.</string>
+    <string name="show_monitoring">Показывать уведомление об отслеживании</string>
+    <string name="show_monitoring_summary">Настройте видимость в параметрах уведомлений Android.</string>
+    <string name="stop_shortcut">Кнопка остановки в уведомлении</string>
+    <string name="show_update_prompt">Показывать предложения обновления</string>
+    <string name="show_update_prompt_summary">Проверять GitHub при запуске приложения.</string>
+    <string name="github_releases">Релизы на GitHub</string>
+    <string name="close">Закрыть</string>
+    <string name="check_now">Проверить сейчас</string>
+    <string name="checking_github">Проверка на GitHub уже выполняется…</string>
+    <string name="checking_releases">Проверка релизов на GitHub…</string>
+    <string name="github_unavailable">Не удалось подключиться к GitHub.</string>
+    <string name="up_to_date">Установлена последняя версия.</string>
+    <string name="read_release_notes">См. примечания к релизу на GitHub.</string>
+    <string name="hide_update_prompts">Больше не предлагать обновления автоматически</string>
+    <string name="update_available">Обновление %1$s</string>
+    <string name="update_now">Обновить сейчас</string>
+    <string name="hold_orientation_fallback">Фиксировать ориентацию при отказе приложения</string>
+    <string name="hold_orientation_summary">Показывать замок, если приложение изменило выбранную ориентацию. Нажатие на замок возвращает управление приложению.</string>
+    <string name="update_install_permission">Разрешить обновления из этого приложения</string>
+    <string name="update_install_permission_summary">Разрешите установку из этого источника в настройках Android. Android запросит подтверждение обновления.</string>
+    <string name="update_downloading">Загрузка обновления…</string>
+    <string name="update_downloading_summary">Загрузка и проверка APK с GitHub.</string>
+    <string name="update_download_failed">Не удалось скачать или проверить обновление. Проверьте обновления ещё раз.</string>
+    <string name="update_install_failed">Android не удалось установить обновление. Проверьте обновления, чтобы повторить попытку.</string>
+    <string name="search_apps">Поиск приложений</string>
+    <string name="app_rules_title">Правила приложений</string>
+    <string name="done">Готово</string>
+    <string name="invalid_hex">Введите шесть шестнадцатеричных цифр</string>
+    <string name="mode_bubble">Предложения поворота</string>
+    <string name="mode_auto">Автоповорот</string>
+    <string name="mode_portrait">Портретный режим</string>
+    <string name="mode_landscape">Альбомный режим</string>
+    <string name="mode_pause">Пауза</string>
+    <string name="default_app_rule">По умолчанию · %1$s</string>
+    <string name="default_game_rule">По умолчанию · %1$s (игра)</string>
+    <string name="app_appearance">Внешний вид приложения</string>
+    <string name="app_theme">Тема приложения</string>
+    <string name="app_language">Язык</string>
+    <string name="glass_live_preview">Предпросмотр в реальном времени</string>
+    <string name="glass_preview_hint">Сохраните, чтобы применить стиль «Стекло».</string>
+    <string name="glass_blur_hint">Для размытия за кнопкой требуется поддержка на устройстве с Android 12 или новее.</string>
+    <string name="glass_blur_unavailable">Размытие фона сейчас недоступно на этом устройстве.</string>
+    <string name="glass_depth">Рельеф поверхности</string>
+    <string name="glass_depth_hint">Добавляет тени на поверхность кнопки.</string>
+    <string name="glass_flat">Плоская</string>
+    <string name="glass_convex">Выпуклая · %1$d%%</string>
+    <string name="glass_concave">Вогнутая · %1$d%%</string>
+    <string name="effect_dp">%1$s · %2$d dp</string>
+    <string name="effect_percent">%1$s · %2$d%%</string>
+    <string name="adaptive_corners_title">Адаптивные углы</string>
+    <string name="adaptive_corners_summary">При выбранном адаптивном положении задайте углы по целевой ориентации или переходу между ориентациями.</string>
+    <string name="adaptive_transitions">Переходы между ориентациями</string>
+    <string name="adaptive_transitions_summary">Задайте угол для конкретной комбинации текущей ориентации экрана и наклона устройства.</string>
+    <string name="adaptive_choose_origin">Выберите текущую ориентацию экрана</string>
+    <string name="adaptive_from">Из: %1$s</string>
+    <string name="adaptive_to">В: %1$s</string>
+    <string name="adaptive_use_destination">Использовать угол целевой ориентации (%1$s)</string>
+    <string name="adaptive_use_preset">По умолчанию (%1$s)</string>
+    <string-array name="adaptive_directions">
+        <item>Портретная</item>
+        <item>Наклон влево</item>
+        <item>Перевёрнутая портретная</item>
+        <item>Наклон вправо</item>
+    </string-array>
+    <string-array name="adaptive_corners">
+        <item>A · Сверху слева</item>
+        <item>B · Сверху справа</item>
+        <item>C · Снизу справа</item>
+        <item>D · Снизу слева</item>
+    </string-array>
+    <string-array name="positions">
+        <item>Сверху слева</item>
+        <item>Сверху по центру</item>
+        <item>Сверху справа</item>
+        <item>Слева по центру</item>
+        <item>По центру</item>
+        <item>Справа по центру</item>
+        <item>Снизу слева</item>
+        <item>Снизу по центру</item>
+        <item>Снизу справа</item>
+        <item>Своё положение</item>
+        <item>Адаптивное положение</item>
+    </string-array>
+    <string-array name="icon_motion_styles">
+        <item>Без анимации</item>
+        <item>Вращение</item>
+    </string-array>
+    <string-array name="bubble_motion_styles">
+        <item>Без анимации</item>
+        <item>Пульсация</item>
+        <item>Сдвиг при появлении</item>
+    </string-array>
+    <string-array name="slide_edges">
+        <item>Слева</item>
+        <item>Снизу</item>
+        <item>Сверху</item>
+        <item>Справа</item>
+        <item>Автоматически · ближайший край</item>
+    </string-array>
+    <string-array name="icons">
+        <item>Стрелки</item>
+        <item>Телефон</item>
+        <item>Скруглённый квадрат</item>
+    </string-array>
+    <string-array name="bubble_styles">
+        <item>Сплошной цвет</item>
+        <item>Стекло</item>
+    </string-array>
+    <string-array name="sensitivity_levels">
+        <item>Низкая</item>
+        <item>Средняя</item>
+        <item>Высокая</item>
+    </string-array>
+    <string-array name="durations">
+        <item>2 секунды</item>
+        <item>3 секунды</item>
+        <item>5 секунд</item>
+        <item>8 секунд</item>
+        <item>10 секунд</item>
+        <item>До изменения ориентации</item>
+    </string-array>
+    <string-array name="palette_names">
+        <item>Индиго</item>
+        <item>Белый</item>
+        <item>Угольный</item>
+        <item>Сине-зелёный</item>
+        <item>Коралловый</item>
+        <item>Жёлтый</item>
+        <item>Цвет в HEX…</item>
+    </string-array>
+    <string-array name="app_themes">
+        <item>Как в системе</item>
+        <item>Светлая</item>
+        <item>Тёмная</item>
+    </string-array>
+</resources>

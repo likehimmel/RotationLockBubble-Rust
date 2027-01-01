@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_rules">Peraturan putaran mengikut aplikasi</string>
+    <string name="usage_access_explanation">Akses penggunaan mengenal pasti aplikasi semasa dan memilih peraturan putarannya. Permainan yang dikenal pasti oleh Android dijeda secara lalai. Pemantauan berjalan apabila perkhidmatan aktif, skrin dibuka kunci dan peraturan mengikut aplikasi didayakan. Sejarah penggunaan tidak disimpan.</string>
+    <string name="stop">Hentikan</string>
+    <string name="rotate">Putar skrin</string>
+    <string name="notification_channel">Kawalan putaran</string>
+    <string name="notification_text">Pemantauan putaran aktif</string>
+    <string name="service_active">Hidup</string>
+    <string name="service_inactive">Mati</string>
+    <string name="service_enabling">Sedang dihidupkan…</string>
+    <string name="service_paused">Pemantauan dijeda</string>
+    <string name="service_missing_permissions">Kebenaran Android diperlukan</string>
+    <string name="bubble_size">Saiz · %1$d dp</string>
+    <string name="no_sensor">Penderia orientasi tidak tersedia.</string>
+    <string name="settings_unavailable">Halaman tetapan ini tidak tersedia pada peranti anda.</string>
+    <string name="rotation_permission">Benarkan pengubahsuaian tetapan sistem</string>
+    <string name="rotation_permission_explanation">Kebenaran ini menyimpan pilihan putaran apabila Putar automatik dimatikan. Aplikasi masih boleh mengawal orientasi skrin penuh masing-masing.</string>
+    <string name="rotation_write_failed">Android gagal mengubah orientasi. Semak kebenaran untuk mengubah tetapan sistem.</string>
+    <string name="app_controls_rotation">Aplikasi ini mengunci orientasinya. Cuba kawalan skrin penuhnya.</string>
+    <string name="orientation_held">Orientasi dikekalkan. Ketik ikon kunci untuk melepaskannya.</string>
+    <string name="release_orientation">Lepaskan orientasi</string>
+    <string name="start_failed">Perkhidmatan gagal dimulakan. Buka semula aplikasi dan cuba lagi.</string>
+    <string name="rotation_control">Kawalan putaran</string>
+    <string name="updates">Kemas kini</string>
+    <string name="settings_backup">Sandaran tetapan</string>
+    <string name="settings_export">Eksport tetapan</string>
+    <string name="settings_export_summary">Simpan tetapan dan peraturan mengikut aplikasi dalam fail JSON.</string>
+    <string name="settings_import">Import tetapan</string>
+    <string name="settings_import_summary">Pulihkan tetapan daripada fail sandaran.</string>
+    <string name="settings_import_confirm">Gantikan tetapan dan peraturan mengikut aplikasi semasa dengan sandaran ini?</string>
+    <string name="settings_export_success">Tetapan telah dieksport.</string>
+    <string name="settings_import_success">Tetapan telah diimport.</string>
+    <string name="settings_invalid_backup">Fail ini bukan sandaran tetapan yang sah atau disokong.</string>
+    <string name="settings_export_failed">Sandaran tetapan tidak dapat disimpan.</string>
+    <string name="settings_import_failed">Sandaran tetapan tidak dapat dibaca.</string>
+    <string name="settings_picker_unavailable">Android gagal membuka pemilih fail.</string>
+    <string name="check_update">Semak kemas kini</string>
+    <string name="version_current">Versi %1$s</string>
+    <string name="rotation_service">Perkhidmatan putaran</string>
+    <string name="grant_overlay">Benarkan paparan di atas aplikasi lain</string>
+    <string name="later">Kemudian</string>
+    <string name="open_settings">Buka tetapan</string>
+    <string name="bubble_preview">Pratonton gelembung</string>
+    <string name="bubble_preview_summary">Ketik atau tekan lama untuk melihat kedudukannya.</string>
+    <string name="bubble_appearance">Rupa gelembung</string>
+    <string name="bubble_theme">Gaya gelembung</string>
+    <string name="glass_effects">Kesan kaca</string>
+    <string name="glass_effects_summary">Kabur, kedalaman permukaan dan kelegapan</string>
+    <string name="bubble_color">Warna gelembung</string>
+    <string name="icon_color">Warna ikon</string>
+    <string name="icon_shape">Bentuk ikon</string>
+    <string name="icon_motion">Animasi ikon</string>
+    <string name="bubble_motion">Animasi masuk gelembung</string>
+    <string name="bubble_slide_out">Luncur keluar</string>
+    <string name="bubble_slide_out_summary">Luncurkan gelembung keluar dari skrin apabila ditutup.</string>
+    <string name="slide_edge">Tepi pilihan untuk luncuran</string>
+    <string name="position">Kedudukan</string>
+    <string name="bubble_position">Kedudukan gelembung</string>
+    <string name="size">Saiz gelembung</string>
+    <string name="glass_blur">Kabur latar belakang</string>
+    <string name="glass_tint">Kelegapan tona</string>
+    <string name="cancel">Batal</string>
+    <string name="save">Simpan</string>
+    <string name="position_horizontal">Kiri ke kanan</string>
+    <string name="position_vertical">Atas ke bawah</string>
+    <string name="position_custom">Kedudukan tersuai</string>
+    <string name="rotation_behavior">Tingkah laku putaran</string>
+    <string name="rotation_scope">Skop putaran gelembung</string>
+    <string name="rotation_scope_usage_explanation">Benarkan akses penggunaan supaya aplikasi boleh mengesan apabila anda meninggalkan aplikasi yang diputar. Pilihan putaran sebelumnya akan dipulihkan.</string>
+    <string name="rotation_scope_needs_usage">Benarkan akses penggunaan dalam Skop putaran gelembung untuk memutar aplikasi semasa sahaja.</string>
+    <string name="rotation_scope_app_unavailable">Aplikasi semasa tidak dapat dikenal pasti. Buka semula dan cuba lagi.</string>
+    <string-array name="rotation_scopes">
+        <item>Kekalkan apabila bertukar aplikasi</item>
+        <item>Aplikasi semasa sahaja</item>
+    </string-array>
+    <string name="suggest_on_app_change">Cadangkan semula apabila bertukar aplikasi</string>
+    <string name="suggest_on_app_change_summary">Benarkan gelembung baharu apabila bertukar aplikasi semasa telefon masih dicondongkan.</string>
+    <string name="auto_portrait">Potret automatik</string>
+    <string name="auto_portrait_summary">Apabila peranti ditegakkan semula selepas menggunakan mod landskap.</string>
+    <string name="portrait_after_lock">Potret selepas dikunci</string>
+    <string name="portrait_after_lock_summary">Kembali ke mod potret apabila peranti dibuka kunci.</string>
+    <string name="sensitivity">Kepekaan</string>
+    <string name="duration">Tempoh paparan gelembung</string>
+    <string name="tap_vibration">Getar apabila diketuk</string>
+    <string name="behind_keyboard">Di belakang papan kekunci</string>
+    <string name="behind_keyboard_summary">Papan kekunci boleh menutupi gelembung semasa menaip.</string>
+    <string name="per_app_rules">Peraturan mengikut aplikasi</string>
+    <string name="enable_app_rules">Gunakan peraturan mengikut aplikasi</string>
+    <string name="enable_app_rules_summary">Permainan dijeda secara lalai. Berikan akses penggunaan untuk mengenal pasti aplikasi aktif.</string>
+    <string name="open_usage_access">Buka tetapan akses penggunaan</string>
+    <string name="choose_apps">Pilih aplikasi</string>
+    <string name="choose_apps_summary">Cadangan, putar automatik, potret, landskap atau jeda</string>
+    <string name="configure_first">Teruskan persediaan</string>
+    <string name="service">Perkhidmatan</string>
+    <string name="start_after_restart">Mulakan selepas but semula</string>
+    <string name="start_after_restart_summary">Sambung selepas buka kunci pertama jika perkhidmatan putaran dihidupkan.</string>
+    <string name="background_running">Operasi latar belakang</string>
+    <string name="background_running_summary">Tetapan untuk but semula dan mengosongkan aplikasi terbaharu.</string>
+    <string name="background_hyperos">Untuk but semula, buka Tetapan → Aplikasi → Kebenaran → Autopermulaan latar belakang dan benarkan Rotation Lock Bubble Rust. Jika HyperOS mengehadkan aplikasi, pilih mod bateri Tiada sekatan.\n\nUntuk Kosongkan semua, buka Keselamatan → Tetapan → Tingkatkan kelajuan → Kunci aplikasi, kemudian kunci Rotation Lock Bubble Rust. Tetapan ini terpakai pada aplikasi ini.</string>
+    <string name="background_android">Jika aktiviti latar belakang disekat, buka tetapan bateri aplikasi dan benarkan ia berjalan di latar belakang. Sesetengah peranti juga boleh mengunci aplikasi supaya ia kekal berjalan apabila senarai aplikasi terbaharu dikosongkan.</string>
+    <string name="background_restricted">Android sedang mengehadkan aktiviti latar belakang aplikasi ini.</string>
+    <string name="show_monitoring">Tunjukkan pemantauan putaran</string>
+    <string name="show_monitoring_summary">Urus keterlihatan dalam tetapan pemberitahuan Android.</string>
+    <string name="stop_shortcut">Tindakan Hentikan dalam pemberitahuan</string>
+    <string name="show_update_prompt">Tunjukkan gesaan kemas kini</string>
+    <string name="show_update_prompt_summary">Semak GitHub apabila aplikasi dibuka.</string>
+    <string name="github_releases">Keluaran GitHub</string>
+    <string name="close">Tutup</string>
+    <string name="check_now">Semak sekarang</string>
+    <string name="checking_github">GitHub sedang disemak…</string>
+    <string name="checking_releases">Sedang menyemak keluaran GitHub…</string>
+    <string name="github_unavailable">Sambungan ke GitHub gagal.</string>
+    <string name="up_to_date">Aplikasi ini sudah dikemas kini.</string>
+    <string name="read_release_notes">Lihat nota keluaran di GitHub.</string>
+    <string name="hide_update_prompts">Jangan tunjukkan lagi gesaan kemas kini automatik</string>
+    <string name="update_available">Kemas kini %1$s</string>
+    <string name="update_now">Kemas kini sekarang</string>
+    <string name="hold_orientation_fallback">Kekalkan orientasi jika disekat</string>
+    <string name="hold_orientation_summary">Paparkan ikon kunci jika aplikasi mengatasi orientasi yang dipilih. Ketik ikon itu untuk mengembalikan kawalan kepada aplikasi.</string>
+    <string name="update_install_permission">Benarkan kemas kini daripada aplikasi ini</string>
+    <string name="update_install_permission_summary">Benarkan aplikasi ini sebagai sumber pemasangan dalam tetapan Android. Android akan meminta anda mengesahkan kemas kini.</string>
+    <string name="update_downloading">Sedang memuat turun kemas kini…</string>
+    <string name="update_downloading_summary">Memuat turun dan mengesahkan APK daripada GitHub.</string>
+    <string name="update_download_failed">Kemas kini gagal dimuat turun atau disahkan. Cuba semak kemas kini sekali lagi.</string>
+    <string name="update_install_failed">Android gagal memasang kemas kini. Semak kemas kini untuk cuba lagi.</string>
+    <string name="search_apps">Cari aplikasi</string>
+    <string name="app_rules_title">Peraturan aplikasi</string>
+    <string name="done">Selesai</string>
+    <string name="invalid_hex">Masukkan enam digit perenambelasan</string>
+    <string name="mode_bubble">Cadangan putaran</string>
+    <string name="mode_auto">Putar automatik</string>
+    <string name="mode_portrait">Potret</string>
+    <string name="mode_landscape">Landskap</string>
+    <string name="mode_pause">Jeda</string>
+    <string name="default_app_rule">Lalai · %1$s</string>
+    <string name="default_game_rule">Lalai · %1$s (permainan)</string>
+    <string name="app_appearance">Rupa aplikasi</string>
+    <string name="app_theme">Tema aplikasi</string>
+    <string name="app_language">Bahasa</string>
+    <string name="glass_live_preview">Pratonton langsung</string>
+    <string name="glass_preview_hint">Simpan untuk menggunakan gaya Kaca.</string>
+    <string name="glass_blur_hint">Kabur di belakang gelembung memerlukan sokongan peranti pada Android 12 atau lebih baharu.</string>
+    <string name="glass_blur_unavailable">Kabur latar belakang tidak tersedia pada peranti ini buat masa ini.</string>
+    <string name="glass_depth">Kedalaman permukaan</string>
+    <string name="glass_depth_hint">Tambah lorekan pada permukaan butang.</string>
+    <string name="glass_flat">Rata</string>
+    <string name="glass_convex">Cembung · %1$d%%</string>
+    <string name="glass_concave">Cekung · %1$d%%</string>
+    <string name="effect_dp">%1$s · %2$d dp</string>
+    <string name="effect_percent">%1$s · %2$d%%</string>
+    <string name="adaptive_corners_title">Sudut adaptif</string>
+    <string name="adaptive_corners_summary">Tetapkan sudut mengikut destinasi atau peralihan apabila Lalai adaptif dipilih.</string>
+    <string name="adaptive_transitions">Peralihan orientasi</string>
+    <string name="adaptive_transitions_summary">Tetapkan sudut untuk gabungan orientasi skrin semasa dan kecondongan peranti.</string>
+    <string name="adaptive_choose_origin">Pilih orientasi skrin semasa</string>
+    <string name="adaptive_from">Dari: %1$s</string>
+    <string name="adaptive_to">Ke: %1$s</string>
+    <string name="adaptive_use_destination">Gunakan sudut destinasi (%1$s)</string>
+    <string name="adaptive_use_preset">Lalai (%1$s)</string>
+    <string-array name="adaptive_directions">
+        <item>Potret tegak</item>
+        <item>Condong ke kiri</item>
+        <item>Potret terbalik</item>
+        <item>Condong ke kanan</item>
+    </string-array>
+    <string-array name="adaptive_corners">
+        <item>A · Kiri atas</item>
+        <item>B · Kanan atas</item>
+        <item>C · Kanan bawah</item>
+        <item>D · Kiri bawah</item>
+    </string-array>
+    <string-array name="positions">
+        <item>Kiri atas</item>
+        <item>Tengah atas</item>
+        <item>Kanan atas</item>
+        <item>Kiri tengah</item>
+        <item>Tengah</item>
+        <item>Kanan tengah</item>
+        <item>Kiri bawah</item>
+        <item>Tengah bawah</item>
+        <item>Kanan bawah</item>
+        <item>Kedudukan tersuai</item>
+        <item>Lalai adaptif</item>
+    </string-array>
+    <string-array name="icon_motion_styles">
+        <item>Statik</item>
+        <item>Putar</item>
+    </string-array>
+    <string-array name="bubble_motion_styles">
+        <item>Statik</item>
+        <item>Denyut</item>
+        <item>Luncur masuk</item>
+    </string-array>
+    <string-array name="slide_edges">
+        <item>Kiri</item>
+        <item>Bawah</item>
+        <item>Atas</item>
+        <item>Kanan</item>
+        <item>Automatik · tepi terdekat</item>
+    </string-array>
+    <string-array name="icons">
+        <item>Anak panah</item>
+        <item>Telefon</item>
+        <item>Segi empat bucu bulat</item>
+    </string-array>
+    <string-array name="bubble_styles">
+        <item>Legap</item>
+        <item>Kaca</item>
+    </string-array>
+    <string-array name="sensitivity_levels">
+        <item>Rendah</item>
+        <item>Sederhana</item>
+        <item>Tinggi</item>
+    </string-array>
+    <string-array name="durations">
+        <item>2 saat</item>
+        <item>3 saat</item>
+        <item>5 saat</item>
+        <item>8 saat</item>
+        <item>10 saat</item>
+        <item>Sehingga orientasi berubah</item>
+    </string-array>
+    <string-array name="palette_names">
+        <item>Indigo</item>
+        <item>Putih</item>
+        <item>Kelabu arang</item>
+        <item>Hijau kebiruan</item>
+        <item>Karang</item>
+        <item>Kuning</item>
+        <item>Warna heks…</item>
+    </string-array>
+    <string-array name="app_themes">
+        <item>Lalai sistem</item>
+        <item>Cerah</item>
+        <item>Gelap</item>
+    </string-array>
+</resources>

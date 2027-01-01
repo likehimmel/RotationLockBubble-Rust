@@ -1,74 +1,78 @@
 # Rotation Lock Bubble Rust
 
-<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Logo Rotation Lock Bubble Rust" width="88">
+<img src="app/src/main/res/mipmap-xxxhdpi/ic_launcher.png" alt="Rotation Lock Bubble Rust logo" width="88">
 
-Kontrol orientasi layar untuk Android 8.0 atau lebih baru. Aplikasi menggunakan logika sudut dan sensitivitas dalam Rust, serta layanan dan tampilan Android bawaan.
+Screen orientation control for Android 8.0 and later. Rust handles orientation detection and sensitivity, while native Android components handle the service and interface.
 
-Diambil dari gagasan [RotationLockBubble karya Charles Annic](https://github.com/charlesannic/RotationLockBubble) dengan implementasi dan desain sendiri.
+Inspired by [Charles Annic’s RotationLockBubble](https://github.com/charlesannic/RotationLockBubble), with an independent implementation and design.
 
-## Menggunakan aplikasi
+## Getting started
 
-1. Pasang APK yang sesuai dari [GitHub Releases](../../releases) atau dari build lokal. APK universal mendukung arm64-v8a, armeabi-v7a, dan x86_64.
-2. Aktifkan **Layanan rotasi**, izinkan tampil di atas aplikasi, lalu beri izin **Ubah setelan sistem** untuk menyimpan preferensi rotasi. Pada Android 13 ke atas, notifikasi bisa diizinkan agar pintasan **Hentikan** tersedia.
-3. Saat **Putar otomatis** mati, miringkan perangkat dan ketuk tombol rotasi jika muncul. Jika **Putar otomatis** aktif, Android menangani rotasi dan layanan menjeda sensor.
-4. Pilih tema **Solid** atau **Kaca**, lalu atur warna, bentuk ikon, ukuran, posisi, durasi, dan sensitivitas. Buka **Glass effects / Efek Kaca** untuk melihat pratinjau dan mengatur blur, opasitas, serta kedalaman permukaan. Geser kedalaman ke kiri untuk tampilan cekung, ke tengah untuk datar, atau ke kanan untuk cembung. Pencahayaan ini digambar langsung pada permukaan tombol. Blur lintas jendela tersedia pada perangkat Android 12 atau lebih baru yang mendukungnya.
-5. **Bawaan adaptif** menentukan pojok dari orientasi layar dan arah perangkat dimiringkan. Jaraknya 12 dp dari batas aman layar. Buka **Tampilan tombol → Sudut adaptif → Perpindahan orientasi** untuk mengubah masing-masing dari 12 perpindahan. Pilih **Bawaan** untuk memakai preset atau **Ikuti sudut tujuan** untuk memakai pengaturan orientasi tujuan. Sudut yang Anda setel berlaku lebih dulu daripada preset.
-6. Mode potret otomatis, potret sesudah kunci, getaran, posisi di belakang keyboard, dan mulai setelah reboot bisa diaktifkan sesuai kebutuhan.
+1. Install the universal APK from [GitHub Releases](../../releases) or build it locally. It supports arm64-v8a, armeabi-v7a, and x86_64.
+2. Turn on **Rotation service**, allow it to display over other apps, and grant **Allow modifying system settings** to save rotation preferences. On Android 13 and later, you can allow notifications to use the **Stop** shortcut.
+3. With Android **Auto-rotate** off, tilt the device and tap the rotation bubble when it appears. When **Auto-rotate** is on, Android manages rotation and the service pauses its sensor listener.
+4. Choose **Solid** or **Glass** and adjust the colors, icon shape, size, position, duration, and sensitivity. Open **Glass effects** for a live preview and controls for blur, opacity, and surface depth. Move surface depth left for a concave look, leave it centered for a flat surface, or move it right for a convex look. Shading is drawn on the button itself. Cross-window blur is available on supported devices running Android 12 or later.
+5. **Adaptive default** chooses a corner based on the current screen orientation and the direction you tilt the device. The bubble sits 12 dp inside the screen’s safe area. Open **Bubble appearance → Adaptive corners → Orientation transitions** to customize each of the 12 transitions. Choose **Default** for the preset or **Use destination corner** to follow the destination orientation’s setting. Your explicitly selected corners take precedence.
+6. You can enable automatic portrait, portrait after locking, tap vibration, placement behind the keyboard, and start after reboot.
 
-Ketuk **Pratinjau tombol** untuk menampilkan bubble sementara di layar pengaturan. Pratinjau memakai pengaturan tampilan yang sama dengan bubble rotasi, termasuk blur Kaca bila didukung perangkat.
+Tap **Bubble preview** to show a temporary bubble in the corner of the settings screen. It uses the same appearance settings as the rotation bubble, including Glass blur on supported devices.
 
-Di **Tampilan tombol**, pilih **Statis** atau **Berputar** untuk **Animasi ikon**, serta **Statis**, **Denyut**, atau **Geser masuk** untuk **Animasi masuk tombol**. Nyalakan **Geser keluar** untuk menganimasikan bubble saat ditutup. Keduanya memakai **Preferensi sisi geser**. Secara otomatis, bubble masuk dari atau keluar menuju sisi terdekat. Di sudut adaptif, sisi pilihan dipakai jika berbatasan dengan pojok bubble. Misalnya, sudut A memakai kiri atau atas. Pratinjau mengikuti pilihan ini dan pengaturan animasi Android.
+In **Bubble appearance**, choose **Static** or **Rotate** for **Icon animation**, and **Static**, **Pulse**, or **Slide in** for **Bubble entrance animation**. Turn on **Slide out** to animate the bubble when it closes. Both slide animations use **Preferred slide edge**. The automatic setting uses the nearest edge. For adaptive corners, the preferred edge applies when it borders the selected corner. For example, corner A uses the left or top edge. The preview follows these choices and Android’s animation settings.
 
-Preset bawaan berlaku untuk setelan baru. A berarti kiri atas, B kanan atas, C kanan bawah, dan D kiri bawah.
+The default preset applies to new settings. A is top left, B is top right, C is bottom right, and D is bottom left.
 
-| Orientasi layar | Potret normal | Miring kiri | Potret terbalik | Miring kanan |
+| Current screen orientation | Upright portrait | Tilt left | Upside-down portrait | Tilt right |
 | --- | --- | --- | --- | --- |
-| Potret normal | — | A | B | C |
-| Miring kiri | C | — | A | B |
-| Potret terbalik | B | C | — | A |
-| Miring kanan | A | B | C | — |
+| Upright portrait | — | A | B | C |
+| Tilt left | C | — | A | B |
+| Upside-down portrait | B | C | — | A |
+| Tilt right | A | B | C | — |
 
-Di **Perilaku rotasi**, matikan **Munculkan lagi saat pindah aplikasi** untuk mencegah saran berulang saat HP tetap miring dan Anda membuka aplikasi lain. Saran tetap dapat dipicu dengan memiringkan HP. Opsi ini aktif secara bawaan.
+In **Rotation behavior**, turn off **Suggest again when switching apps** to avoid repeat suggestions when you open another app while holding the device at the same angle. Tilting the device can still trigger suggestions. This option is on by default.
 
-Di **Perilaku rotasi → Cakupan rotasi bubble**, pilih **Hanya aplikasi aktif** dan izinkan **Akses penggunaan** untuk memulihkan preferensi rotasi sebelumnya saat Anda meninggalkan aplikasi yang diputar. Pemulihan berjalan setelah perpindahan terdeteksi. Pilihan bawaan **Pertahankan saat pindah aplikasi** meneruskan hasil rotasi ke aplikasi lain.
+In **Rotation behavior → Bubble rotation scope**, choose **Current app only** and grant **Usage access** to restore the previous rotation preference when you leave the app you rotated. Restoration happens after the app switch is detected. The default **Keep when switching apps** carries the new orientation into other apps.
 
-Bahasa awal aplikasi adalah **English**. Buka **App appearance → Language** untuk beralih ke Bahasa Indonesia. Pada layar yang sama, **App theme** menyediakan pilihan **System default**, **Light**, dan **Dark**. Tema ini mengatur layar aplikasi dan dialog. Pilihan visual untuk bubble berada di bagian **Bubble appearance**.
+## Language and theme
 
-## Aturan per aplikasi
+English is the default for new installations. Open **App appearance → Language** to choose English, Indonesian, German, Simplified Chinese, Japanese, Malay (Malaysia), Arabic, or Russian. Your selection applies to settings, dialogs, and service notifications. Arabic uses a right-to-left interface. Release notes in the update dialog use the English text published on GitHub.
 
-Aktifkan **Gunakan aturan per aplikasi**, lalu beri **Akses penggunaan** untuk Rotation Lock Bubble Rust di Setelan Android. Game yang dikenali dari metadata Android memakai mode **Jeda** secara bawaan. Pilih **Saran rotasi** untuk mengaktifkan bubble pada game tertentu, atau **Bawaan** untuk mengembalikan aturan otomatis. Mode lainnya mencakup Otomatis, Potret, dan Lanskap. Selama Putar otomatis mati, aturan mengatur preferensi orientasi dasar dan aplikasi tetap bisa memilih orientasi fullscreen.
+On the same screen, **App theme** offers **System default**, **Light**, and **Dark** for app screens and dialogs. Customize the bubble in **Bubble appearance**.
 
-Layanan memakai nama paket dari peristiwa aplikasi tampil untuk menerapkan aturan per aplikasi, melepaskan gembok rotasi, atau memulihkan rotasi pada mode **Hanya aplikasi aktif**. Untuk cakupan satu aplikasi, pemantauan yang lebih sering berjalan selama rotasi sementara aktif dan layar terbuka. Perubahan aturan per aplikasi dapat tertunda sekitar dua detik. Kontrol rotasi umum tetap tersedia tanpa akses penggunaan.
+## Per-app rules
 
-## Kompatibilitas dan penggunaan latar belakang
+Turn on **Use per-app rules** and grant **Usage access** for Rotation Lock Bubble Rust in Android Settings. Games identified by Android metadata use **Pause** by default. Select **Rotation suggestions** to enable the bubble for a particular game or **Default** to restore the automatic rule. Other modes include Auto-rotate, Portrait, and Landscape. When system Auto-rotate is off, these rules set the base orientation preference. Apps can still choose their own fullscreen orientation.
 
-Pilihan tombol disimpan sebagai preferensi rotasi Android. Tombol fullscreen tetap dikontrol oleh aplikasi yang memutar video. Bila aplikasi menolak rotasi, gunakan kontrol fullscreen di aplikasi tersebut. Pilihan **Tahan orientasi jika ditolak** bisa diaktifkan di **Perilaku rotasi** untuk memakai gembok pada kasus ini. Ketuk gembok untuk mengembalikan kontrol ke aplikasi. Orientasi juga dilepas saat layar mati, layanan berhenti, atau perpindahan aplikasi diketahui lewat Akses penggunaan. Jika aplikasi aktif belum bisa dikenali, tahan orientasi dibatasi satu menit.
+The service reads the package name from foreground app events to apply rules, release a held orientation, or restore rotation in **Current app only** mode. With that mode on, the service checks more often while a temporary rotation is active and the screen is unlocked. Per-app rules can take about two seconds to apply. General rotation control remains available without Usage access.
 
-Android dapat memulihkan layanan yang dihentikan sistem ketika sakelar layanan masih aktif. Gunakan **Tampilkan pemantauan rotasi** di bagian Layanan untuk membuka pengaturan kanal notifikasi Android. Saat kanal disembunyikan, Android masih dapat menampilkan layanan di pengelola aplikasi aktif.
+## Compatibility and background operation
 
-Untuk memulai setelah reboot, aktifkan **Layanan rotasi** dan **Layanan → Mulai setelah restart**. Setelah perangkat pertama kali dibuka, Android meminta layanan berjalan kembali. Jika izin belum terbaca saat startup, aplikasi memberi waktu singkat untuk memulihkannya sebelum berhenti. Sensor tetap dijeda ketika layar mati atau terkunci.
+Tapping the bubble saves an Android rotation preference. Video apps control their own fullscreen buttons. If an app overrides the rotation preference, use its fullscreen controls or enable **Hold orientation when blocked** under **Rotation behavior** to show a lock. Tap the lock to return control to the app. The service also releases the lock when the screen turns off, the service stops, or Usage access detects an app switch. If the current app cannot be identified, holding the orientation is limited to one minute.
 
-Pada POCO dengan HyperOS, izinkan **Mulai otomatis di latar belakang** di **Setelan → Aplikasi → Perizinan**. Jika sistem membatasi aktivitas latar belakang, pilih **Tanpa batasan** pada setelan baterai aplikasi. Untuk **Hapus semua**, buka **Keamanan → Setelan → Tingkatkan kecepatan → Kunci aplikasi** dan pilih Rotation Lock Bubble Rust. Ringkasan dan pintasan ke Info aplikasi tersedia di **Layanan → Berjalan di latar belakang**. Android dapat menghentikan aplikasi ketika pengguna memilih **Paksa berhenti**. [Mulai otomatis Xiaomi](https://www.mi.com/global/support/faq/details/KA-507611/) · [Dukungan kunci latar belakang POCO X6 Pro](https://www.mi.com/pk/support/faq/details/KA-90062/) · [Menu kunci aplikasi POCO](https://www.mi.com/global/support/faq/details/KA-524441/)
+Android can restore the service after stopping its process if the service toggle remains on. Use **Show rotation monitoring** under **Service** to open Android’s notification channel settings. Android may still show the service in its active apps list when the channel is hidden.
 
-## Pembaruan
+To start after reboot, turn on **Rotation service** and **Service → Start after reboot**. Android requests startup after the first unlock. If permissions are temporarily unavailable, the service waits briefly for them to return. The sensor remains paused while the screen is off or locked.
 
-Menu **Cek update** memeriksa rilis publik terbaru di GitHub. Saat aplikasi dibuka, pemeriksaan opsional dapat menampilkan versi dan catatan rilis. Pilih **Update sekarang** untuk mengunduh APK rilis di dalam aplikasi atau **Nanti** untuk menunda. Pilihan **Jangan tampilkan pemberitahuan otomatis lagi** bisa dibalik dari **Cek update** kapan saja.
+On POCO and HyperOS, allow **Background autostart** in **Settings → Apps → Permissions**. If the system restricts background activity, set the app’s battery mode to **No restrictions**. For **Clear all**, open **Security → Settings → Boost speed → Lock apps** and select Rotation Lock Bubble Rust. Instructions and a shortcut to App info are available under **Service → Background operation**. Android can stop the app when you choose **Force stop**. [Xiaomi autostart](https://www.mi.com/global/support/faq/details/KA-507611/) · [POCO X6 Pro background app lock](https://www.mi.com/pk/support/faq/details/KA-90062/) · [POCO app lock settings](https://www.mi.com/global/support/faq/details/KA-524441/)
 
-Pasang APK di atas instalasi yang ada agar Android mempertahankan data aplikasi. Setelah paket diganti, layanan yang sebelumnya diaktifkan mencoba berjalan lagi. Jika perangkat menunda startup, aplikasi mencoba lagi saat dibuka. Bila sistem mencabut izin overlay atau ubah setelan sistem, aplikasi menampilkan izin yang perlu dikembalikan lewat setelan Android. Play Protect dapat menyarankan pemindaian untuk setiap versi APK dari luar Google Play. [Panduan Play Protect untuk pengembang](https://developers.google.com/android/play-protect/warning-dev-guidance)
+## Updates
 
-Aplikasi menghubungi GitHub saat layar pengaturan dibuka atau saat Anda menekan **Cek sekarang**. Pengunduhan dimulai atas pilihan pengguna dan memverifikasi ukuran, SHA-256, nama paket, versi, serta sertifikat APK sebelum menyerahkan update ke installer Android. Berikan izin memasang dari aplikasi ini saat pertama kali diminta, lalu setujui konfirmasi pemasangan Android. Pemeriksaan Play Protect tetap berlaku. [Cara kerja Play Protect](https://support.google.com/android/answer/2812853)
+Open **Check for updates** to look for the latest public GitHub release. The app can also check on launch and show the version and release notes. Choose **Update now** to download the APK within the app or **Later** to postpone. You can re-enable automatic prompts in **Check for updates** at any time.
 
-Penggunaan RAM dan baterai perlu diukur di perangkat fisik. Gunakan `adb shell dumpsys meminfo io.github.likehimmel.rotationbubble` untuk mencatat PSS dan `adb shell dumpsys sensorservice` untuk memeriksa apakah listener aktif pada kondisi yang diharapkan.
+Install the APK over the existing app so Android keeps its data. After an update, the rotation service tries to resume if it was enabled. If Android delays startup, the app tries again when opened. If Android revokes display-over-apps or system-settings permission, the app shows which permission to restore in Android Settings. Play Protect may recommend a scan for each version installed outside Google Play. [Play Protect guidance for developers](https://developers.google.com/android/play-protect/warning-dev-guidance)
 
-## Cadangan setelan
+The app contacts GitHub when settings open with update prompts enabled or when you tap **Check now**. Downloads begin when you select **Update now**. The updater verifies the APK size, SHA-256 digest, package name, version, and signing certificate before handing the update to Android’s installer. Allow installation from this app when prompted for the first time, then confirm the installation in Android. Play Protect checks still apply. [How Play Protect works](https://support.google.com/android/answer/2812853)
 
-Buka **Cadangan setelan → Ekspor setelan** dan simpan berkas JSON lewat pemilih berkas Android. Untuk memulihkan, pilih **Impor setelan**, buka berkas cadangan, lalu konfirmasi. Impor mengganti setelan aplikasi saat ini, termasuk aturan per aplikasi. Pilihan yang belum pernah disetel kembali ke nilai bawaan.
+Measure memory and battery use on a physical device. Use `adb shell dumpsys meminfo io.github.likehimmel.rotationbubble` to record PSS and `adb shell dumpsys sensorservice` to check when the sensor listener is active.
 
-Cadangan mencakup tampilan, animasi, efek Kaca, posisi dan sudut per perpindahan, perilaku rotasi, status layanan, aturan per aplikasi, bahasa, tema, dan preferensi pembaruan. Setelan Android seperti izin aplikasi, kanal notifikasi, dan pengelolaan baterai tetap diatur di perangkat tempat aplikasi dipasang.
+## Settings backup
+
+Open **Settings backup → Export settings** and save the JSON file with the Android file picker. To restore settings, choose **Import settings**, open the backup, and confirm. Import replaces current app settings, including per-app rules. Preferences absent from the backup return to their defaults.
+
+Backups include appearance, animation, Glass effects, placement and transition corners, rotation behavior, service state, per-app rules, language, theme, and update preferences. Android permissions, notification channels, and battery management are set on each device.
 
 ## Build
 
-Gunakan JDK 17, Android SDK Platform 35, Build Tools 35.0.0, dan Rust stabil melalui rustup. Pastikan Cargo dan rustc ada di PATH dan ANDROID_HOME mengarah ke SDK. Gradle Wrapper menggunakan Gradle 8.11.1. Modul Rust menggunakan no_std dan linker bawaan Rust.
+Use JDK 17, Android SDK Platform 35, Build Tools 35.0.0, and stable Rust through rustup. Put Cargo and rustc on PATH and point ANDROID_HOME to the SDK. The Gradle wrapper uses Gradle 8.11.1. The Rust module uses `no_std` and Rust’s bundled linker.
 
 ```sh
 rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
@@ -76,8 +80,8 @@ cargo test --locked --manifest-path rust/Cargo.toml
 ./gradlew :app:assembleDebug :app:lintDebug
 ```
 
-Pada Windows, gunakan gradlew.bat. Untuk APK rilis, gunakan :app:assembleRelease dan tandatangani APK dengan kunci rilis yang sudah terdaftar agar bisa memasang pembaruan.
+On Windows, use `gradlew.bat`. For a release APK, run `:app:assembleRelease` and sign it with the existing release key to support in-place updates.
 
-## RTK untuk Codex
+## RTK for Codex
 
-Proyek ini memakai [RTK](https://github.com/rtk-ai/rtk) untuk meringkas output terminal. Jika perlu inisialisasi di salinan baru, jalankan rtk init --codex dari direktori proyek.
+This project uses [RTK](https://github.com/rtk-ai/rtk) to summarize terminal output. To initialize it in a new checkout, run `rtk init --codex` from the project directory.

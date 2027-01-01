@@ -1,5 +1,4 @@
 <resources>
-    <string name="app_name">Rotation Lock Bubble Rust</string>
     <string name="app_rules">Aturan rotasi per aplikasi</string>
     <string name="usage_access_explanation">Akses penggunaan mengenali aplikasi yang baru tampil dan memilih aturan rotasinya. Game dijeda secara bawaan jika dikenali Android. Pemantauan berjalan saat layanan aktif, layar terbuka, dan fitur aturan diaktifkan. Riwayat penggunaan tidak disimpan.</string>
     <string name="stop">Hentikan</string>

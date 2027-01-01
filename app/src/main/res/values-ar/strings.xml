@@ -1,0 +1,237 @@
+<resources>
+    <string name="app_rules">قواعد التدوير لكل تطبيق</string>
+    <string name="usage_access_explanation">يحدد إذن الوصول إلى بيانات الاستخدام التطبيق الحالي ويختار قاعدة التدوير الخاصة به. يتوقف الرصد مؤقتًا للألعاب التي يتعرف عليها Android بشكل افتراضي. تعمل المراقبة عندما تكون الخدمة نشطة والشاشة غير مقفلة وقواعد التطبيقات مفعّلة. لا يُخزّن سجل الاستخدام.</string>
+    <string name="stop">إيقاف</string>
+    <string name="rotate">تدوير الشاشة</string>
+    <string name="notification_channel">التحكم في التدوير</string>
+    <string name="notification_text">مراقبة التدوير نشطة</string>
+    <string name="service_active">مفعّل</string>
+    <string name="service_inactive">متوقف</string>
+    <string name="service_enabling">جارٍ التفعيل…</string>
+    <string name="service_paused">المراقبة متوقفة مؤقتًا</string>
+    <string name="service_missing_permissions">يلزم منح إذن في Android</string>
+    <string name="bubble_size">الحجم · %1$d dp</string>
+    <string name="no_sensor">مستشعر الاتجاه غير متاح.</string>
+    <string name="settings_unavailable">صفحة الإعدادات هذه غير متاحة على جهازك.</string>
+    <string name="rotation_permission">السماح بتعديل إعدادات النظام</string>
+    <string name="rotation_permission_explanation">يتيح هذا الإذن حفظ اختيار التدوير عند إيقاف التدوير التلقائي. يظل بإمكان التطبيقات التحكم في اتجاهها بملء الشاشة.</string>
+    <string name="rotation_write_failed">تعذّر على Android تغيير الاتجاه. تحقق من إذن تعديل إعدادات النظام.</string>
+    <string name="app_controls_rotation">يثبّت هذا التطبيق اتجاهه. جرّب عناصر التحكم بملء الشاشة.</string>
+    <string name="orientation_held">الاتجاه مثبّت. اضغط على القفل لتحريره.</string>
+    <string name="release_orientation">تحرير الاتجاه</string>
+    <string name="start_failed">تعذّر بدء الخدمة. أعد فتح التطبيق وحاول مرة أخرى.</string>
+    <string name="rotation_control">التحكم في التدوير</string>
+    <string name="updates">التحديثات</string>
+    <string name="settings_backup">نسخ الإعدادات احتياطيًا</string>
+    <string name="settings_export">تصدير الإعدادات</string>
+    <string name="settings_export_summary">احفظ إعدادات التطبيق وقواعد التطبيقات في ملف JSON.</string>
+    <string name="settings_import">استيراد الإعدادات</string>
+    <string name="settings_import_summary">استعد الإعدادات من ملف النسخة الاحتياطية.</string>
+    <string name="settings_import_confirm">هل تريد استبدال الإعدادات الحالية وقواعد التطبيقات بهذه النسخة الاحتياطية؟</string>
+    <string name="settings_export_success">تم تصدير الإعدادات.</string>
+    <string name="settings_import_success">تم استيراد الإعدادات.</string>
+    <string name="settings_invalid_backup">هذا الملف ليس نسخة احتياطية صالحة أو مدعومة للإعدادات.</string>
+    <string name="settings_export_failed">تعذّر حفظ نسخة الإعدادات الاحتياطية.</string>
+    <string name="settings_import_failed">تعذّرت قراءة نسخة الإعدادات الاحتياطية.</string>
+    <string name="settings_picker_unavailable">تعذّر على Android فتح منتقي الملفات.</string>
+    <string name="check_update">التحقق من التحديثات</string>
+    <string name="version_current">الإصدار %1$s</string>
+    <string name="rotation_service">خدمة التدوير</string>
+    <string name="grant_overlay">السماح بالظهور فوق التطبيقات الأخرى</string>
+    <string name="later">لاحقًا</string>
+    <string name="open_settings">فتح الإعدادات</string>
+    <string name="bubble_preview">معاينة الفقاعة</string>
+    <string name="bubble_preview_summary">اضغط أو اضغط مطولًا لمعاينة موضعها.</string>
+    <string name="bubble_appearance">مظهر الفقاعة</string>
+    <string name="bubble_theme">نمط الفقاعة</string>
+    <string name="glass_effects">تأثيرات الزجاج</string>
+    <string name="glass_effects_summary">التمويه وعمق السطح والتعتيم</string>
+    <string name="bubble_color">لون الفقاعة</string>
+    <string name="icon_color">لون الأيقونة</string>
+    <string name="icon_shape">شكل الأيقونة</string>
+    <string name="icon_motion">حركة الأيقونة</string>
+    <string name="bubble_motion">حركة ظهور الفقاعة</string>
+    <string name="bubble_slide_out">انزلاق للخارج</string>
+    <string name="bubble_slide_out_summary">حرّك الفقاعة إلى خارج الشاشة عند إغلاقها.</string>
+    <string name="slide_edge">الحافة المفضلة للانزلاق</string>
+    <string name="position">الموضع</string>
+    <string name="bubble_position">موضع الفقاعة</string>
+    <string name="size">حجم الفقاعة</string>
+    <string name="glass_blur">تمويه الخلفية</string>
+    <string name="glass_tint">تعتيم اللون</string>
+    <string name="cancel">إلغاء</string>
+    <string name="save">حفظ</string>
+    <string name="position_horizontal">من اليسار إلى اليمين</string>
+    <string name="position_vertical">من الأعلى إلى الأسفل</string>
+    <string name="position_custom">موضع مخصص</string>
+    <string name="rotation_behavior">سلوك التدوير</string>
+    <string name="rotation_scope">نطاق التدوير بالفقاعة</string>
+    <string name="rotation_scope_usage_explanation">اسمح بالوصول إلى بيانات الاستخدام ليتمكن التطبيق من معرفة وقت مغادرتك للتطبيق الذي دوّرته، ثم يعيد تفضيل التدوير السابق.</string>
+    <string name="rotation_scope_needs_usage">اسمح بالوصول إلى بيانات الاستخدام في إعداد نطاق التدوير بالفقاعة لتدوير التطبيق الحالي فقط.</string>
+    <string name="rotation_scope_app_unavailable">تعذّر تحديد التطبيق الحالي. أعد فتحه وحاول مرة أخرى.</string>
+    <string-array name="rotation_scopes">
+        <item>الإبقاء عند تبديل التطبيقات</item>
+        <item>التطبيق الحالي فقط</item>
+    </string-array>
+    <string name="suggest_on_app_change">إعادة الاقتراح عند تبديل التطبيقات</string>
+    <string name="suggest_on_app_change_summary">اسمح بظهور فقاعة جديدة عند تبديل التطبيقات بينما يظل الهاتف مائلًا.</string>
+    <string name="auto_portrait">العودة التلقائية إلى الوضع الرأسي</string>
+    <string name="auto_portrait_summary">عند إمساك الجهاز رأسيًا بعد استخدام الوضع الأفقي.</string>
+    <string name="portrait_after_lock">الوضع الرأسي بعد القفل</string>
+    <string name="portrait_after_lock_summary">العودة إلى الوضع الرأسي عند فتح قفل الجهاز.</string>
+    <string name="sensitivity">الحساسية</string>
+    <string name="duration">مدة ظهور الفقاعة</string>
+    <string name="tap_vibration">الاهتزاز عند الضغط</string>
+    <string name="behind_keyboard">خلف لوحة المفاتيح</string>
+    <string name="behind_keyboard_summary">يمكن للوحة المفاتيح أن تغطي الفقاعة أثناء الكتابة.</string>
+    <string name="per_app_rules">قواعد لكل تطبيق</string>
+    <string name="enable_app_rules">استخدام قواعد لكل تطبيق</string>
+    <string name="enable_app_rules_summary">تتوقف المراقبة مؤقتًا في الألعاب بشكل افتراضي. امنح إذن الوصول إلى بيانات الاستخدام لتحديد التطبيق النشط.</string>
+    <string name="open_usage_access">فتح إعدادات الوصول إلى بيانات الاستخدام</string>
+    <string name="choose_apps">اختيار التطبيقات</string>
+    <string name="choose_apps_summary">اقتراحات التدوير أو التدوير التلقائي أو الوضع الرأسي أو الأفقي أو الإيقاف المؤقت</string>
+    <string name="configure_first">المتابعة في الإعداد</string>
+    <string name="service">الخدمة</string>
+    <string name="start_after_restart">التشغيل بعد إعادة التشغيل</string>
+    <string name="start_after_restart_summary">استأنف الخدمة بعد فتح القفل لأول مرة إذا كانت خدمة التدوير مفعّلة.</string>
+    <string name="background_running">التشغيل في الخلفية</string>
+    <string name="background_running_summary">إعدادات إعادة التشغيل ومسح التطبيقات الأخيرة.</string>
+    <string name="background_hyperos">للتشغيل بعد إعادة تشغيل الجهاز، افتح الإعدادات ← التطبيقات ← الأذونات ← التشغيل التلقائي في الخلفية، واسمح لتطبيق Rotation Lock Bubble Rust بالعمل. إذا قيّد HyperOS التطبيق، اختر وضع البطارية «بلا قيود».\n\nلإبقاء التطبيق عند مسح الكل، افتح الأمان ← الإعدادات ← تسريع الأداء ← قفل التطبيقات، ثم اقفل Rotation Lock Bubble Rust. تُطبّق هذه الإعدادات على هذا التطبيق.</string>
+    <string name="background_android">إذا كان نشاط الخلفية مقيّدًا، افتح إعدادات بطارية التطبيق واسمح له بالعمل في الخلفية. توفر بعض الأجهزة قفلًا لإبقاء التطبيق المحدد قيد التشغيل عند مسح التطبيقات الأخيرة.</string>
+    <string name="background_restricted">يقيّد Android حاليًا نشاط هذا التطبيق في الخلفية.</string>
+    <string name="show_monitoring">إظهار مراقبة التدوير</string>
+    <string name="show_monitoring_summary">تحكّم في ظهورها من إعدادات إشعارات Android.</string>
+    <string name="stop_shortcut">زر الإيقاف في الإشعار</string>
+    <string name="show_update_prompt">إظهار تنبيهات التحديث</string>
+    <string name="show_update_prompt_summary">تحقّق من GitHub عند فتح التطبيق.</string>
+    <string name="github_releases">إصدارات GitHub</string>
+    <string name="close">إغلاق</string>
+    <string name="check_now">التحقق الآن</string>
+    <string name="checking_github">جارٍ التحقق من GitHub بالفعل…</string>
+    <string name="checking_releases">جارٍ التحقق من إصدارات GitHub…</string>
+    <string name="github_unavailable">تعذّر الاتصال بـ GitHub.</string>
+    <string name="up_to_date">التطبيق محدّث.</string>
+    <string name="read_release_notes">راجع ملاحظات الإصدار على GitHub.</string>
+    <string name="hide_update_prompts">عدم إظهار تنبيهات التحديث التلقائية مجددًا</string>
+    <string name="update_available">التحديث %1$s</string>
+    <string name="update_now">التحديث الآن</string>
+    <string name="hold_orientation_fallback">تثبيت الاتجاه عند منعه</string>
+    <string name="hold_orientation_summary">أظهر قفلًا إذا تجاوز التطبيق الاتجاه المحدد. اضغط على القفل لإعادة التحكم إلى التطبيق.</string>
+    <string name="update_install_permission">السماح بالتحديث من هذا التطبيق</string>
+    <string name="update_install_permission_summary">اسمح بهذا التطبيق كمصدر للتثبيت في إعدادات Android. سيطلب منك Android تأكيد التحديث.</string>
+    <string name="update_downloading">جارٍ تنزيل التحديث…</string>
+    <string name="update_downloading_summary">جارٍ تنزيل حزمة APK من GitHub والتحقق منها.</string>
+    <string name="update_download_failed">تعذّر تنزيل التحديث أو التحقق منه. تحقّق من التحديثات مجددًا.</string>
+    <string name="update_install_failed">تعذّر على Android تثبيت التحديث. تحقّق من التحديثات لإعادة المحاولة.</string>
+    <string name="search_apps">البحث عن التطبيقات</string>
+    <string name="app_rules_title">قواعد التطبيقات</string>
+    <string name="done">تم</string>
+    <string name="invalid_hex">أدخل ست خانات سداسية عشرية</string>
+    <string name="mode_bubble">اقتراحات التدوير</string>
+    <string name="mode_auto">التدوير التلقائي</string>
+    <string name="mode_portrait">الوضع الرأسي</string>
+    <string name="mode_landscape">الوضع الأفقي</string>
+    <string name="mode_pause">إيقاف مؤقت</string>
+    <string name="default_app_rule">الافتراضي · %1$s</string>
+    <string name="default_game_rule">الافتراضي · %1$s (لعبة)</string>
+    <string name="app_appearance">مظهر التطبيق</string>
+    <string name="app_theme">مظهر الألوان</string>
+    <string name="app_language">اللغة</string>
+    <string name="glass_live_preview">معاينة مباشرة</string>
+    <string name="glass_preview_hint">احفظ لتطبيق نمط الزجاج.</string>
+    <string name="glass_blur_hint">يتطلب تمويه ما خلف الفقاعة جهازًا يدعم الميزة ويعمل بنظام Android 12 أو أحدث.</string>
+    <string name="glass_blur_unavailable">تمويه الخلفية غير متاح حاليًا على هذا الجهاز.</string>
+    <string name="glass_depth">عمق السطح</string>
+    <string name="glass_depth_hint">إضافة تظليل إلى سطح الزر.</string>
+    <string name="glass_flat">مسطّح</string>
+    <string name="glass_convex">محدّب · %1$d%%</string>
+    <string name="glass_concave">مقعّر · %1$d%%</string>
+    <string name="effect_dp">%1$s · %2$d dp</string>
+    <string name="effect_percent">%1$s · %2$d%%</string>
+    <string name="adaptive_corners_title">الزوايا التكيفية</string>
+    <string name="adaptive_corners_summary">عيّن الزوايا حسب الاتجاه المستهدف أو الانتقال عند اختيار الموضع التكيفي الافتراضي.</string>
+    <string name="adaptive_transitions">انتقالات الاتجاه</string>
+    <string name="adaptive_transitions_summary">عيّن زاوية لاتجاه الشاشة الحالي وميل الجهاز المحدّدين.</string>
+    <string name="adaptive_choose_origin">اختر اتجاه الشاشة الحالي</string>
+    <string name="adaptive_from">من: %1$s</string>
+    <string name="adaptive_to">إلى: %1$s</string>
+    <string name="adaptive_use_destination">استخدام زاوية الاتجاه المستهدف (%1$s)</string>
+    <string name="adaptive_use_preset">الافتراضي (%1$s)</string>
+    <string-array name="adaptive_directions">
+        <item>رأسي للأعلى</item>
+        <item>إمالة لليسار</item>
+        <item>رأسي مقلوب</item>
+        <item>إمالة لليمين</item>
+    </string-array>
+    <string-array name="adaptive_corners">
+        <item>A · أعلى اليسار</item>
+        <item>B · أعلى اليمين</item>
+        <item>C · أسفل اليمين</item>
+        <item>D · أسفل اليسار</item>
+    </string-array>
+    <string-array name="positions">
+        <item>أعلى اليسار</item>
+        <item>أعلى الوسط</item>
+        <item>أعلى اليمين</item>
+        <item>يسار الوسط</item>
+        <item>الوسط</item>
+        <item>يمين الوسط</item>
+        <item>أسفل اليسار</item>
+        <item>أسفل الوسط</item>
+        <item>أسفل اليمين</item>
+        <item>موضع مخصص</item>
+        <item>الموضع التكيفي الافتراضي</item>
+    </string-array>
+    <string-array name="icon_motion_styles">
+        <item>ثابت</item>
+        <item>دوران</item>
+    </string-array>
+    <string-array name="bubble_motion_styles">
+        <item>ثابت</item>
+        <item>نبض</item>
+        <item>انزلاق للداخل</item>
+    </string-array>
+    <string-array name="slide_edges">
+        <item>اليسار</item>
+        <item>الأسفل</item>
+        <item>الأعلى</item>
+        <item>اليمين</item>
+        <item>تلقائي · أقرب حافة</item>
+    </string-array>
+    <string-array name="icons">
+        <item>أسهم</item>
+        <item>هاتف</item>
+        <item>مربع بزوايا مستديرة</item>
+    </string-array>
+    <string-array name="bubble_styles">
+        <item>مصمت</item>
+        <item>زجاج</item>
+    </string-array>
+    <string-array name="sensitivity_levels">
+        <item>منخفضة</item>
+        <item>متوسطة</item>
+        <item>مرتفعة</item>
+    </string-array>
+    <string-array name="durations">
+        <item>ثانيتان</item>
+        <item>3 ثوانٍ</item>
+        <item>5 ثوانٍ</item>
+        <item>8 ثوانٍ</item>
+        <item>10 ثوانٍ</item>
+        <item>حتى يتغير الاتجاه</item>
+    </string-array>
+    <string-array name="palette_names">
+        <item>نيلي</item>
+        <item>أبيض</item>
+        <item>رمادي فحمي</item>
+        <item>أزرق مخضر</item>
+        <item>مرجاني</item>
+        <item>أصفر</item>
+        <item>لون سداسي عشري…</item>
+    </string-array>
+    <string-array name="app_themes">
+        <item>الإعداد الافتراضي للنظام</item>
+        <item>فاتح</item>
+        <item>داكن</item>
+    </string-array>
+</resources>
