@@ -96,7 +96,7 @@
     <string name="start_after_restart_summary">استأنف الخدمة بعد فتح القفل لأول مرة إذا كانت خدمة التدوير مفعّلة.</string>
     <string name="background_running">التشغيل في الخلفية</string>
     <string name="background_running_summary">إعدادات إعادة التشغيل ومسح التطبيقات الأخيرة.</string>
-    <string name="background_hyperos">للتشغيل بعد إعادة تشغيل الجهاز، افتح الإعدادات ← التطبيقات ← الأذونات ← التشغيل التلقائي في الخلفية، واسمح لتطبيق Rotation Lock Bubble Rust بالعمل. إذا قيّد HyperOS التطبيق، اختر وضع البطارية «بلا قيود».\n\nلإبقاء التطبيق عند مسح الكل، افتح الأمان ← الإعدادات ← تسريع الأداء ← قفل التطبيقات، ثم اقفل Rotation Lock Bubble Rust. تُطبّق هذه الإعدادات على هذا التطبيق.</string>
+    <string name="background_hyperos">للتشغيل بعد إعادة تشغيل الجهاز، افتح الإعدادات ← التطبيقات ← التشغيل التلقائي في الخلفية، واسمح لتطبيق Rotation Lock Bubble Rust بالعمل. يوجد هذا الخيار ضمن الأذونات في بعض الإصدارات. إذا قيّد HyperOS التطبيق، اختر وضع البطارية «بلا قيود».\n\nلإبقاء التطبيق عند مسح الكل، افتح الأمان ← الإعدادات ← تسريع الأداء ← قفل التطبيقات، ثم اقفل Rotation Lock Bubble Rust. تُطبّق هذه الإعدادات على هذا التطبيق.</string>
     <string name="background_android">إذا كان نشاط الخلفية مقيّدًا، افتح إعدادات بطارية التطبيق واسمح له بالعمل في الخلفية. توفر بعض الأجهزة قفلًا لإبقاء التطبيق المحدد قيد التشغيل عند مسح التطبيقات الأخيرة.</string>
     <string name="background_restricted">يقيّد Android حاليًا نشاط هذا التطبيق في الخلفية.</string>
     <string name="show_monitoring">إظهار مراقبة التدوير</string>
@@ -239,4 +239,7 @@
     <string name="show_original_release_notes">عرض النص الأصلي</string>
     <string name="release_translation_missing">لا تتوفر ترجمة لهذا الإصدار.</string>
     <string name="release_translation_failed">تعذّر تحميل الترجمة. حاول مرة أخرى.</string>
+    <string name="open_background_autostart">فتح التشغيل التلقائي في الخلفية</string>
+    <string name="open_app_info">معلومات التطبيق</string>
+    <string name="autostart_shortcut_unavailable">يتعذّر على إصدار النظام فتح شاشة التشغيل التلقائي مباشرةً. اتبع المسار أدناه.</string>
 </resources>

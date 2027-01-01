@@ -96,7 +96,7 @@
     <string name="start_after_restart_summary">Lanjutkan setelah layar pertama kali dibuka jika Layanan rotasi aktif.</string>
     <string name="background_running">Berjalan di latar belakang</string>
     <string name="background_running_summary">Setelan untuk restart dan penghapusan aplikasi terbaru.</string>
-    <string name="background_hyperos">Untuk restart, buka Setelan → Aplikasi → Perizinan → Mulai otomatis di latar belakang, lalu izinkan Rotation Lock Bubble Rust. Jika HyperOS membatasi aplikasi, pilih Tanpa batasan di setelan baterai aplikasi.\n\nUntuk Hapus semua, buka Keamanan → Setelan → Tingkatkan kecepatan → Kunci aplikasi, lalu kunci Rotation Lock Bubble Rust. Setelan ini hanya berlaku untuk aplikasi ini.</string>
+    <string name="background_hyperos">Untuk mulai setelah perangkat dinyalakan ulang, buka Setelan → Aplikasi → Mulai Otomatis di latar belakang, lalu aktifkan Rotation Lock Bubble Rust. Pada beberapa versi, menu ini ada di bagian Perizinan. Jika HyperOS membatasi aplikasi, pilih Tanpa batasan di setelan baterai aplikasi.\n\nUntuk Hapus semua, buka Keamanan → Setelan → Tingkatkan kecepatan → Kunci aplikasi, lalu kunci Rotation Lock Bubble Rust. Setelan ini hanya berlaku untuk aplikasi ini.</string>
     <string name="background_android">Jika aktivitas latar belakang dibatasi, buka setelan baterai aplikasi dan izinkan aplikasi berjalan di latar belakang. Sebagian perangkat juga menyediakan kunci agar aplikasi tetap berjalan ketika daftar aplikasi terbaru dibersihkan.</string>
     <string name="background_restricted">Android saat ini membatasi aktivitas latar belakang aplikasi ini.</string>
     <string name="show_monitoring">Tampilkan pemantauan rotasi</string>
@@ -239,4 +239,7 @@
     <string name="show_original_release_notes">Tampilkan teks asli</string>
     <string name="release_translation_missing">Terjemahan untuk versi ini belum tersedia.</string>
     <string name="release_translation_failed">Terjemahan gagal dimuat. Coba lagi.</string>
+    <string name="open_background_autostart">Buka mulai otomatis</string>
+    <string name="open_app_info">Info aplikasi</string>
+    <string name="autostart_shortcut_unavailable">Versi sistem ini tidak bisa membuka halaman mulai otomatis secara langsung. Ikuti jalur di bawah.</string>
 </resources>

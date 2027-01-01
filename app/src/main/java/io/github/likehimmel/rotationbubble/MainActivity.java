@@ -844,16 +844,57 @@ public final class MainActivity extends Activity {
     }
 
     private void showBackgroundSettings() {
-        boolean hyperOs = "xiaomi".equalsIgnoreCase(Build.MANUFACTURER)
-                || "redmi".equalsIgnoreCase(Build.BRAND) || "poco".equalsIgnoreCase(Build.BRAND);
-        String message = getString(hyperOs ? R.string.background_hyperos : R.string.background_android);
+        boolean xiaomi = isXiaomiBrand(Build.MANUFACTURER) || isXiaomiBrand(Build.BRAND);
+        String message = getString(xiaomi ? R.string.background_hyperos : R.string.background_android);
         if (Build.VERSION.SDK_INT >= 28 && getSystemService(ActivityManager.class).isBackgroundRestricted()) {
             message = getString(R.string.background_restricted) + "\n\n" + message;
         }
-        new AlertDialog.Builder(this).setTitle(R.string.background_running).setMessage(message)
-                .setNegativeButton(R.string.close, null)
-                .setPositiveButton(R.string.open_settings, (dialog, which) ->
-                        openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true)).show();
+        AlertDialog.Builder builder = new AlertDialog.Builder(this).setTitle(R.string.background_running)
+                .setMessage(message).setNegativeButton(R.string.close, null);
+        if (!xiaomi) {
+            builder.setPositiveButton(R.string.open_app_info, (dialog, which) ->
+                    openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true)).show();
+            return;
+        }
+        AlertDialog dialog = builder.setNeutralButton(R.string.open_app_info, (whichDialog, which) ->
+                        openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, true))
+                .setPositiveButton(R.string.open_background_autostart, null).show();
+        String instructions = message;
+        Button autostart = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        autostart.setOnClickListener(view -> {
+            if (openXiaomiAutostart()) {
+                dialog.dismiss();
+                return;
+            }
+            dialog.setMessage(getString(R.string.autostart_shortcut_unavailable) + "\n\n" + instructions);
+            autostart.setText(R.string.open_settings);
+            autostart.setOnClickListener(button -> {
+                if (openSettings(Settings.ACTION_SETTINGS, false)) dialog.dismiss();
+            });
+        });
+    }
+
+    private static boolean isXiaomiBrand(String brand) {
+        return "xiaomi".equalsIgnoreCase(brand) || "redmi".equalsIgnoreCase(brand)
+                || "poco".equalsIgnoreCase(brand);
+    }
+
+    private boolean openXiaomiAutostart() {
+        String securityCenter = "com.miui.securitycenter";
+        // HyperOS and MIUI builds can expose either of these routes to the autostart list.
+        Intent[] routes = {
+                new Intent().setClassName(securityCenter, "com.miui.permcenter.autostart.AutoStartManagementActivity"),
+                new Intent("miui.intent.action.OP_AUTO_START").setPackage(securityCenter)
+        };
+        for (Intent route : routes) {
+            try {
+                startActivity(route);
+                return true;
+            } catch (ActivityNotFoundException | SecurityException unavailable) {
+                // Try the next route, then let the user navigate through Settings if both fail.
+            }
+        }
+        return false;
     }
 
     private void syncNotificationVisibility() {

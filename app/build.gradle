@@ -19,8 +19,8 @@ android {
         applicationId namespace
         minSdk 26
         targetSdk 35
-        versionCode 29
-        versionName '1.9.6'
+        versionCode 30
+        versionName '1.9.7'
         ndk { abiFilters.addAll(rustAbis.keySet()) }
     }
 

@@ -96,7 +96,7 @@
     <string name="start_after_restart_summary">Sambung selepas buka kunci pertama jika perkhidmatan putaran dihidupkan.</string>
     <string name="background_running">Operasi latar belakang</string>
     <string name="background_running_summary">Tetapan untuk but semula dan mengosongkan aplikasi terbaharu.</string>
-    <string name="background_hyperos">Untuk but semula, buka Tetapan → Aplikasi → Kebenaran → Autopermulaan latar belakang dan benarkan Rotation Lock Bubble Rust. Jika HyperOS mengehadkan aplikasi, pilih mod bateri Tiada sekatan.\n\nUntuk Kosongkan semua, buka Keselamatan → Tetapan → Tingkatkan kelajuan → Kunci aplikasi, kemudian kunci Rotation Lock Bubble Rust. Tetapan ini terpakai pada aplikasi ini.</string>
+    <string name="background_hyperos">Untuk memulakan selepas but semula, buka Tetapan → Aplikasi → Autopermulaan latar belakang dan benarkan Rotation Lock Bubble Rust. Pada sesetengah versi, pilihan ini terletak di bawah Kebenaran. Jika HyperOS mengehadkan aplikasi, pilih mod bateri Tiada sekatan.\n\nUntuk Kosongkan semua, buka Keselamatan → Tetapan → Tingkatkan kelajuan → Kunci aplikasi, kemudian kunci Rotation Lock Bubble Rust. Tetapan ini terpakai pada aplikasi ini.</string>
     <string name="background_android">Jika aktiviti latar belakang disekat, buka tetapan bateri aplikasi dan benarkan ia berjalan di latar belakang. Sesetengah peranti juga boleh mengunci aplikasi supaya ia kekal berjalan apabila senarai aplikasi terbaharu dikosongkan.</string>
     <string name="background_restricted">Android sedang mengehadkan aktiviti latar belakang aplikasi ini.</string>
     <string name="show_monitoring">Tunjukkan pemantauan putaran</string>
@@ -239,4 +239,7 @@
     <string name="show_original_release_notes">Tunjukkan teks asal</string>
     <string name="release_translation_missing">Terjemahan untuk keluaran ini tidak tersedia.</string>
     <string name="release_translation_failed">Terjemahan gagal dimuatkan. Cuba lagi.</string>
+    <string name="open_background_autostart">Buka autopermulaan latar belakang</string>
+    <string name="open_app_info">Maklumat aplikasi</string>
+    <string name="autostart_shortcut_unavailable">Versi sistem ini tidak dapat membuka halaman autopermulaan secara terus. Ikut laluan di bawah.</string>
 </resources>

@@ -52,7 +52,9 @@ Android can restore the service after stopping its process if the service toggle
 
 To start after reboot, turn on **Rotation service** and **Service → Start after reboot**. Android requests startup after the first unlock. If permissions are temporarily unavailable, the service waits briefly for them to return. The sensor remains paused while the screen is off or locked.
 
-On POCO and HyperOS, allow **Background autostart** in **Settings → Apps → Permissions**. If the system restricts background activity, set the app’s battery mode to **No restrictions**. For **Clear all**, open **Security → Settings → Boost speed → Lock apps** and select Rotation Lock Bubble Rust. Instructions and a shortcut to App info are available under **Service → Background operation**. Android can stop the app when you choose **Force stop**. [Xiaomi autostart](https://www.mi.com/global/support/faq/details/KA-507611/) · [POCO X6 Pro background app lock](https://www.mi.com/pk/support/faq/details/KA-90062/) · [POCO app lock settings](https://www.mi.com/global/support/faq/details/KA-524441/)
+On Xiaomi, Redmi, and POCO devices, open **Service → Background operation → Open background autostart**. Select Rotation Lock Bubble Rust in the MIUI or HyperOS app list and turn on autostart. If the shortcut is unavailable, open **Settings → Apps → Background autostart**. Some versions put this option under **Permissions**. [Xiaomi autostart instructions](https://www.mi.com/global/support/faq/details/KA-507611/)
+
+If the system restricts background activity, use the separate **App info** shortcut and set the app’s battery mode to **No restrictions**. For **Clear all**, open **Security → Settings → Boost speed → Lock apps** and select Rotation Lock Bubble Rust. Android can stop the app when you choose **Force stop**. [POCO X6 Pro background app lock](https://www.mi.com/pk/support/faq/details/KA-90062/) · [POCO app lock settings](https://www.mi.com/global/support/faq/details/KA-524441/)
 
 ## Updates
 

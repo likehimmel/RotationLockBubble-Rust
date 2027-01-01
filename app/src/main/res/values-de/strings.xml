@@ -96,7 +96,7 @@
     <string name="start_after_restart_summary">Wenn der Drehdienst aktiv ist, wird er nach dem ersten Entsperren fortgesetzt.</string>
     <string name="background_running">Hintergrundbetrieb</string>
     <string name="background_running_summary">Einstellungen für Neustart und das Entfernen zuletzt verwendeter Apps.</string>
-    <string name="background_hyperos">Öffne für den Neustart Einstellungen → Apps → Berechtigungen → Hintergrund-Autostart und erlaube Rotation Lock Bubble Rust. Falls HyperOS die App einschränkt, stelle den Akkumodus auf Keine Einschränkungen.\n\nFür Alle schließen öffne Sicherheit → Einstellungen → Beschleunigen → Apps sperren und sperre Rotation Lock Bubble Rust. Diese Einstellungen gelten für diese App.</string>
+    <string name="background_hyperos">Öffne für den Neustart Einstellungen → Apps → Hintergrund-Autostart und erlaube Rotation Lock Bubble Rust. Bei manchen Versionen findest du die Option unter Berechtigungen. Falls HyperOS die App einschränkt, stelle den Akkumodus auf Keine Einschränkungen.\n\nFür Alle schließen öffne Sicherheit → Einstellungen → Beschleunigen → Apps sperren und sperre Rotation Lock Bubble Rust. Diese Einstellungen gelten für diese App.</string>
     <string name="background_android">Falls die Hintergrundaktivität eingeschränkt ist, erlaube sie in den Akkueinstellungen der App. Auf manchen Geräten kannst du Apps sperren, damit sie beim Entfernen zuletzt verwendeter Apps weiterlaufen.</string>
     <string name="background_restricted">Android schränkt die Hintergrundaktivität dieser App derzeit ein.</string>
     <string name="show_monitoring">Drehüberwachung anzeigen</string>
@@ -239,4 +239,7 @@
     <string name="show_original_release_notes">Original anzeigen</string>
     <string name="release_translation_missing">Für diese Version ist keine Übersetzung verfügbar.</string>
     <string name="release_translation_failed">Die Übersetzung konnte nicht geladen werden. Versuche es erneut.</string>
+    <string name="open_background_autostart">Hintergrund-Autostart öffnen</string>
+    <string name="open_app_info">App-Info</string>
+    <string name="autostart_shortcut_unavailable">Diese Systemversion kann die Autostart-Seite nicht direkt öffnen. Folge dem unten genannten Pfad.</string>
 </resources>
